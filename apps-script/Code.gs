@@ -15,6 +15,10 @@
  * tabs of the "Extrudo Pricing Controls" sheet, and saves the pictures the
  * website makes of each Shop model.
  *
+ * Orders placed without a UPI reference wait as "Awaiting payment" until the
+ * Extrudo Pay app on the owner's phone reports the payment (see the
+ * "Extrudo Pay" section below). Run setUpPaymentApp once to get its key.
+ *
  * After changing this file, publish it with Deploy > Manage deployments >
  * pencil icon > Version: New version > Deploy. That keeps the same web app
  * URL, so the website doesn't need changing.
@@ -63,6 +67,9 @@ const PAYMENT_COLUMN = 17;                  // column Q, "Payment status"
 const USERS = 'Users';
 const ORDERS = 'Orders';
 const FILES_COLUMN = 22;                    // column V, "Model files"
+const PAY_AMOUNT_COLUMN = 23;               // column W, "Pay amount (₹)": the total plus a few paise
+const AWAITING = 'Awaiting payment';        // Payment status while the checkout page waits
+const PAYMENTS = 'Payments';                // log of every payment the phone app reports
 const MAX_REQUESTS_PER_10_MIN = 40;
 
 function doGet(e) {
@@ -87,10 +94,14 @@ function doPost(e) {
   if (!body || typeof body !== 'object') return json_({ ok: false, error: 'bad_request' });
 
   try {
+    // The Extrudo Pay phone app signs in with its own secret key, not Google.
+    if (body.action === 'paymentReport') return json_(paymentReport_(body));
+
     const user = verifyGoogleToken_(body.idToken);
     if (!user) return json_({ ok: false, error: 'not_signed_in' });
-    // File pieces and upload checks are limited by the file's size instead, so they skip this count.
-    if (body.action !== 'fileChunk' && body.action !== 'fileStatus' && !isOwner_(user) && !withinRateLimit_(user.email)) return json_({ ok: false, error: 'too_many_requests' });
+    // File pieces, upload checks and the checkout page's payment check are
+    // limited in other ways, so they skip this count.
+    if (body.action !== 'fileChunk' && body.action !== 'fileStatus' && body.action !== 'paymentStatus' && !isOwner_(user) && !withinRateLimit_(user.email)) return json_({ ok: false, error: 'too_many_requests' });
 
     if (body.action === 'signin') return json_(locked_(function () { return Object.assign(upsertUser_(user, null), { owner: isOwner_(user) }); }));
     if (body.action === 'shopAdmin') return json_(shopAdmin_(user));
@@ -98,6 +109,8 @@ function doPost(e) {
     if (body.action === 'shopSave') return json_(shopSave_(user, body));
     if (body.action === 'order') return json_(locked_(function () { return addOrder_(user, body.order); }));
     if (body.action === 'orders') return json_(listOrders_(user));
+    if (body.action === 'paymentStatus') return json_(paymentStatus_(user, body));
+    if (body.action === 'submitUtr') return json_(locked_(function () { return submitUtr_(user, body); }));
     if (body.action === 'fileStart') return json_(fileStart_(user, body));
     if (body.action === 'fileChunk') return json_(fileChunk_(user, body));
     if (body.action === 'fileStatus') return json_(fileStatus_(user, body));
@@ -188,7 +201,10 @@ function addOrder_(user, o) {
   if (!o || typeof o !== 'object') return { ok: false, error: 'bad_order' };
   const id = String(o.id || '');
   if (!/^EX[A-Z0-9]{4,12}$/.test(id)) return { ok: false, error: 'bad_order' };
-  if (!/^\d{12}$/.test(String(o.utr || ''))) return { ok: false, error: 'bad_utr' };
+  // Without a UTR the order waits for the Extrudo Pay phone app to report the
+  // payment, and gets an amount with a few paise added so it can be matched.
+  const awaiting = !o.utr;
+  if (!awaiting && !/^\d{12}$/.test(String(o.utr || ''))) return { ok: false, error: 'bad_utr' };
 
   const a = o.address || {};
   const phone = String(a.phone || '');
@@ -219,7 +235,12 @@ function addOrder_(user, o) {
   const last = lastRow_(sh);
   if (last >= 2) {
     const ids = sh.getRange(2, 1, last - 1, 1).getValues();
-    for (let i = 0; i < ids.length; i++) if (String(ids[i][0]) === id) return { ok: true, duplicate: true };
+    for (let i = 0; i < ids.length; i++) {
+      if (String(ids[i][0]) === id) {
+        if (String(sh.getRange(i + 2, 4).getValue()).toLowerCase() !== user.email) return { ok: false, error: 'bad_order' };
+        return { ok: true, duplicate: true, id: id, payAmount: Number(sh.getRange(i + 2, PAY_AMOUNT_COLUMN).getValue()) || null };
+      }
+    }
   }
 
   const addressText = [a.line1, a.line2, a.city, a.state].map(function (s) { return clean_(s, 120); }).filter(String).join(', ');
@@ -232,12 +253,18 @@ function addOrder_(user, o) {
     id, new Date(), clean_(a.name, 120), user.email, phone, addressText, pin,
     lines.join('\n'), pieces
   ].concat(amounts)]);
-  sh.getRange(row, 16, 1, 4).setValues([[String(o.utr), 'Payment being checked', 'New', expected]]);
+  sh.getRange(row, 16, 1, 4).setValues([[awaiting ? '' : String(o.utr), awaiting ? AWAITING : 'Payment being checked', 'New', expected]]);
+  const total = amounts.reduce(function (t, n) { return t + n; }, 0);
+  const payAmount = awaiting ? uniquePayAmount_(sh, total) : total;
+  sh.getRange(row, PAY_AMOUNT_COLUMN).setValue(payAmount);
 
   shopLinks.forEach(function (it) {
     addFileLink_(sh, row, 'Shop: ' + it.name, 'https://drive.google.com/file/d/' + it.file + '/view');
   });
   upsertUser_(user, o.saveAddress ? { phone: phone, addressText: addressText, pin: pin } : { phone: phone });
+  // An order waiting for payment emails nobody yet: the emails go out when
+  // the payment is matched, or when the customer enters a UTR instead.
+  if (awaiting) return { ok: true, id: id, payAmount: payAmount };
 
   const mail = {
     id: id, row: row, name: clean_(a.name, 120), email: user.email, phone: phone,
@@ -246,6 +273,17 @@ function addOrder_(user, o) {
   };
   notifyOwner_(mail);
   return { ok: true, id: id, customerEmailed: emailCustomerOrder_(mail) };
+}
+
+// The order's details, read back from its row, in the shape the emails use.
+function mailFromRow_(sh, row) {
+  const v = sh.getRange(row, 1, 1, 19).getValues()[0];
+  return {
+    id: String(v[0]), row: row, name: String(v[2]), email: String(v[3]).trim(), phone: String(v[4]),
+    address: String(v[5]) + ' ' + String(v[6]), lines: String(v[7]).split('\n').filter(String),
+    pieces: Number(v[8]) || 1, amounts: [9, 10, 11, 12, 13].map(function (i) { return Number(v[i]) || 0; }),
+    utr: String(v[15]), expected: v[18] instanceof Date ? v[18] : ''
+  };
 }
 
 /* ---------- Email to the shop owner ---------- */
@@ -277,7 +315,7 @@ function notifyOwner_(o) {
     ]).concat(charges.map(function (c) { return c[0] + ': ' + rupees(c[1]); })).concat([
       'Total: ' + rupees(total),
       '',
-      'UPI reference (UTR): ' + o.utr + '. Check it against your UPI payments, then set Payment status to Paid.',
+      o.paidNote ? 'Payment: ' + o.paidNote + '. Already marked Paid.' : 'UPI reference (UTR): ' + o.utr + '. Check it against your UPI payments, then set Payment status to Paid.',
       '',
       'Order in the sheet: ' + sheetLink,
       'STL files folder: ' + folderLink,
@@ -288,7 +326,7 @@ function notifyOwner_(o) {
     const row = function (k, v) { return '<tr><td style="padding:4px 16px 4px 0;color:#5A6472;vertical-align:top">' + h(k) + '</td><td style="padding:4px 0">' + v + '</td></tr>'; };
     const html = '<div style="font-family:Arial,sans-serif;font-size:14px;color:#18202B;max-width:620px">'
       + '<h2 style="margin:0 0 4px">New order ' + h(o.id) + '</h2>'
-      + '<p style="margin:0 0 16px;font-size:18px"><b>' + rupees(total) + '</b>, payment being checked</p>'
+      + '<p style="margin:0 0 16px;font-size:18px"><b>' + rupees(total) + '</b>, ' + (o.paidNote ? 'paid' : 'payment being checked') + '</p>'
       + '<table style="border-collapse:collapse">'
       + row('Customer', h(o.name) + '<br>' + h(o.email) + '<br>' + h(o.phone))
       + row('Deliver to', h(o.address))
@@ -296,9 +334,9 @@ function notifyOwner_(o) {
       + row('Models', o.lines.map(h).join('<br>'))
       + charges.map(function (c) { return row(c[0], rupees(c[1])); }).join('')
       + row('<b>Total</b>', '<b>' + rupees(total) + '</b>')
-      + row('UPI reference', '<b>' + h(o.utr) + '</b>')
+      + (o.paidNote ? row('Payment', '<b>' + h(o.paidNote) + '</b>') : row('UPI reference', '<b>' + h(o.utr) + '</b>'))
       + '</table>'
-      + '<p>Check the UPI reference against your payments, then set Payment status to Paid in the sheet.</p>'
+      + (o.paidNote ? '<p>Extrudo Pay matched this payment and marked the order Paid. Start printing.</p>' : '<p>Check the UPI reference against your payments, then set Payment status to Paid in the sheet.</p>')
       + '<p><a href="' + sheetLink + '">Open this order in the sheet</a> &nbsp; <a href="' + folderLink + '">Open the STL files folder</a></p>'
       + '<p style="color:#5A6472">The model files are uploading from the customer\'s browser and appear in the Model files column when they finish.</p>'
       + '</div>';
@@ -323,7 +361,7 @@ function listOrders_(user) {
   const rows = sh.getRange(2, 1, last - 1, FILES_COLUMN).getValues();
   const iso = function (d) { return d instanceof Date ? d.toISOString() : ''; };
   const orders = rows
-    .filter(function (r) { return String(r[3]).toLowerCase() === user.email; })
+    .filter(function (r) { return String(r[3]).toLowerCase() === user.email && String(r[16]) !== AWAITING; })
     .map(function (r) {
       return {
         id: String(r[0]), placedAt: iso(r[1]), items: String(r[7]), pieces: Number(r[8]) || 0,
@@ -455,6 +493,187 @@ function emailPaymentReceived_(sh, row) {
     [['Order', id], ['Models', String(v[7])], ['*Paid', rupees_(total)], ['UPI reference', String(v[15])],
      ['Expected delivery', expected ? expected + ' (estimate)' : '']]);
   props.setProperty(key, new Date().toISOString());
+}
+
+/* ---------- Extrudo Pay: automatic payment matching ---------- */
+
+// The Extrudo Pay app on the shop owner's phone reads Paytm's "payment
+// received" notifications (or bank SMS) and reports each one here. Every
+// order waiting for payment has its own amount (the total plus 1 to 99
+// paise), so the amount alone says which order was paid.
+
+/**
+ * Run this once from the Apps Script editor (choose it in the function list,
+ * then click Run). It makes the secret key for the Extrudo Pay app, adds the
+ * Payments tab and the Pay amount column, and shows the key in the Execution
+ * log. Running it again keeps the same key. Run newPaymentAppKey to replace it.
+ */
+function setUpPaymentApp() {
+  const props = PropertiesService.getScriptProperties();
+  let key = props.getProperty('PAYMENT_APP_KEY');
+  if (!key) { key = newPaymentKey_(); props.setProperty('PAYMENT_APP_KEY', key); }
+  const orders = sheet_(ORDERS);
+  if (!String(orders.getRange(1, PAY_AMOUNT_COLUMN).getValue())) orders.getRange(1, PAY_AMOUNT_COLUMN).setValue('Pay amount (₹)');
+  paymentsSheet_();
+  console.log('Extrudo Pay key: ' + key);
+  console.log('In the app, enter this key and the web app URL that ends in /exec (Deploy > Manage deployments).');
+}
+
+/** Replaces the Extrudo Pay key. The app stops working until you enter the new one. */
+function newPaymentAppKey() {
+  const key = newPaymentKey_();
+  PropertiesService.getScriptProperties().setProperty('PAYMENT_APP_KEY', key);
+  console.log('New Extrudo Pay key (the old one no longer works): ' + key);
+}
+
+function newPaymentKey_() {
+  return (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
+}
+
+function paymentsSheet_() {
+  const ss = SpreadsheetApp.openById(SHEET_ID);
+  let sh = ss.getSheetByName(PAYMENTS);
+  if (!sh) {
+    sh = ss.insertSheet(PAYMENTS);
+    sh.getRange(1, 1, 1, 8).setValues([['Received at', 'Source', 'Amount (₹)', 'Payer', 'UPI reference', 'Order', 'Result', 'Message']]);
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function paymentKeyOk_(given) {
+  const key = PropertiesService.getScriptProperties().getProperty('PAYMENT_APP_KEY');
+  if (!key || typeof given !== 'string' || !given || given.length > 200) return false;
+  const digest = function (s) { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s)); };
+  return digest(given) === digest(key);
+}
+
+// One payment reported by the phone app.
+function paymentReport_(body) {
+  const cache = CacheService.getScriptCache();
+  const fails = Number(cache.get('pay:fails') || 0);
+  if (fails >= 20) return { ok: false, error: 'too_many_requests' };
+  if (!paymentKeyOk_(body.key)) {
+    cache.put('pay:fails', String(fails + 1), 600);
+    return { ok: false, error: 'bad_key' };
+  }
+  if (body.test) return { ok: true, test: true };
+
+  const amount = Math.round(Number(body.amount) * 100) / 100;
+  if (!isFinite(amount) || amount <= 0 || amount > 10000000) return { ok: false, error: 'bad_amount' };
+  // The app may send the same notification twice (a retry after a timeout).
+  const reportId = String(body.id || '').replace(/[^\w:.-]/g, '').slice(0, 100);
+  if (reportId) {
+    const seen = cache.get('pay:seen:' + reportId);
+    if (seen) return JSON.parse(seen);
+  }
+  const p = {
+    source: clean_(body.source, 40), payer: clean_(body.payer, 80), text: clean_(body.text, 300),
+    ref: /^\d{12}$/.test(String(body.ref || '')) ? String(body.ref) : ''
+  };
+  const result = locked_(function () { return matchPayment_(amount, p); });
+  if (reportId) cache.put('pay:seen:' + reportId, JSON.stringify(result), 21600);
+  return result;
+}
+
+function matchPayment_(amount, p) {
+  const sh = sheet_(ORDERS);
+  const last = lastRow_(sh);
+  const paise = Math.round(amount * 100);
+  const now = Date.now();
+  const open = [];
+  if (last >= 2) {
+    sh.getRange(2, 1, last - 1, PAY_AMOUNT_COLUMN).getValues().forEach(function (r, i) {
+      const status = String(r[PAYMENT_COLUMN - 1]);
+      const placed = r[1] instanceof Date ? r[1].getTime() : 0;
+      const want = Math.round(Number(r[PAY_AMOUNT_COLUMN - 1]) * 100);
+      if ((status === AWAITING || status === 'Payment being checked') && want > 0 && now - placed < 48 * 3600e3) {
+        open.push({ row: i + 2, id: String(r[0]), want: want, placed: placed, utr: String(r[15]) });
+      }
+    });
+  }
+  let hits = open.filter(function (o) { return o.want === paise; });
+  // Some notifications leave out the paise. A whole-rupee amount is accepted
+  // only when exactly one order from the last two hours could be meant.
+  if (!hits.length && paise % 100 === 0) {
+    hits = open.filter(function (o) { return Math.floor(o.want / 100) * 100 === paise && now - o.placed < 2 * 3600e3; });
+  }
+  const order = hits.length === 1 ? hits[0] : null;
+  const cache = CacheService.getScriptCache();
+  // The same payment can arrive twice, as a Paytm notification and as a bank SMS.
+  const earlier = !order && !hits.length ? cache.get('pay:amt:' + paise) : null;
+  const result = order ? 'Matched, marked Paid'
+    : earlier ? 'Same payment reported again, already matched'
+    : hits.length > 1 ? 'Not matched: more than one order has this amount'
+    : 'Not matched: no open order has this amount';
+  logPayment_(amount, p, order ? order.id : earlier || '', result);
+  if (earlier) return { ok: true, matched: true, order: earlier, repeat: true };
+  if (!order) return { ok: true, matched: false, reason: result };
+  cache.put('pay:amt:' + paise, order.id, 900);
+
+  const reference = p.ref || (/^\d{12}$/.test(order.utr) ? order.utr : 'Auto: ' + (p.source || 'Extrudo Pay'));
+  sh.getRange(order.row, 16, 1, 2).setValues([[reference, 'Paid']]);
+  SpreadsheetApp.flush();
+  const mail = mailFromRow_(sh, order.row);
+  mail.paidNote = '₹' + amount.toFixed(2) + ' via ' + (p.source || 'UPI') + (p.payer ? ' from ' + p.payer : '');
+  notifyOwner_(mail);
+  try { emailPaymentReceived_(sh, order.row); } catch (err) { console.error('Payment email failed: ' + err); }
+  return { ok: true, matched: true, order: order.id };
+}
+
+function logPayment_(amount, p, orderId, result) {
+  try {
+    const sh = paymentsSheet_();
+    sh.appendRow([new Date(), p.source, amount, p.payer, p.ref, orderId, result, p.text]);
+  } catch (err) {
+    console.error('Payment log failed: ' + err);
+  }
+}
+
+// A pay amount no other waiting order has: the total plus 1 to 99 paise.
+function uniquePayAmount_(sh, total) {
+  const last = lastRow_(sh);
+  const used = {};
+  const now = Date.now();
+  if (last >= 2) {
+    sh.getRange(2, 1, last - 1, PAY_AMOUNT_COLUMN).getValues().forEach(function (r) {
+      const placed = r[1] instanceof Date ? r[1].getTime() : 0;
+      if (String(r[PAYMENT_COLUMN - 1]) === AWAITING && now - placed < 48 * 3600e3) used[Math.round(Number(r[PAY_AMOUNT_COLUMN - 1]) * 100)] = true;
+    });
+  }
+  const free = [];
+  for (let n = 1; n <= 99; n++) if (!used[total * 100 + n]) free.push(n);
+  const extra = free.length ? free[Math.floor(Math.random() * free.length)] : 0;
+  return (total * 100 + extra) / 100;
+}
+
+// The checkout page asks this every few seconds while the customer pays.
+function paymentStatus_(user, body) {
+  const cache = CacheService.getScriptCache();
+  const key = 'ps:' + user.email;
+  const count = Number(cache.get(key) || 0) + 1;
+  cache.put(key, String(count), 600);
+  if (count > 400) return { ok: false, error: 'too_many_requests' };
+  const own = findOwnOrder_(user, body.orderId);
+  if (!own) return { ok: false, error: 'order_not_found' };
+  const v = own.sheet.getRange(own.row, 16, 1, 8).getValues()[0];
+  return { ok: true, payment: String(v[1]), payAmount: Number(v[7]) || null };
+}
+
+// The customer typed a UTR instead of waiting for the automatic match.
+function submitUtr_(user, body) {
+  const utr = String(body.utr || '');
+  if (!/^\d{12}$/.test(utr)) return { ok: false, error: 'bad_utr' };
+  const own = findOwnOrder_(user, body.orderId);
+  if (!own) return { ok: false, error: 'order_not_found' };
+  const status = String(own.sheet.getRange(own.row, PAYMENT_COLUMN).getValue());
+  if (status === 'Paid') return { ok: true, paid: true };
+  if (status !== AWAITING) return { ok: true };
+  own.sheet.getRange(own.row, 16, 1, 2).setValues([[utr, 'Payment being checked']]);
+  SpreadsheetApp.flush();
+  const mail = mailFromRow_(own.sheet, own.row);
+  notifyOwner_(mail);
+  return { ok: true, customerEmailed: emailCustomerOrder_(mail) };
 }
 
 /* ---------- Shop ---------- */

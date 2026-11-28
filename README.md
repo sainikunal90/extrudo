@@ -46,7 +46,18 @@ The site has two modes, set by `LIVE_CONFIG` near the top of the script in `inde
 ## Limits of this version
 
 - Carts stay in the visitor's browser until they check out. Each model's STL file waits in the browser too, then goes to the Extrudo > STL files folder in Drive after the order is placed, named with the order ID (EX1234AB.stl, or EX1234AB-2.stl for the second model). Files over 100 MB are refused. The customer's browser sends each file straight to Drive through an upload link the script creates, with a live progress bar. If the browser can't reach Drive directly, the file goes through the script instead, compressed first. While files upload, the Orders page shows an animated "Your order is being processed" card and asks the customer to stay on the page; the screen is kept awake where the browser allows it. If the page is closed or the connection drops, the upload carries on from where it stopped when the customer comes back.
-- UPI payments are checked by hand against the reference number. Orders arrive as "Payment being checked", and the total in the sheet is what the customer's browser worked out, so check the payment and the price before printing.
+- Payments are confirmed automatically only while the Extrudo Pay app (below) is running on the owner's phone with internet. Otherwise customers can enter their UPI reference number, and those orders arrive as "Payment being checked" to check by hand. Either way, the total in the sheet is what the customer's browser worked out, so check the price before printing.
+
+## Automatic payment confirmation (Extrudo Pay)
+
+In live mode, the checkout saves the order as "Awaiting payment" as soon as the UPI code shows. Each waiting order gets its own amount, the total plus 1 to 99 paise (for example ₹1,003.37), kept in the Pay amount column. The [Extrudo Pay](https://github.com/sainikunal90/extrudo-pay) Android app on the owner's phone reads Paytm's "payment received" notification and sends the amount to the order script, signed with a secret key. The script finds the waiting order with that amount, sets Payment status to Paid, and emails the owner and the customer. The checkout page checks every few seconds and shows "Payment successful", usually 5 to 10 seconds after the customer pays.
+
+- Every report is logged in the **Payments** tab, matched or not.
+- A whole-rupee payment (if a notification leaves out the paise) is matched only when exactly one order from the last two hours could be meant.
+- Orders still "Awaiting payment" are hidden from the customer's Orders page and stop being matched after 48 hours. They can be deleted from the sheet.
+- If the phone is off or offline, the customer can tap "Paid, but still waiting?" and enter the 12-digit UPI reference instead.
+
+To set it up, update the script as in "Turning on live mode" step 2 (Deploy, Manage deployments, pencil icon, Version: New version, Deploy), then run `setUpPaymentApp` once from the Apps Script editor and copy the key it prints into the app.
 
 ## Publishing with GitHub Pages
 

@@ -267,6 +267,11 @@ input[type=range]{width:100%;height:30px;margin:4px 0 0;accent-color:var(--accen
 .upi-id{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .upi-id code{font-family:var(--font);font-weight:700;padding:6px 10px;border-radius:8px;background:var(--surface-2);overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
 .pay-form{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px}
+.pay-live{display:grid;gap:6px;border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+.pay-wait{display:flex;gap:10px;align-items:flex-start;margin:0;line-height:1.5}
+.pay-wait .dot{flex:none;width:10px;height:10px;margin-top:7px;border-radius:50%;background:var(--accent);animation:payWait 1.2s ease-in-out infinite}
+@keyframes payWait{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.pay-wait .dot{animation:none}}
 
 /* Orders */
 .qlist{display:grid;gap:12px;max-width:820px}
@@ -583,8 +588,13 @@ body:not(.live) .live-only{display:none!important}
               <p class="pay-to" id="payTo"></p>
               <div class="upi-id"><code id="upiId"></code><button class="btn ghost sm" type="button" id="copyUpi">Copy UPI ID</button></div>
               <a class="btn ghost sm" id="upiApp" href="#" hidden>Open UPI app</a>
+              <p class="help" id="payPaise" hidden></p>
               <p class="help">Order <strong id="payRef"></strong> is added to the payment note.</p>
             </div>
+          </div>
+          <div class="pay-live" id="payLive" hidden>
+            <p class="pay-wait" role="status"><span class="dot" aria-hidden="true"></span><span>Waiting for your payment. Pay the exact amount shown, paise included. This page confirms it by itself a few seconds after you pay.</span></p>
+            <div class="row-btns"><button class="btn text" type="button" id="showUtr">Paid, but still waiting? Enter your UPI reference</button><button class="btn text" type="button" id="backAddr2">Change address</button></div>
           </div>
           <form class="pay-form" id="payForm" novalidate>
             <div class="input"><label for="utr">UPI reference number (UTR)</label><input id="utr" inputmode="numeric" maxlength="12" placeholder="12 digits" autocomplete="off"></div>
@@ -614,7 +624,7 @@ body:not(.live) .live-only{display:none!important}
   <div class="wrap">
     <p id="footText">Extrudo prints parts to order in Gurgaon, India.</p>
     <p class="demo-only">This is a sample site. Accounts, carts and orders are stored only in this browser, and UPI payments are checked by hand.</p>
-    <p class="live-only">Sign in with Google to check out. Your cart stays in this browser until you order, and UPI payments are checked by hand before printing.</p>
+    <p class="live-only">Sign in with Google to check out. Your cart stays in this browser until you order, and UPI payments are confirmed before printing.</p>
   </div>
 </footer>
 
@@ -2197,21 +2207,138 @@ body:not(.live) .live-only{display:none!important}
       return `<svg viewBox="-2 -2 ${n + 4} ${n + 4}" role="img" aria-label="UPI payment code" shape-rendering="crispEdges"><rect x="-2" y="-2" width="${n + 4}" height="${n + 4}" fill="#FFFFFF"/><path d="${d}" fill="#111418"/></svg>`;
     } catch (e) { return null; }
   }
-  function renderPay() {
-    const t = state.co.totals || cartTotals(getCart(), state.co.address.pin);
-    if (!state.co.ref) state.co.ref = uid('EX');
-    const link = upiLink(t.total, state.co.ref);
-    $('#payAmt').textContent = inr(t.total);
+  // Rupees with paise when there are any: ₹1,003.37.
+  function inrExact(n) {
+    return Number.isInteger(n) ? inr(n) : '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function showPayCode(amount, ref) {
+    const link = upiLink(amount, ref);
+    $('#payAmt').textContent = inrExact(amount);
+    const paise = Math.round(amount * 100) % 100;
+    $('#payPaise').hidden = !paise;
+    $('#payPaise').textContent = paise ? `Includes ${paise} paise so your payment is matched to this order automatically.` : '';
     $('#payTo').textContent = `Paying ${UPI.name}`;
     $('#upiId').textContent = UPI.id;
-    $('#payRef').textContent = state.co.ref;
+    $('#payRef').textContent = ref;
     const svg = qrSvg(link);
-    $('#qrBox').innerHTML = svg || `<div class="qr-fallback">The QR code didn’t load. Pay ${esc(inr(t.total))} to the UPI ID shown.</div>`;
+    $('#qrBox').innerHTML = svg || `<div class="qr-fallback">The QR code didn’t load. Pay ${esc(inrExact(amount))} to the UPI ID shown.</div>`;
     const app = $('#upiApp'); app.href = link; app.hidden = !coarse;
+  }
+  function renderPay() {
+    const t = state.co.totals || cartTotals(getCart(), state.co.address.pin);
+    $('#payLive').hidden = !LIVE;
+    if (LIVE) { renderLivePay(t); return; }
+    $('#payForm').hidden = false;
+    if (!state.co.ref) state.co.ref = uid('EX');
+    showPayCode(t.total, state.co.ref);
+  }
+
+  /* Live mode: the order is saved as "Awaiting payment" as soon as the code
+     shows, with a few paise added so its amount is unique. The Extrudo Pay
+     app on the shop owner's phone reports the UPI payment, the order script
+     marks the order Paid, and this page sees that within a few seconds. */
+  let payTimer = null;
+  function renderLivePay(t) {
+    const co = state.co;
+    $('#payForm').hidden = !co.showUtr;
+    $('#payForm button[type=submit]').textContent = 'Send reference';
+    if (co.live && co.live.total === t.total) {
+      if (co.live.payAmount) { showPayCode(co.live.payAmount, co.live.id); watchPayment(); }
+      return;
+    }
+    if (!tokenValid()) { requireLogin('', renderCheckout); return; }
+    co.ref = uid('EX');
+    const order = buildOrder(t, '');
+    const live = co.live = { id: co.ref, total: t.total, payAmount: null, order, items: getCart() };
+    $('#payAmt').textContent = '…';
+    $('#payRef').textContent = live.id;
+    $('#qrBox').innerHTML = '<div class="qr-fallback">Getting your payment code…</div>';
+    $('#upiApp').hidden = true;
+    api('order', { order: orderPayload(order) }).then(d => {
+      if (state.co.live !== live) return;
+      live.payAmount = Number(d.payAmount) || t.total;
+      if (state.view === 'checkout' && state.co.step === 2) { showPayCode(live.payAmount, live.id); watchPayment(); }
+    }).catch(e => {
+      if (state.co.live !== live) return;
+      state.co.live = null;
+      if (e.code === 'not_signed_in') { liveToken = null; store.del(K_TOKEN); requireLogin('', renderCheckout); return; }
+      $('#qrBox').innerHTML = `<div class="qr-fallback">The payment code couldn’t be made. Check your connection, then <button type="button" class="btn text" id="payRetry">try again</button>.</div>`;
+      $('#payRetry').addEventListener('click', renderCheckout);
+    });
+  }
+  function watchPayment() {
+    const live = state.co.live;
+    if (!live || !live.payAmount || payTimer) return;
+    const started = live.started || (live.started = Date.now());
+    const tick = async () => {
+      payTimer = null;
+      if (state.co.live !== live || state.view !== 'checkout' || state.co.step !== 2) return;
+      try {
+        const d = await api('paymentStatus', { orderId: live.id });
+        if (state.co.live !== live) return;
+        if (d.payment === 'Paid') { paymentConfirmed(live); return; }
+      } catch (e) {
+        if (e.code === 'not_signed_in') { liveToken = null; store.del(K_TOKEN); requireLogin('', renderCheckout); return; }
+      }
+      const age = Date.now() - started;
+      // Quick checks while the customer is paying, slower ones after five minutes.
+      if (age < 60 * 60000) payTimer = setTimeout(tick, age < 5 * 60000 ? 2500 : 10000);
+    };
+    payTimer = setTimeout(tick, 2500);
+  }
+  function paymentConfirmed(live) {
+    const busy = $('#busy');
+    busy.innerHTML = `<div class="busy-card" data-mode="done">${procIcon()}<h3>Payment successful</h3><p>${esc(inrExact(live.payAmount))} received for order ${esc(live.id)}. We’ve emailed your confirmation.</p></div>`;
+    busy.hidden = false;
+    state.justEmailed = state.user.email;
+    state.justPaid = true;
+    queueUploads(live.id, live.items);
+    setTimeout(() => { busy.hidden = true; busy.innerHTML = ''; finishOrder(live.order); }, 2500);
+  }
+  async function sendUtr(utr) {
+    const live = state.co.live;
+    const btn = $('#payForm button[type=submit]');
+    btn.disabled = true; btn.textContent = 'Sending…';
+    $('#payErr').textContent = '';
+    try {
+      const d = await api('submitUtr', { orderId: live.id, utr });
+      state.justEmailed = d.customerEmailed ? state.user.email : null;
+      state.justPaid = !!d.paid;
+      live.order.utr = utr;
+      queueUploads(live.id, live.items);
+      finishOrder(live.order);
+    } catch (e) {
+      const c = e.code;
+      if (c === 'not_signed_in') { liveToken = null; store.del(K_TOKEN); requireLogin('', placeOrder); }
+      else if (c === 'bad_utr') $('#payErr').textContent = 'That UPI reference number wasn’t accepted. Check the 12 digits and try again.';
+      else $('#payErr').textContent = 'Your reference couldn’t be sent. Check your connection and try again. (' + (c || 'unknown') + ')';
+    } finally {
+      btn.disabled = false; btn.textContent = 'Send reference';
+    }
+  }
+  function buildOrder(t, utr) {
+    return {
+      id: state.co.ref, created: Date.now(), utr, status: 'Payment being checked',
+      items: t.lines.map(({ it, pr }) => ({ name: it.name, qty: pr.qty, spec: specLine(it.opts, pr.dims), total: pr.total, shopKey: it.shopKey || null })),
+      subtotal: t.subtotal, setup: t.setup, topUp: t.topUp,
+      shipping: t.ship ? { label: `${t.ship.count > 1 ? t.ship.count + ' boxes' : '1 box'} up to ${t.ship.box.cm.join(' × ')} cm`, amount: t.ship.boxAmount, remote: t.ship.remote } : null,
+      total: t.total, address: state.co.address, arriveBy: t.arrive ? t.arrive.getTime() : null
+    };
+  }
+  function orderPayload(order) {
+    const a = order.address;
+    return {
+      id: order.id, utr: order.utr, items: order.items,
+      subtotal: order.subtotal, setup: order.setup, topUp: order.topUp,
+      shipping: order.shipping ? order.shipping.amount : 0, remote: order.shipping ? order.shipping.remote : 0,
+      address: { name: a.name, phone: a.phone, line1: a.line1, line2: a.line2, city: a.city, state: a.state, pin: a.pin },
+      arriveBy: order.arriveBy, saveAddress: !!state.co.saveAddr
+    };
   }
   function placeOrder() {
     const utr = ($('#utr').value || '').replace(/\D/g, '');
     if (!/^\d{12}$/.test(utr)) { $('#payErr').textContent = 'Enter the 12-digit UPI reference number from your payment.'; $('#utr').focus(); return; }
+    if (LIVE && state.co.live && state.co.live.payAmount) { sendUtr(utr); return; }
     const t = cartTotals(getCart(), state.co.address.pin);
     const order = {
       id: state.co.ref, created: Date.now(), utr, status: 'Payment being checked',
@@ -2299,7 +2426,8 @@ body:not(.live) .live-only{display:none!important}
 
   function placedBanner() {
     const sent = state.justEmailed ? `We’ve emailed the order details to ${esc(state.justEmailed)}. ` : '';
-    return state.justPlaced ? `<div class="banner" role="status"><strong>Order ${esc(state.justPlaced)} placed.</strong>${sent}We’ll match your UPI payment and confirm by email within a day. Printing starts once the payment is confirmed.</div>` : '';
+    const next = state.justPaid ? 'Your payment is confirmed and your order is in the print queue.' : 'We’ll match your UPI payment and confirm by email within a day. Printing starts once the payment is confirmed.';
+    return state.justPlaced ? `<div class="banner" role="status"><strong>Order ${esc(state.justPlaced)} placed.</strong>${sent}${next}</div>` : '';
   }
   function liveOrderCard(o) {
     const items = String(o.items || '').split('\n').filter(Boolean);
@@ -2467,7 +2595,7 @@ body:not(.live) .live-only{display:none!important}
     let v = VIEWS.indexOf(h) >= 0 ? h : 'estimate';
     if (v === 'checkout' && (!state.user || !getCart().length)) { location.hash = '#cart'; return; }
     const changed = v !== state.view;
-    if (state.view === 'orders' && v !== 'orders') { state.justPlaced = null; state.justEmailed = null; }
+    if (state.view === 'orders' && v !== 'orders') { state.justPlaced = null; state.justEmailed = null; state.justPaid = false; }
     state.view = v;
     $$('.view').forEach(s => { s.hidden = s.id !== 'view-' + v; });
     const tab = v === 'checkout' ? 'cart' : v;
@@ -2645,6 +2773,8 @@ body:not(.live) .live-only{display:none!important}
       window.scrollTo(0, 0);
     });
     $('#backAddr').addEventListener('click', () => { state.co.step = 1; renderCheckout(); });
+    $('#backAddr2').addEventListener('click', () => { state.co.step = 1; renderCheckout(); });
+    $('#showUtr').addEventListener('click', () => { state.co.showUtr = true; $('#payForm').hidden = false; $('#utr').focus(); });
     $('#copyUpi').addEventListener('click', () => {
       const done = () => toast('UPI ID copied.');
       const fallback = () => { const r = document.createRange(); r.selectNodeContents($('#upiId')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast('Press Ctrl+C or Copy to copy the UPI ID.'); };
