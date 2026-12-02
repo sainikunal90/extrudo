@@ -39,7 +39,7 @@ The site has two modes, set by `LIVE_CONFIG` near the top of the script in `inde
 
 ### Turning on live mode
 
-1. **Google sign-in (free).** In the Google Cloud console, create a project called Extrudo. Under APIs & Services, set up the OAuth consent screen as External, with the app name Extrudo. Then go to Credentials, choose Create credentials, then OAuth client ID, then Web application. Under Authorized JavaScript origins add `https://sainikunal90.github.io`, and copy the Client ID.
+1. **Google sign-in (free).** In the Google Cloud console, create a project called Extrudo. Under APIs & Services, set up the OAuth consent screen as External, with the app name Extrudo. Then go to Credentials, choose Create credentials, then OAuth client ID, then Web application. Under Authorized JavaScript origins add `https://extrudoindia.com` and `https://www.extrudoindia.com` (and `https://sainikunal90.github.io` while testing on GitHub's address), and copy the Client ID.
 2. **The order script.** Open the "Extrudo Customers and Orders" sheet, then Extensions, then Apps Script. Replace the contents of `Code.gs` with `apps-script/Code.gs` from this repository. The Client ID is already filled in. Click Deploy, then New deployment, choose Web app, set "Execute as" to Me and "Who has access" to Anyone, and deploy. Google asks you to authorise your own script; choose Advanced, then "Go to Extrudo". Copy the Web app URL.
 3. **The website.** Put the Client ID and the Web app URL into `LIVE_CONFIG` in `index.html` and commit.
 
@@ -61,4 +61,6 @@ To set it up, update the script as in "Turning on live mode" step 2 (Deploy, Man
 
 ## Publishing with GitHub Pages
 
-In the repository, open Settings, then Pages. Under "Build and deployment", choose "Deploy from a branch", pick `main` and the `/ (root)` folder, and save. The site appears at `https://<your-username>.github.io/extrudo/` after a minute or two.
+In the repository, open Settings, then Pages. Under "Build and deployment", choose "Deploy from a branch", pick `main` and the `/ (root)` folder, and save.
+
+The site is served at **https://extrudoindia.com**, set by the `CNAME` file in this repository. The domain is registered with Hostinger, whose DNS has four A records for `@` (185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153) and a CNAME record for `www` pointing to `sainikunal90.github.io`. The old address, `https://sainikunal90.github.io/extrudo/`, redirects to the domain. `SITE_ORIGIN` in `apps-script/Code.gs` must match the domain, because customer emails link to it and Drive accepts browser uploads only from it.

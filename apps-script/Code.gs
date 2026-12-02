@@ -45,14 +45,14 @@ const CHUNK_BYTES = 8 * 1024 * 1024;        // files arrive in 8 MB pieces
 
 // The website's address. Customers' browsers send model files straight to
 // Drive from this site, using an upload link this script creates.
-const SITE_ORIGIN = 'https://sainikunal90.github.io';
+const SITE_ORIGIN = 'https://extrudoindia.com';
 
 // Where new-order emails go. Leave empty to use the account this script runs
 // as. Gmail doesn't notify you about mail you send to yourself, so put a
 // different address here if you want a phone notification.
 const NOTIFY_EMAIL = '';
 
-const SITE_URL = SITE_ORIGIN + '/extrudo/';
+const SITE_URL = SITE_ORIGIN + '/';
 
 // The "Extrudo Pricing Controls" sheet, with the Prices, Shop and Settings tabs.
 const PRICING_SHEET_ID = '1cWLCh_2Ead388qhd6jEJeEdk5E3iSkTQjY0CxOa3Rac';
