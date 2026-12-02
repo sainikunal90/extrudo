@@ -9,33 +9,36 @@
 <meta name="description" content="Instant 3D printing estimates and orders from Extrudo, Gurgaon.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap">
 <style id="site-css">
 /* Layout: sticky header, 3D build plate beside a price panel; cart and checkout as two-column work views that stack on phones. */
 :root{
-  --bg:#ECEEF1; --surface:#FFFFFF; --surface-2:#F4F5F7; --stage:#DEE2E7;
-  --ink:#18202B; --muted:#5A6472; --line:#D3D8DF;
-  --accent:#2448D8; --accent-ink:#FFFFFF; --accent-soft:#E4E9FC;
+  --bg:#FFF8EF; --surface:#FFFFFF; --surface-2:#FBF1E4; --stage:#F6EADB;
+  --ink:#2B2118; --muted:#6E6257; --line:#EBDCC8;
+  --accent:#2B2118; --accent-ink:#FFF8EF; --accent-soft:#FFEBDD;
   --plate:#B8893A; --warn:#8A5200; --warn-bg:#FFF1D6; --ok:#1F7A45; --ok-bg:#E0F3E7; --danger:#B42318;
   --owner:#FFF6E0; --owner-line:#E9C77A; --qr-bg:#FFFFFF; --qr-ink:#111418;
-  --font:"Archivo","Helvetica Neue",Arial,system-ui,sans-serif;
+  --mint-bg:#E3F6EC; --peach-bg:#FFEBDD; --lilac-bg:#EEE8FC; --shadow:0 18px 44px rgba(43,33,24,.07);
+  --font:"Bricolage Grotesque","Helvetica Neue",Arial,system-ui,sans-serif;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#11151B; --surface:#1A2029; --surface-2:#222934; --stage:#0C1015;
-    --ink:#E8EBEF; --muted:#9AA4B1; --line:#2F3743;
-    --accent:#7F9CFF; --accent-ink:#0C1430; --accent-soft:#1E2950;
+    --bg:#1C1612; --surface:#261F19; --surface-2:#30281F; --stage:#15110D;
+    --ink:#F6EDE2; --muted:#BFB09F; --line:#3D3328;
+    --accent:#FFC8A2; --accent-ink:#2B2118; --accent-soft:#3D2E22;
     --plate:#C99A48; --warn:#F2B455; --warn-bg:#382810; --ok:#5CCB8A; --ok-bg:#12321F; --danger:#FF8A80;
     --owner:#2A2312; --owner-line:#6B5520; --qr-bg:#FFFFFF; --qr-ink:#111418;
+    --mint-bg:#1F2E27; --peach-bg:#3A2A20; --lilac-bg:#2A2540; --shadow:0 18px 44px rgba(0,0,0,.25);
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#11151B; --surface:#1A2029; --surface-2:#222934; --stage:#0C1015;
-  --ink:#E8EBEF; --muted:#9AA4B1; --line:#2F3743;
-  --accent:#7F9CFF; --accent-ink:#0C1430; --accent-soft:#1E2950;
+  --bg:#1C1612; --surface:#261F19; --surface-2:#30281F; --stage:#15110D;
+  --ink:#F6EDE2; --muted:#BFB09F; --line:#3D3328;
+  --accent:#FFC8A2; --accent-ink:#2B2118; --accent-soft:#3D2E22;
   --plate:#C99A48; --warn:#F2B455; --warn-bg:#382810; --ok:#5CCB8A; --ok-bg:#12321F; --danger:#FF8A80;
   --owner:#2A2312; --owner-line:#6B5520; --qr-bg:#FFFFFF; --qr-ink:#111418;
+  --mint-bg:#1F2E27; --peach-bg:#3A2A20; --lilac-bg:#2A2540; --shadow:0 18px 44px rgba(0,0,0,.25);
   color-scheme:dark;
 }
 *,*::before,*::after{box-sizing:border-box}
@@ -424,6 +427,70 @@ body:not(.live) .live-only{display:none!important}
 .status-row{display:flex;gap:6px;flex-wrap:wrap}
 .badge.muted{background:var(--surface-2);color:var(--muted)}
 
+/* Friendly look: soft cream, rounded pills and cards, pastel steps */
+body::before{background:var(--bg)}
+.top{background:var(--bg);background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.top-inner{padding-block:12px}
+.brand{font-stretch:100%;font-size:1.4rem;letter-spacing:-.02em}
+.brand svg{width:32px;height:32px}
+.tabs a{border-radius:999px;padding:9px 16px}
+.tabs a[aria-current="page"]{background:var(--accent-soft);box-shadow:none}
+.btn{border-radius:999px;padding:11px 20px;font-weight:700}
+.btn.sm{padding:7px 16px}
+.btn.lg{padding:16px 28px;font-size:1.08rem;min-height:54px}
+.btn.ghost{border-width:2px;border-color:var(--ink);background:transparent}
+.btn.ghost:hover{background:var(--surface)}
+.btn.ghost.sm{border-width:1px;border-color:var(--line);background:var(--surface)}
+.hero{max-width:52rem;margin:0 auto;padding:44px 0 8px;text-align:center}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;margin-bottom:18px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-weight:600;font-size:.92rem}
+.hero-badge i{width:9px;height:9px;border-radius:50%;background:#3FA46A}
+.hero h1{font-stretch:100%;font-size:clamp(2.4rem,7vw,4.6rem);line-height:1;letter-spacing:-.035em;margin-bottom:16px}
+.hero p{margin:0 auto;font-size:clamp(1.05rem,2.2vw,1.25rem)}
+.hero-cta{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:26px}
+.shelf{display:block;width:100%;max-width:980px;height:auto;margin:30px auto 26px}
+@media (max-width:599px){.shelf{display:none}.hero{padding-top:28px;padding-bottom:20px}.hero-cta .btn{flex:1 1 auto}}
+.stage{border-radius:28px}
+.model-label{border-radius:14px}
+.hint{border-radius:999px;padding:5px 12px}
+.zoom button{border-radius:50%}
+.panel{border-radius:28px;padding:22px 22px 10px;box-shadow:var(--shadow)}
+.total{font-stretch:100%;letter-spacing:-.03em}
+.seg span{border-radius:14px}
+.swatch span{width:36px;height:36px}
+.stepper{border-radius:999px}
+.alert{border-radius:14px}
+.how{margin:64px 0 8px}
+.how h2,.view-head h2,.modal h2{font-stretch:100%;letter-spacing:-.025em}
+.steps li{border-top:0;border-radius:30px;padding:28px;background:var(--mint-bg)}
+.steps li:nth-child(2){background:var(--peach-bg)}
+.steps li:nth-child(3){background:var(--lilac-bg)}
+.steps li::before{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--surface);color:var(--ink);font-stretch:100%;font-size:1.2rem;margin-bottom:16px}
+.steps h3{font-size:1.25rem;letter-spacing:-.01em}
+.steps p{color:var(--ink);opacity:.8}
+.chip{padding:9px 17px}
+.card{border-radius:24px;box-shadow:var(--shadow)}
+.thumb-fallback,.grand strong,.pay-amt,.q-total,.mbar-total{font-stretch:100%}
+.item{border-radius:22px}
+.item .thumb{border-radius:14px}
+.summary,.co-card{border-radius:28px;box-shadow:var(--shadow)}
+.eta,.banner{border-radius:16px}
+.addr span{border-radius:16px}
+.input input,.input select{border-radius:14px}
+.qr{border-radius:20px}
+.q{border-radius:22px}
+.empty{border-radius:24px}
+.up-panel,.shop-owner{border-radius:22px}
+.shop-empty{border-radius:22px}
+.menu{border-radius:18px}
+.modal{border-radius:28px 28px 0 0}
+@media (min-width:600px){.modal{border-radius:28px}}
+.busy-card{border-radius:28px}
+.toast{border-radius:18px}
+.stage-mode{border-radius:999px}
+.stage-mode button{border-radius:999px}
+.gallery-thumbs button{border-radius:14px}
+.foot{border-top:0;background:var(--surface-2);margin-top:64px;padding-block:28px 32px}
+
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -432,7 +499,7 @@ body:not(.live) .live-only{display:none!important}
 <header class="top">
   <div class="top-inner">
     <a class="brand" href="#estimate" aria-label="Extrudo, go to estimate">
-      <svg viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="19" width="24" height="6" rx="1.5" fill="var(--plate)"/><rect x="6" y="12" width="16" height="6" rx="1.5" fill="var(--ink)"/><rect x="10" y="5" width="8" height="6" rx="1.5" fill="var(--accent)"/></svg>
+      <svg viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="22" width="28" height="9" rx="4.5" fill="#FFC8A2"/><rect x="7" y="13" width="20" height="9" rx="4.5" fill="#A8E6CF"/><rect x="11" y="4" width="12" height="9" rx="4.5" fill="#C9B8F5"/></svg>
       <span>Extrudo</span>
     </a>
     <nav class="tabs" aria-label="Main">
@@ -460,9 +527,15 @@ body:not(.live) .live-only{display:none!important}
 
   <section id="view-estimate" class="view">
     <div class="hero">
-      <h1>Know the price before it prints.</h1>
-      <p id="heroText">Upload an STL or pick a ready model. Extrudo prints parts to order in Gurgaon, and estimates are free with no account needed.</p>
+      <span class="hero-badge"><i aria-hidden="true"></i>Printed with care in Gurgaon</span>
+      <h1>Got an idea? We’ll print it.</h1>
+      <p id="heroText">Gifts, name plates, planters, a knob that broke. Upload an STL or pick a design from the Shop, and see the price before it prints.</p>
+      <div class="hero-cta">
+        <button class="btn primary lg" id="heroUpload" type="button">Upload a file</button>
+        <a class="btn ghost lg" href="#shop">Browse the shop</a>
+      </div>
     </div>
+    <svg class="shelf" viewBox="0 76 1100 152" aria-hidden="true" focusable="false"><rect x="40" y="206" width="1020" height="14" rx="7" fill="var(--line)"/><path d="M120 206C110 150 130 120 150 100h40c20 20 40 50 30 106z" fill="#A8E6CF"/><rect x="140" y="84" width="60" height="20" rx="10" fill="#8BD4B7"/><rect x="300" y="106" width="110" height="100" rx="26" fill="#FFC8A2"/><rect x="300" y="106" width="110" height="34" rx="17" fill="#FFB27F"/><circle cx="530" cy="156" r="50" fill="#C9B8F5"/><circle cx="514" cy="140" r="12" fill="#FFFFFF" opacity=".5"/><rect x="630" y="150" width="200" height="56" rx="16" fill="#FFE58F"/><rect x="668" y="172" width="124" height="12" rx="6" fill="#2B2118" opacity=".75"/><path d="M940 90l16 40 44 2-34 26 12 42-38-24-38 24 12-42-34-26 44-2z" fill="#A9D3F5"/></svg>
 
     <div class="bench">
       <div class="stage" id="stage">
@@ -527,7 +600,7 @@ body:not(.live) .live-only{display:none!important}
     <section class="how">
       <h2>How ordering works</h2>
       <ol class="steps">
-        <li><h3>Add your model</h3><p>Upload an STL or pick one from Models. Nothing is kept until you add it to your cart.</p></li>
+        <li><h3>Add your model</h3><p>Upload an STL or pick one from the Shop. Nothing is kept until you add it to your cart.</p></li>
         <li><h3>Tune the print</h3><p>Material, quality, infill and size update the price as you change them.</p></li>
         <li><h3>Check out once</h3><p>Add as many models as you like. Shipping is charged once for the whole cart, and you pay by UPI.</p></li>
       </ol>
@@ -638,7 +711,7 @@ body:not(.live) .live-only{display:none!important}
     <button class="close-x" type="button" id="modalClose" aria-label="Close">×</button>
 
     <div data-pane="welcome">
-      <svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="19" width="24" height="6" rx="1.5" fill="var(--plate)"/><rect x="6" y="12" width="16" height="6" rx="1.5" fill="var(--ink)"/><rect x="10" y="5" width="8" height="6" rx="1.5" fill="var(--accent)"/></svg>
+      <svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="22" width="28" height="9" rx="4.5" fill="#FFC8A2"/><rect x="7" y="13" width="20" height="9" rx="4.5" fill="#A8E6CF"/><rect x="11" y="4" width="12" height="9" rx="4.5" fill="#C9B8F5"/></svg>
       <h2 id="welcomeTitle">Welcome to Extrudo</h2>
       <p class="sub demo-only">Price any 3D print in seconds. Browse, estimate and fill your cart as a guest, then log in when you check out.</p>
       <p class="sub live-only">Price any 3D print in seconds. Browse, estimate and fill your cart as a guest, then sign in with Google when you check out.</p>
@@ -703,7 +776,7 @@ body:not(.live) .live-only{display:none!important}
     const t = st ? st.textContent : '';
     return /safe-area-inset/.test(t) ? t : ':root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}';
   })();
-  const PAGE_HEAD = '<title>Extrudo</title><meta name="claude:viewport-fit-sides" content="cover"><meta name="description" content="Instant 3D printing estimates and orders from Extrudo, Gurgaon."><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap">';
+  const PAGE_HEAD = '<title>Extrudo</title><meta name="claude:viewport-fit-sides" content="cover"><meta name="description" content="Instant 3D printing estimates and orders from Extrudo, Gurgaon."><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap">';
   const CDN_TAGS = '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script><script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"><\/script>';
 
   /* ---------- Business settings ---------- */
@@ -1175,7 +1248,7 @@ body:not(.live) .live-only{display:none!important}
     $('#matSeg').innerHTML = matKeys().map(k => { const m = P.materials[k]; return `<label><input type="radio" name="material" value="${esc(k)}"><span>${esc(m.label)}${m.sub ? `<small>${esc(m.sub)}</small>` : ''}</span></label>`; }).join('');
     $('#qualSeg').innerHTML = P.qualities.map(q => `<label><input type="radio" name="quality" value="${esc(q.key)}"><span>${esc(q.label)}<small>${q.layer.toFixed(2)} mm layers</small></span></label>`).join('');
     $('#infillSeg').innerHTML = P.infills.map(i => `<label><input type="radio" name="infill" value="${i.pct}"><span>${fmtNum(i.pct)}%</span></label>`).join('');
-    $('#heroText').textContent = `Upload an STL or pick a design from the Shop. Extrudo prints ${matList()} parts to order in Gurgaon, and estimates are free with no account needed.`;
+    $('#heroText').textContent = `Gifts, name plates, planters, a knob that broke. Upload an STL or pick a design from the Shop, and we’ll print it in ${matList()}. Estimates are free, no account needed.`;
     $('#footText').textContent = `Extrudo prints ${matList()} parts to order in Gurgaon, India.`;
     $('#modelsNote').textContent = `Tap a model to price it your way. Prices shown are for ${P.materials[P.firstMat].label} at ${P.baseQuality.label.toLowerCase()} quality with ${fmtNum(P.baseInfill)}% infill, before setup and shipping.`;
   }
@@ -2695,6 +2768,7 @@ body:not(.live) .live-only{display:none!important}
     // Upload
     const fileIn = $('#fileIn');
     $('#uploadBtn').addEventListener('click', () => fileIn.click());
+    const heroUp = $('#heroUpload'); if (heroUp) heroUp.addEventListener('click', () => fileIn.click());
     fileIn.addEventListener('change', () => { handleFile(fileIn.files[0]); fileIn.value = ''; });
     $('#reFile').addEventListener('change', e => { useNewFile(e.target.files[0]); e.target.value = ''; });
     window.addEventListener('beforeunload', e => { if (uploads.running) { e.preventDefault(); e.returnValue = ''; } });
