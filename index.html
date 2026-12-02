@@ -2262,7 +2262,7 @@ body:not(.live) .live-only{display:none!important}
       if (state.co.live !== live) return;
       state.co.live = null;
       if (e.code === 'not_signed_in') { liveToken = null; store.del(K_TOKEN); requireLogin('', renderCheckout); return; }
-      $('#qrBox').innerHTML = `<div class="qr-fallback">The payment code couldn’t be made. Check your connection, then <button type="button" class="btn text" id="payRetry">try again</button>.</div>`;
+      $('#qrBox').innerHTML = `<div class="qr-fallback">The payment code couldn’t be made. Check your connection, then <button type="button" class="btn text" id="payRetry">try again</button>. (${esc(e.code || 'unknown')})</div>`;
       $('#payRetry').addEventListener('click', renderCheckout);
     });
   }
