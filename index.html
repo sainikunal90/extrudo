@@ -269,6 +269,12 @@ input[type=range]{width:100%;height:30px;margin:4px 0 0;accent-color:var(--accen
 .pay-to{margin:0;color:var(--muted)}
 .upi-id{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .upi-id code{font-family:var(--font);font-weight:700;padding:6px 10px;border-radius:8px;background:var(--surface-2);overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+.amt-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.upi-apps{display:grid;gap:6px;margin-top:4px}
+.upi-apps[hidden]{display:none}
+.upi-apps-label{margin:0;font-size:.86rem;font-weight:650;color:var(--muted)}
+.upi-app-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:340px}
+.upi-app-row .btn{width:100%}
 .pay-form{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px}
 .pay-live{display:grid;gap:6px;border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
 .pay-wait{display:flex;gap:10px;align-items:flex-start;margin:0;line-height:1.5}
@@ -653,14 +659,22 @@ body::before{background:var(--bg)}
 
         <div class="co-card" id="payStep" hidden>
           <h3>Pay by UPI</h3>
-          <p class="sub">Prepaid orders only. Scan the code with any UPI app and pay the exact amount shown.</p>
+          <p class="sub">Prepaid orders only. Scan the code with any UPI app, or tap your UPI app below on your phone, and pay the exact amount shown.</p>
           <div class="pay">
             <div class="qr" id="qrBox"></div>
             <div class="pay-info">
-              <div class="pay-amt" id="payAmt">₹0</div>
+              <div class="amt-row"><div class="pay-amt" id="payAmt">₹0</div><button class="btn ghost sm" type="button" id="copyAmt">Copy amount</button></div>
               <p class="pay-to" id="payTo"></p>
               <div class="upi-id"><code id="upiId"></code><button class="btn ghost sm" type="button" id="copyUpi">Copy UPI ID</button></div>
-              <a class="btn ghost sm" id="upiApp" href="#" hidden>Open UPI app</a>
+              <div class="upi-apps" id="upiApps" hidden>
+                <p class="upi-apps-label">Pay with</p>
+                <div class="upi-app-row">
+                  <a class="btn ghost sm" data-app="gpay" href="#">Google Pay</a>
+                  <a class="btn ghost sm" data-app="phonepe" href="#">PhonePe</a>
+                  <a class="btn ghost sm" data-app="paytm" href="#">Paytm</a>
+                  <a class="btn ghost sm" data-app="any" href="#">Other UPI app</a>
+                </div>
+              </div>
               <p class="help" id="payPaise" hidden></p>
               <p class="help">Order <strong id="payRef"></strong> is added to the payment note.</p>
             </div>
@@ -2268,9 +2282,14 @@ body::before{background:var(--bg)}
     if (!a.state) return { error: 'Choose your state.', field: '#adState' };
     return { ok: true, address: a, isNew: true };
   }
-  function upiLink(amount, ref) {
-    return 'upi://pay?pa=' + encodeURIComponent(UPI.id) + '&pn=' + encodeURIComponent(UPI.name) + '&am=' + amount.toFixed(2) + '&cu=INR&tn=' + encodeURIComponent('Extrudo order ' + ref);
+  /* Each UPI app gets its own link. The plain upi:// link opens whichever app
+     the phone chose for UPI: an iPhone shows no chooser, so it can open
+     WhatsApp instead of the app the customer wants. */
+  const UPI_APPS = { gpay: 'tez://upi/pay', phonepe: 'phonepe://pay', paytm: 'paytmmp://pay', any: 'upi://pay' };
+  function upiLink(amount, ref, app) {
+    return (UPI_APPS[app] || UPI_APPS.any) + '?pa=' + encodeURIComponent(UPI.id) + '&pn=' + encodeURIComponent(UPI.name) + '&am=' + amount.toFixed(2) + '&cu=INR&tn=' + encodeURIComponent('Extrudo order ' + ref);
   }
+  let payAmountNow = 0;
   function qrSvg(text) {
     if (typeof qrcode !== 'function') return null;
     try {
@@ -2289,13 +2308,15 @@ body::before{background:var(--bg)}
     $('#payAmt').textContent = inrExact(amount);
     const paise = Math.round(amount * 100) % 100;
     $('#payPaise').hidden = !paise;
-    $('#payPaise').textContent = paise ? `Includes ${paise} paise so your payment is matched to this order automatically.` : '';
+    $('#payPaise').textContent = paise ? `Includes ${paise} paise so your payment is matched to this order automatically. If you pay to the UPI ID, enter this exact amount, paise included.` : '';
+    payAmountNow = amount;
     $('#payTo').textContent = `Paying ${UPI.name}`;
     $('#upiId').textContent = UPI.id;
     $('#payRef').textContent = ref;
     const svg = qrSvg(link);
     $('#qrBox').innerHTML = svg || `<div class="qr-fallback">The QR code didn’t load. Pay ${esc(inrExact(amount))} to the UPI ID shown.</div>`;
-    const app = $('#upiApp'); app.href = link; app.hidden = !coarse;
+    $$('#upiApps a[data-app]').forEach(a => { a.href = upiLink(amount, ref, a.dataset.app); });
+    $('#upiApps').hidden = !coarse;
   }
   function renderPay() {
     const t = state.co.totals || cartTotals(getCart(), state.co.address.pin);
@@ -2326,7 +2347,7 @@ body::before{background:var(--bg)}
     $('#payAmt').textContent = '…';
     $('#payRef').textContent = live.id;
     $('#qrBox').innerHTML = '<div class="qr-fallback">Getting your payment code…</div>';
-    $('#upiApp').hidden = true;
+    $('#upiApps').hidden = true;
     api('order', { order: orderPayload(order) }).then(d => {
       if (state.co.live !== live) return;
       live.payAmount = Number(d.payAmount) || t.total;
@@ -2853,6 +2874,31 @@ body::before{background:var(--bg)}
       const done = () => toast('UPI ID copied.');
       const fallback = () => { const r = document.createRange(); r.selectNodeContents($('#upiId')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast('Press Ctrl+C or Copy to copy the UPI ID.'); };
       try { navigator.clipboard.writeText(UPI.id).then(done, fallback); } catch (e) { fallback(); }
+    });
+    // Copies the amount with its paise, so a customer who pays to the UPI ID still matches the order.
+    $('#copyAmt').addEventListener('click', () => {
+      if (!payAmountNow) return;
+      const text = Number.isInteger(payAmountNow) ? String(payAmountNow) : payAmountNow.toFixed(2);
+      const done = () => toast(`Amount copied: ${inrExact(payAmountNow)}`);
+      const fallback = () => { const r = document.createRange(); r.selectNodeContents($('#payAmt')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast('Press Ctrl+C or Copy to copy the amount.'); };
+      try { navigator.clipboard.writeText(text).then(done, fallback); } catch (e) { fallback(); }
+    });
+    // A website can't tell which apps are installed. If the page is still in front
+    // a moment after a tap, the app probably isn't on this phone, so suggest another way.
+    $('#upiApps').addEventListener('click', e => {
+      const a = e.target.closest('a[data-app]');
+      if (!a) return;
+      let left = false;
+      const gone = () => { left = true; };
+      document.addEventListener('visibilitychange', gone, { once: true });
+      window.addEventListener('pagehide', gone, { once: true });
+      window.addEventListener('blur', gone, { once: true });
+      setTimeout(() => {
+        document.removeEventListener('visibilitychange', gone);
+        window.removeEventListener('pagehide', gone);
+        window.removeEventListener('blur', gone);
+        if (!left && document.visibilityState === 'visible') toast(`If ${a.textContent.trim()} didn’t open, it may not be on this phone. Try another app, or copy the UPI ID and amount.`);
+      }, 2500);
     });
     $('#utr').addEventListener('input', () => { const u = $('#utr'); u.value = u.value.replace(/\D/g, '').slice(0, 12); $('#payErr').textContent = ''; });
     $('#payForm').addEventListener('submit', e => { e.preventDefault(); placeOrder(); });
