@@ -274,8 +274,7 @@ input[type=range]{width:100%;height:30px;margin:4px 0 0;accent-color:var(--accen
 .upi-apps[hidden]{display:none}
 .upi-apps-label{margin:0;font-size:.86rem;font-weight:650;color:var(--muted)}
 .upi-app-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:340px}
-.upi-app-row .btn{width:100%}
-.pay-form{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px}
+.upi-app-row .btn{width:100%}.pay-form{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px}
 .pay-live{display:grid;gap:6px;border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
 .pay-wait{display:flex;gap:10px;align-items:flex-start;margin:0;line-height:1.5}
 .pay-wait .dot{flex:none;width:10px;height:10px;margin-top:7px;border-radius:50%;background:var(--accent);animation:payWait 1.2s ease-in-out infinite}
@@ -659,7 +658,7 @@ body::before{background:var(--bg)}
 
         <div class="co-card" id="payStep" hidden>
           <h3>Pay by UPI</h3>
-          <p class="sub">Prepaid orders only. Scan the code with any UPI app, or tap your UPI app below on your phone, and pay the exact amount shown.</p>
+          <p class="sub">Prepaid orders only. Scan the code with any UPI app and pay the exact amount shown.</p>
           <div class="pay">
             <div class="qr" id="qrBox"></div>
             <div class="pay-info">
@@ -674,8 +673,7 @@ body::before{background:var(--bg)}
                   <a class="btn ghost sm" data-app="paytm" href="#">Paytm</a>
                   <a class="btn ghost sm" data-app="any" href="#">Other UPI app</a>
                 </div>
-              </div>
-              <p class="help" id="payPaise" hidden></p>
+              </div>              <p class="help" id="payPaise" hidden></p>
               <p class="help">Order <strong id="payRef"></strong> is added to the payment note.</p>
             </div>
           </div>
@@ -796,7 +794,10 @@ body::before{background:var(--bg)}
   /* ---------- Business settings ---------- */
   const SHEET_ID = '1cWLCh_2Ead388qhd6jEJeEdk5E3iSkTQjY0CxOa3Rac';
   const SHEET_URL = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/edit';
-  const UPI = { id: 'cosmicwave@ptyes', name: 'Kunal Saini' };
+  // Set merchant to true only for a business (merchant) UPI ID. UPI apps decline
+  // one-tap payment links to a personal UPI ID, so while it's false the Google Pay,
+  // PhonePe and Paytm buttons stay hidden and customers scan or copy the UPI ID.
+  const UPI = { id: 'cosmicwave@ptyes', name: 'Kunal Saini', merchant: false };
 
   /* Live site settings. With both filled in, and outside Claude, customers sign in
      with Google and orders go to the "Extrudo Customers and Orders" sheet. */
@@ -2284,7 +2285,8 @@ body::before{background:var(--bg)}
   }
   /* Each UPI app gets its own link. The plain upi:// link opens whichever app
      the phone chose for UPI: an iPhone shows no chooser, so it can open
-     WhatsApp instead of the app the customer wants. */
+     WhatsApp instead of the app the customer wants. These buttons only show
+     when UPI.merchant is true, because apps decline links to personal IDs. */
   const UPI_APPS = { gpay: 'tez://upi/pay', phonepe: 'phonepe://pay', paytm: 'paytmmp://pay', any: 'upi://pay' };
   function upiLink(amount, ref, app) {
     return (UPI_APPS[app] || UPI_APPS.any) + '?pa=' + encodeURIComponent(UPI.id) + '&pn=' + encodeURIComponent(UPI.name) + '&am=' + amount.toFixed(2) + '&cu=INR&tn=' + encodeURIComponent('Extrudo order ' + ref);
@@ -2316,7 +2318,7 @@ body::before{background:var(--bg)}
     const svg = qrSvg(link);
     $('#qrBox').innerHTML = svg || `<div class="qr-fallback">The QR code didn’t load. Pay ${esc(inrExact(amount))} to the UPI ID shown.</div>`;
     $$('#upiApps a[data-app]').forEach(a => { a.href = upiLink(amount, ref, a.dataset.app); });
-    $('#upiApps').hidden = !coarse;
+    $('#upiApps').hidden = !(coarse && UPI.merchant);
   }
   function renderPay() {
     const t = state.co.totals || cartTotals(getCart(), state.co.address.pin);
