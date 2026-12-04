@@ -496,6 +496,178 @@ body::before{background:var(--bg)}
 .gallery-thumbs button{border-radius:14px}
 .foot{border-top:0;background:var(--surface-2);margin-top:64px;padding-block:28px 32px}
 
+/* Estimate page in the quote layout: order steps, dark build-plate stage, stats, setting cards, price column */
+:root{--butter-bg:#FFF1BF;--sky-bg:#E4F0FC;--tag:#8A5A12}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--butter-bg:#3A3218;--sky-bg:#1E2A38;--tag:#E8B866}}
+:root[data-theme="dark"]{--butter-bg:#3A3218;--sky-bg:#1E2A38;--tag:#E8B866}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.qsteps{list-style:none;margin:6px 0 18px;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:.78rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.qsteps li{display:flex;align-items:center;gap:8px}
+.qsteps .qn{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--surface);border:1px solid var(--line);font-size:.8rem;letter-spacing:0}
+.qsteps .done{color:var(--ok)}
+.qsteps .done .qn{background:var(--ok-bg);border-color:transparent;color:var(--ok)}
+.qsteps .now{color:var(--ink)}
+.qsteps .now .qn{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.qsteps .sep{width:24px;height:2px;border-radius:2px;background:var(--line)}
+.bench{grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);gap:22px;margin:0}
+.qmain{display:grid;gap:16px;min-width:0}
+@media (max-width:859px){.bench{grid-template-columns:minmax(0,1fr);gap:16px}}
+.stage{background:radial-gradient(120% 90% at 50% 30%,#4A3B2E 0%,#2B2118 62%,#211912 100%);height:clamp(320px,56vh,480px)}
+@media (min-width:860px){.stage{position:relative;top:auto}}
+@media (max-width:859px){.stage{height:clamp(270px,46vh,380px)}}
+.stage .hint{background:rgba(255,248,239,.12);color:#F6EDE2}
+.stage .nogl{color:#E8DCCB}
+.stage .drop{color:#FFF8EF}
+.stage-btn{background:#FFF8EF;color:#2B2118;border:0}
+.stage-btn:hover{background:#FFFFFF}
+.stage-left{display:grid;gap:6px;justify-items:start;min-width:0;pointer-events:none}
+.stage-left>*{pointer-events:auto}
+.fit{margin:0;font-size:.82rem;font-weight:700;color:#A6E8C0;background:rgba(0,0,0,.32);padding:5px 12px;border-radius:999px}
+.fit.warn{color:#FFD08A}
+.fit:empty{display:none}
+.stage .zoom button{background:rgba(255,248,239,.1);border-color:rgba(255,248,239,.24);color:#FFF8EF}
+.stage .zoom button:hover{background:rgba(255,248,239,.2)}
+.qstats{margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--surface);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.qstats div{padding:14px 16px;border-right:1px solid var(--line);min-width:0}
+.qstats div:last-child{border-right:0}
+.qstats dt{font-size:.72rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.qstats dd{margin:2px 0 0;font-weight:800;font-size:1.06rem;font-variant-numeric:tabular-nums}
+@media (max-width:599px){.qstats{grid-template-columns:repeat(2,minmax(0,1fr))}.qstats div:nth-child(2){border-right:0}.qstats div:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+.qcard,fieldset.qcard{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:20px 22px;margin:0;min-width:0;box-shadow:var(--shadow)}
+.qcard-title{display:block;font-weight:800;font-size:1.2rem;letter-spacing:-.01em;padding:0;margin:0}
+legend.qcard-title{float:left;width:100%;margin-bottom:4px}
+.qcard-sub{clear:both;margin:0 0 14px}
+.qcard .swatches{clear:both;padding-top:6px}
+.qcard.shop-info{margin:0;padding:18px 22px;border-bottom:1px solid var(--line)}
+.uses{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;clear:both}
+.use{position:relative;display:block}
+.use input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.use span{display:flex;flex-direction:column;gap:2px;height:100%;min-height:104px;padding:14px;border:1.5px solid var(--line);border-radius:18px;background:var(--surface)}
+.use em{font-style:normal;font-size:.76rem;font-weight:800;letter-spacing:.06em;color:var(--tag)}
+.use strong{font-size:1rem;line-height:1.25}
+.use small{font-size:.84rem;color:var(--muted)}
+.use:hover span{border-color:var(--muted)}
+.use input:checked + span{border-color:var(--ink);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--ink)}
+.use input:focus-visible + span{outline:2px solid var(--accent);outline-offset:2px}
+.tune summary{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;cursor:pointer;list-style:none;min-height:32px}
+.tune summary::-webkit-details-marker{display:none}
+.tune summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg);margin:-4px 4px 0 auto;order:3}
+.tune[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+.fine-sum{font-size:.88rem;color:var(--muted);font-variant-numeric:tabular-nums;order:2}
+.tune>.help{margin:10px 0 2px}
+.tune .field:last-child{border-bottom:0;padding-bottom:4px}
+.qprice{padding:24px 24px 14px}
+@media (min-width:860px){.qprice{position:sticky;top:calc(env(safe-area-inset-top,0px) + 84px)}}
+.eyebrow{margin:0 0 2px;font-size:.74rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.qprice .facts{margin:6px 0 14px;color:var(--muted)}
+.qty-row{border-top:1px solid var(--line);border-bottom:0;padding:12px 0}
+.deal{margin:0 0 10px;padding:8px 12px;border-radius:12px;font-weight:700;font-size:.9rem;background:var(--surface-2)}
+.deal.on{background:var(--ok-bg);color:var(--ok)}
+.grand-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0 14px;border-top:1px solid var(--line)}
+.grand-row span{font-weight:700}
+.grand-row strong{font-size:1.5rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.when-title{margin:22px 0 10px;font-size:1.02rem}
+.when{list-style:none;margin:0;padding:0}
+.when li{position:relative;display:grid;grid-template-columns:12px minmax(0,1fr);gap:12px;padding-bottom:12px}
+.when li::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid var(--plate);margin-top:5px;box-sizing:border-box;background:var(--surface)}
+.when li::after{content:"";position:absolute;left:5px;top:19px;bottom:0;width:2px;background:var(--line)}
+.when li:last-child{padding-bottom:4px}
+.when li:last-child::after{display:none}
+.when li.first::before{background:var(--ink);border-color:var(--ink)}
+.when li.last::before{background:var(--ok);border-color:var(--ok)}
+.when strong{display:block;font-size:.95rem}
+.when span{display:block;font-size:.88rem;color:var(--muted)}
+.qprice .breakdown{border-top:1px solid var(--line);margin-top:8px}
+
+/* Shop: filters in a side column on wide screens, a full-screen sheet on phones */
+.shop{display:grid;grid-template-columns:260px minmax(0,1fr);gap:36px;align-items:start;padding-top:28px}
+.shop-side{display:grid;gap:22px;min-width:0}
+.side-head h2{margin:0;font-size:clamp(2rem,4vw,2.6rem);line-height:1.05;font-weight:800;letter-spacing:-.03em}
+.side-head p{margin:6px 0 0;color:var(--muted);font-size:.94rem}
+.sheet-head,.sheet-foot,.sheet-only,.shop-mtitle,.shop-mbtns,.m-upload{display:none}
+.sheet-body{display:grid;gap:22px}
+.fgroup{padding:0;border:0;margin:0;min-width:0}
+.fgroup legend{font-size:.76rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0 0 8px;padding:0}
+.fopts{display:grid;gap:2px}
+.fopt{position:relative;display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:14px;cursor:pointer;min-height:44px}
+.fopt input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.fopt:hover{background:var(--surface-2)}
+.fopt:has(input:checked){background:var(--accent-soft);font-weight:800}
+.fopt:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:1px}
+.fopt.off{color:var(--muted)}
+.fico{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:var(--t,var(--surface-2));flex:none;color:var(--ink)}
+.fico svg{width:18px;height:18px}
+.fdot{width:20px;height:20px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;flex:none}
+.fdot::after{content:"";width:10px;height:10px;border-radius:50%}
+.fopt input:checked ~ .fdot::after{background:var(--ink)}
+.flab{flex:1;min-width:0}
+.fnum{font-size:.88rem;color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
+.fnew{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:16px;background:var(--surface);border:1px solid var(--line);font-weight:700;cursor:pointer}
+.side-upload{padding:18px;border-radius:22px;background:var(--lilac-bg);display:grid;gap:4px;justify-items:start}
+.side-upload p{margin:0 0 8px;font-size:.9rem}
+.side-upload .btn svg{width:16px;height:16px}
+.shop-main{min-width:0}
+.shop-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:14px}
+.shop-search{flex:1 1 260px;display:flex;align-items:center;gap:8px;height:46px;padding:0 16px;border-radius:999px;background:var(--surface);border:1.5px solid var(--line)}
+.shop-search:focus-within{border-color:var(--ink)}
+.shop-search svg{width:18px;height:18px;color:var(--muted);flex:none}
+.shop-search input{flex:1;min-width:0;border:0;background:transparent;outline:none;font-size:1rem}
+.shop-sort{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--muted)}
+.shop-sort select{height:46px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);font-weight:700;color:var(--ink);cursor:pointer}
+.shop-result{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 0 14px;margin-bottom:18px;border-bottom:1px solid var(--line);min-height:36px}
+.count-l{font-weight:800;font-size:1.15rem;margin-right:6px}
+.fchip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 8px 6px 14px;border-radius:999px;border:0;background:var(--accent-soft);color:var(--ink);font-weight:600;font-size:.9rem;cursor:pointer}
+.fchip svg{width:16px;height:16px}
+.linkbtn{background:none;border:0;padding:6px;font-weight:600;text-decoration:underline;cursor:pointer;color:var(--ink)}
+.shop-grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px}
+.scard .thumb{position:relative}
+.new-badge{position:absolute;top:12px;left:12px;padding:3px 10px;border-radius:999px;background:#FFFFFF;color:#1F7A45;font-size:.8rem;font-weight:800}
+.scard .card-body{display:flex;flex-direction:column;gap:3px;padding:14px 16px 16px;flex:1}
+.card-cat{font-size:.8rem;font-weight:700;color:var(--muted)}
+.scard .card-name{font-size:1.04rem;font-weight:800}
+.card-cols{display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--muted);margin-top:4px}
+.card-cols i{display:flex;gap:3px}
+.card-cols b{width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.card-foot{margin-top:auto;padding-top:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.scard .card-price{margin:0;font-size:1.08rem;font-weight:800}
+.card-cta{padding:8px 14px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:.86rem;white-space:nowrap}
+.shop-none{grid-column:1/-1;text-align:center;padding:48px 20px;border:1px dashed var(--line);border-radius:24px;background:var(--surface)}
+.shop-none h3{margin:0 0 4px;font-size:1.3rem}
+.shop-none p{margin:0 0 16px;color:var(--muted)}
+.icon-btn{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:0;background:var(--surface);cursor:pointer;color:var(--ink)}
+.icon-btn svg{width:20px;height:20px}
+@media (max-width:859px){
+  .shop{grid-template-columns:1fr;gap:0;padding-top:18px}
+  .shop-side{display:none}
+  .shop-mtitle{display:block;margin:0 0 12px;font-size:2rem;line-height:1.05;font-weight:800;letter-spacing:-.03em}
+  .shop-sort{display:none}
+  .shop-mbtns{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--surface);margin-bottom:12px}
+  .shop-mbtns button{display:flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 10px;border:0;background:transparent;font-weight:700;cursor:pointer;min-width:0;white-space:nowrap;overflow:hidden}
+  .shop-mbtns button+button{border-left:1.5px solid var(--ink)}
+  .shop-mbtns svg{width:18px;height:18px;flex:none}
+  .fcount{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:.75rem}
+  .shop-result{border-bottom:0;margin-bottom:4px;padding-bottom:8px}
+  .count-l{font-size:1rem}
+  .shop-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .card-cols,.card-cta{display:none}
+  .scard .card-body{padding:10px 12px 12px}
+  .scard .card-name{font-size:.95rem}
+  .new-badge{top:8px;left:8px;padding:2px 8px;font-size:.74rem}
+  .m-upload{display:flex;align-items:center;gap:12px;width:100%;margin-top:16px;padding:16px;border:0;border-radius:20px;background:var(--lilac-bg);color:var(--ink);text-align:left;cursor:pointer}
+  .m-up-ic{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--surface);flex:none}
+  .m-up-ic svg{width:20px;height:20px}
+  .m-upload small{display:block;color:var(--muted);font-size:.84rem}
+  .shop.sheet-open .shop-side{display:flex;flex-direction:column;gap:0;position:fixed;inset:0;z-index:40;background:var(--bg);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+  .shop.sheet-open .side-head,.shop.sheet-open .side-upload{display:none}
+  .shop.sheet-open .sheet-head{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 10px 16px;border-bottom:1px solid var(--line)}
+  .sheet-head h2{margin:0;font-size:1.35rem;font-weight:800}
+  .shop.sheet-open .sheet-body{flex:1;overflow-y:auto;padding:16px}
+  .shop.sheet-open .sheet-only{display:block}
+  .shop.sheet-open .sheet-foot{display:flex;gap:10px;padding:12px 16px;border-top:1px solid var(--line)}
+  .sheet-foot .btn{min-height:52px}
+  .sheet-foot .btn.primary{flex:1}
+}
+
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -542,65 +714,104 @@ body::before{background:var(--bg)}
     </div>
     <svg class="shelf" viewBox="0 76 1100 152" aria-hidden="true" focusable="false"><rect x="40" y="206" width="1020" height="14" rx="7" fill="var(--line)"/><path d="M120 206C110 150 130 120 150 100h40c20 20 40 50 30 106z" fill="#A8E6CF"/><rect x="140" y="84" width="60" height="20" rx="10" fill="#8BD4B7"/><rect x="300" y="106" width="110" height="100" rx="26" fill="#FFC8A2"/><rect x="300" y="106" width="110" height="34" rx="17" fill="#FFB27F"/><circle cx="530" cy="156" r="50" fill="#C9B8F5"/><circle cx="514" cy="140" r="12" fill="#FFFFFF" opacity=".5"/><rect x="630" y="150" width="200" height="56" rx="16" fill="#FFE58F"/><rect x="668" y="172" width="124" height="12" rx="6" fill="#2B2118" opacity=".75"/><path d="M940 90l16 40 44 2-34 26 12 42-38-24-38 24 12-42-34-26 44-2z" fill="#A9D3F5"/></svg>
 
-    <div class="bench">
-      <div class="stage" id="stage">
-        <div class="viewport" id="viewport"></div>
-        <div class="gallery" id="gallery" hidden><div class="gallery-main"></div><div class="gallery-thumbs"></div></div>
-        <div class="stage-top">
-          <div class="model-label"><strong id="modelName">Loading model</strong><span id="modelDims"></span></div>
-          <button class="btn primary sm" id="uploadBtn" type="button">Upload STL</button>
-        </div>
-        <div class="stage-bottom">
-          <div class="stage-mode" id="stageMode" role="group" aria-label="View" hidden><button type="button" data-mode="3d" aria-pressed="false">3D</button><button type="button" data-mode="pics" aria-pressed="true">Pictures</button></div>
-          <p class="hint" id="hint">Drag to turn the model.</p>
-          <div class="zoom">
-            <button type="button" id="zoomIn" aria-label="Zoom in">+</button>
-            <button type="button" id="zoomOut" aria-label="Zoom out">−</button>
+    <ol class="qsteps" aria-label="Order steps">
+      <li class="done" id="qStep1"><span class="qn" aria-hidden="true">✓</span>Your model</li>
+      <li class="sep" aria-hidden="true"></li>
+      <li class="now" aria-current="step"><span class="qn" aria-hidden="true">2</span>Settings</li>
+      <li class="sep" aria-hidden="true"></li>
+      <li><span class="qn" aria-hidden="true">3</span>Cart &amp; UPI</li>
+    </ol>
+
+    <form class="bench" id="opts" novalidate>
+      <div class="qmain">
+        <div class="stage" id="stage">
+          <div class="viewport" id="viewport"></div>
+          <div class="gallery" id="gallery" hidden><div class="gallery-main"></div><div class="gallery-thumbs"></div></div>
+          <div class="stage-top">
+            <div class="model-label"><strong id="modelName">Loading model</strong><span id="modelDims"></span></div>
+            <button class="btn sm stage-btn" id="uploadBtn" type="button">Upload STL</button>
           </div>
+          <div class="stage-bottom">
+            <div class="stage-left">
+              <div class="stage-mode" id="stageMode" role="group" aria-label="View" hidden><button type="button" data-mode="3d" aria-pressed="false">3D</button><button type="button" data-mode="pics" aria-pressed="true">Pictures</button></div>
+              <p class="fit" id="fitNote"></p>
+              <p class="hint" id="hint">Drag to turn the model.</p>
+            </div>
+            <div class="zoom">
+              <button type="button" id="zoomIn" aria-label="Zoom in">+</button>
+              <button type="button" id="zoomOut" aria-label="Zoom out">−</button>
+            </div>
+          </div>
+          <div class="drop" aria-hidden="true">Drop your STL to price it</div>
         </div>
-        <div class="drop" aria-hidden="true">Drop your STL to price it</div>
-      </div>
 
-      <div class="panel">
-        <div class="shop-info" id="shopInfo" hidden></div>
-        <div class="price" id="priceBlock">
-          <div class="total-row"><span class="total" id="total">₹0</span><span class="total-note" id="totalNote">for 1 piece</span></div>
-          <p class="facts" id="facts"></p>
-          <div id="alerts"></div>
-          <button class="btn primary wide" id="addBtn" type="button">Add to cart</button>
-          <p class="note" id="accountNote"></p>
-        </div>
+        <dl class="qstats">
+          <div><dt>Filament</dt><dd id="stGrams">–</dd></div>
+          <div><dt>Print time</dt><dd id="stTime">–</dd></div>
+          <div><dt>Layers</dt><dd id="stLayer">–</dd></div>
+          <div><dt>Ready to ship</dt><dd id="stReady">–</dd></div>
+        </dl>
 
-        <form id="opts" novalidate>
+        <div class="shop-info qcard" id="shopInfo" hidden></div>
+
+        <fieldset class="qcard">
+          <legend class="qcard-title">What’s it for?</legend>
+          <p class="help qcard-sub">We’ll pick the material for you. You can still change it under Fine-tune.</p>
+          <div class="uses" id="useSeg"></div>
+        </fieldset>
+
+        <fieldset class="qcard">
+          <legend class="qcard-title">Colour</legend>
+          <div class="swatches" id="swatches"></div>
+          <p class="colour-name" id="colourName"></p>
+        </fieldset>
+
+        <details class="qcard tune" id="fine">
+          <summary><span class="qcard-title">Fine-tune</span><span class="fine-sum" id="fineSum"></span></summary>
+          <p class="help">Material, quality, infill, size and supports. The defaults suit most prints.</p>
           <fieldset><legend>Material</legend><div class="seg" id="matSeg"></div></fieldset>
           <fieldset><legend>Quality</legend><div class="seg" id="qualSeg"></div></fieldset>
-          <fieldset><legend>Colour</legend><div class="swatches" id="swatches"></div><p class="colour-name" id="colourName"></p></fieldset>
           <fieldset><legend>Infill</legend><div class="seg tight" id="infillSeg"></div><p class="help">Higher infill is stronger and heavier, and costs more.</p></fieldset>
           <div class="field">
             <div class="field-head"><label for="scale">Size</label><output id="scaleOut" for="scale">100%</output></div>
             <input type="range" id="scale" name="scale" min="10" max="500" step="5" value="100">
           </div>
           <div class="field row">
-            <span class="lbl" id="qtyLbl">Quantity</span>
-            <div class="stepper" role="group" aria-labelledby="qtyLbl">
-              <button type="button" data-step="-1" aria-label="Fewer pieces">−</button>
-              <input id="qty" name="qty" type="number" inputmode="numeric" min="1" max="100" value="1" aria-labelledby="qtyLbl">
-              <button type="button" data-step="1" aria-label="More pieces">+</button>
-            </div>
-          </div>
-          <div class="field row">
             <label for="supports" class="lbl">Add supports<small>For overhangs steeper than 45°</small></label>
             <input type="checkbox" id="supports" name="supports" class="switch">
           </div>
-        </form>
+        </details>
+      </div>
 
+      <aside class="panel qprice" aria-label="Price">
+        <div id="priceBlock">
+        <p class="eyebrow">Your price</p>
+        <div class="total-row"><span class="total" id="total">₹0</span><span class="total-note" id="totalNote">per piece</span></div>
+        <p class="facts" id="facts"></p>
+        <div class="field row qty-row">
+          <span class="lbl" id="qtyLbl">Quantity</span>
+          <div class="stepper" role="group" aria-labelledby="qtyLbl">
+            <button type="button" data-step="-1" aria-label="Fewer pieces">−</button>
+            <input id="qty" name="qty" type="number" inputmode="numeric" min="1" max="100" value="1" aria-labelledby="qtyLbl">
+            <button type="button" data-step="1" aria-label="More pieces">+</button>
+          </div>
+        </div>
+        <p class="deal" id="deal" hidden></p>
+        <div class="grand-row"><span>Total</span><strong id="grand">₹0</strong></div>
+        <div id="alerts"></div>
+        <button class="btn primary wide lg" id="addBtn" type="button">Add to cart</button>
+        <p class="note" id="feeNote"></p>
+        <p class="note" id="accountNote"></p>
+        </div>
+        <h3 class="when-title">When it arrives</h3>
+        <ol class="when" id="when"></ol>
         <details class="breakdown">
-          <summary>Price breakdown</summary>
+          <summary>How this price is made</summary>
           <dl class="rows" id="rows"></dl>
           <p class="small" id="breakNote"></p>
         </details>
-      </div>
-    </div>
+      </aside>
+    </form>
 
     <section class="how">
       <h2>How ordering works</h2>
@@ -613,13 +824,50 @@ body::before{background:var(--bg)}
   </section>
 
   <section id="view-shop" class="view" hidden>
-    <div class="view-head">
-      <h2>Shop</h2>
-      <p id="modelsNote">Tap a model to price it your way.</p>
-    </div>
     <div class="shop-owner" id="shopOwner" hidden></div>
-    <div class="chips" id="chips" role="toolbar" aria-label="Filter models"></div>
-    <div class="grid" id="modelGrid"></div>
+    <div class="shop">
+      <aside class="shop-side" id="shopSide" aria-labelledby="shopSideTitle">
+        <div class="side-head">
+          <h2 id="shopSideTitle">Shop</h2>
+          <p id="modelsNote">Printed to order in Gurgaon.</p>
+        </div>
+        <div class="sheet-head">
+          <h2 id="sheetTitle">Filter and sort</h2>
+          <button type="button" class="icon-btn" data-sheet-close aria-label="Close filters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+        <div class="sheet-body" id="shopFilters">
+          <fieldset class="fgroup sheet-only"><legend>Sort by</legend><div class="fopts" id="fSort"></div></fieldset>
+          <fieldset class="fgroup"><legend>Category</legend><div class="fopts" id="fCat"></div></fieldset>
+          <fieldset class="fgroup"><legend>Price</legend><div class="fopts" id="fPrice"></div></fieldset>
+          <fieldset class="fgroup"><legend>Size, longest side</legend><div class="fopts" id="fSize"></div></fieldset>
+          <label class="fnew" id="fNewRow" hidden><span>New this week</span><input type="checkbox" class="switch" id="fNew"></label>
+          <div class="side-upload">
+            <strong>Have your own file?</strong>
+            <p>Upload an STL for a price and delivery date in seconds.</p>
+            <button type="button" class="btn primary sm" data-upload><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Upload a file</button>
+          </div>
+        </div>
+        <div class="sheet-foot">
+          <button type="button" class="btn ghost" data-clear>Clear</button>
+          <button type="button" class="btn primary" data-sheet-close id="sheetShow">Show models</button>
+        </div>
+      </aside>
+
+      <div class="shop-main">
+        <h2 class="shop-mtitle">Shop</h2>
+        <div class="shop-bar">
+          <label class="shop-search"><span class="sr">Search models</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="shopQ" placeholder="Search models" autocomplete="off"></label>
+          <label class="shop-sort">Sort by <select id="shopSort"></select></label>
+        </div>
+        <div class="shop-mbtns">
+          <button type="button" data-sheet-open><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Filter<span class="fcount" id="fCount" hidden></span></button>
+          <button type="button" data-sheet-open><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg><span id="sortLabel">Featured</span></button>
+        </div>
+        <div class="shop-result" id="shopResult" aria-live="polite"></div>
+        <div class="grid shop-grid" id="modelGrid"></div>
+        <button type="button" class="m-upload" data-upload><span class="m-up-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg></span><span><strong>Have your own 3D file?</strong><small>Upload an STL for a price in seconds</small></span></button>
+      </div>
+    </div>
   </section>
 
   <section id="view-cart" class="view" hidden>
@@ -934,7 +1182,7 @@ body::before{background:var(--bg)}
   const DEFAULT_OPTS = { material: P.firstMat, quality: P.baseQuality.key, colour: 'cobalt', infill: P.baseInfill, scale: 100, qty: 1, supports: false };
 
   /* ---------- State ---------- */
-  const state = { user: null, view: '', model: null, est: null, opts: Object.assign({}, DEFAULT_OPTS), filter: 'All', co: { step: 1, addrId: null, pin: '', ref: null, address: null }, justPlaced: null };
+  const state = { user: null, view: '', model: null, est: null, opts: Object.assign({}, DEFAULT_OPTS), shopF: { cat: 'all', price: 'any', size: 'any', fresh: false, q: '', sort: 'featured' }, co: { step: 1, addrId: null, pin: '', ref: null, address: null }, justPlaced: null };
   let pendingAction = null, booted = false, demoReady = Promise.resolve();
 
   /* ---------- Geometry ---------- */
@@ -1259,7 +1507,20 @@ body::before{background:var(--bg)}
   const matKeys = () => Object.keys(P.materials);
   const matList = () => { const k = matKeys().map(x => P.materials[x].label); return k.length > 1 ? k.slice(0, -1).join(', ') + ' and ' + k[k.length - 1] : k[0]; };
 
+  // Plain-language uses that pick a material for the customer. Materials without one get their own card.
+  const USES = [
+    { mat: 'PLA', title: 'Décor & gifts', note: 'Smooth finish, everyday strength' },
+    { mat: 'PETG', title: 'Everyday part', note: 'Tough, handles sun and water' },
+    { mat: 'ABS', title: 'Car interior', note: 'Holds up in a hot parked car' },
+    { mat: 'TPU', title: 'Flexible or grip', note: 'Rubbery, bends without breaking' }
+  ];
+  function useList() {
+    const keys = matKeys(), out = USES.filter(u => keys.indexOf(u.mat) >= 0);
+    keys.forEach(k => { if (!out.some(u => u.mat === k)) out.push({ mat: k, title: P.materials[k].label, note: P.materials[k].sub || '' }); });
+    return out;
+  }
   function buildOptions() {
+    $('#useSeg').innerHTML = useList().map(u => `<label class="use"><input type="radio" name="use" value="${esc(u.mat)}"><span><em>${esc(P.materials[u.mat].label)}</em><strong>${esc(u.title)}</strong>${u.note ? `<small>${esc(u.note)}</small>` : ''}</span></label>`).join('');
     $('#matSeg').innerHTML = matKeys().map(k => { const m = P.materials[k]; return `<label><input type="radio" name="material" value="${esc(k)}"><span>${esc(m.label)}${m.sub ? `<small>${esc(m.sub)}</small>` : ''}</span></label>`; }).join('');
     $('#qualSeg').innerHTML = P.qualities.map(q => `<label><input type="radio" name="quality" value="${esc(q.key)}"><span>${esc(q.label)}<small>${q.layer.toFixed(2)} mm layers</small></span></label>`).join('');
     $('#infillSeg').innerHTML = P.infills.map(i => `<label><input type="radio" name="infill" value="${i.pct}"><span>${fmtNum(i.pct)}%</span></label>`).join('');
@@ -1273,12 +1534,15 @@ body::before{background:var(--bg)}
     $('#swatches').innerHTML = list.map(c => `<label class="swatch" title="${esc(c.name)}"><input type="radio" name="colour" value="${c.id}" aria-label="${esc(c.name)}"${c.id === state.opts.colour ? ' checked' : ''}><span style="--c:${c.css || c.hex}"></span></label>`).join('');
     $('#colourName').textContent = currentColour().name;
   }
+  function syncMaterial() {
+    $$('#opts input[name=material], #opts input[name=use]').forEach(i => { i.checked = i.value === state.opts.material; });
+  }
   function syncOptions() {
     const o = state.opts;
     if (!P.materials[o.material]) o.material = P.firstMat;
     if (!P.qualities.some(q => q.key === o.quality)) o.quality = P.baseQuality.key;
     if (!P.infills.some(i => i.pct === o.infill)) o.infill = P.baseInfill;
-    $$('#opts input[name=material]').forEach(i => { i.checked = i.value === o.material; });
+    syncMaterial();
     $$('#opts input[name=quality]').forEach(i => { i.checked = i.value === o.quality; });
     $$('#opts input[name=infill]').forEach(i => { i.checked = +i.value === o.infill; });
     renderSwatches();
@@ -1291,10 +1555,38 @@ body::before{background:var(--bg)}
     const o = state.opts, e = state.est = priceItem(m, o);
     $('#modelName').textContent = m.name;
     $('#modelDims').textContent = fmtDims(e.dims);
-    $('#total').textContent = inr(e.total);
-    $('#totalNote').textContent = o.qty > 1 ? `for ${o.qty} pieces, ${inr(e.total / o.qty)} each` : 'for 1 piece';
+    $('#total').textContent = inr(e.total / o.qty);
+    $('#totalNote').textContent = 'per piece';
+    $('#grand').textContent = inr(e.total);
     const ready = Math.ceil(e.hours * o.qty / P.hoursPerDay) + 1;
-    $('#facts').textContent = `About ${fmtG(e.grams)} of ${e.mat.label} and ${fmtTime(e.hours)} on the printer${o.qty > 1 ? ' per piece' : ''}. Ready to ship in about ${ready} days.`;
+    $('#facts').textContent = `${e.mat.label} · ${currentColour().name} · about ${fmtG(e.grams)}${o.qty > 1 ? ' each' : ''}`;
+    $('#uploadBtn').textContent = m.source === 'upload' ? 'Replace file' : 'Upload STL';
+
+    // The strip under the build plate
+    $('#stGrams').textContent = `${fmtG(e.grams)} ${e.mat.label}`;
+    $('#stTime').textContent = fmtTime(e.hours) + (o.qty > 1 ? ' each' : '');
+    $('#stLayer').textContent = `${e.q.layer.toFixed(2)} mm`;
+    $('#stReady').textContent = fmtDay(addDays(ready));
+    const fit = $('#fitNote');
+    fit.textContent = e.tooBig ? `Too big for the ${PHYS.build[0]} mm build plate` : `✓ Fits the ${PHYS.build.join(' × ')} mm build plate`;
+    fit.classList.toggle('warn', e.tooBig);
+    $('#fineSum').textContent = `${e.mat.label} · ${e.q.label} ${e.q.layer.toFixed(2)} mm · Infill ${fmtNum(e.inf.pct)}% · Size ${o.scale}% · ${o.supports ? 'Supports' : 'No supports'}`;
+
+    // Bulk discounts from the Discount rows of the Prices tab
+    const deal = $('#deal');
+    const next = P.discounts.filter(d => d.min > o.qty).sort((a, b) => a.min - b.min)[0];
+    if (e.disc) { deal.hidden = false; deal.className = 'deal on'; deal.textContent = `${fmtNum(e.disc.pct)}% off for ${e.disc.min}+ pieces. You save ${inr(e.discount)}.`; }
+    else if (next) { deal.hidden = false; deal.className = 'deal'; deal.textContent = `Order ${next.min} or more for ${fmtNum(next.pct)}% off.`; }
+    else deal.hidden = true;
+    const smallBox = P.boxes.length ? P.boxes[0].price : null;
+    $('#feeNote').textContent = `A ${inr(P.setup)} setup fee${smallBox != null ? ` and shipping from ${inr(smallBox)}` : ' and shipping'} are added once for the whole cart.`;
+
+    // When it arrives: printer time from the Prices tab, transit days by region
+    const step = (cls, title, sub) => `<li${cls ? ` class="${cls}"` : ''}><div><strong>${esc(title)}</strong><span>${esc(sub)}</span></div></li>`;
+    $('#when').innerHTML = step('first', `Today · ${fmtDay(new Date())}`, 'Order and pay by UPI')
+      + step('', 'Printing in Gurgaon', `About ${fmtTime(e.hours * o.qty)} on the printer`)
+      + step('', `${fmtDay(addDays(ready))} · Ready to ship`, 'Packed and handed to the courier')
+      + step('last', `Arrives about ${fmtDay(addDays(ready + P.transit.ncr))}`, `In Delhi NCR. Rest of India about ${fmtDay(addDays(ready + P.transit.india))}. Your pincode sets the exact date at checkout.`);
 
     const alerts = [];
     if (e.tooBig) alerts.push(`<div class="alert">At this size it’s larger than our 256 mm build plate. <button type="button" class="link" data-fit="${e.fitScale}">Fit to plate (${e.fitScale}%)</button></div>`);
@@ -1859,32 +2151,152 @@ body::before{background:var(--bg)}
       .finally(() => { shop.loading = false; if (state.view === 'shop') renderModels(); });
   }
 
-  function shopCard(it) {
-    const pic = it.pics && it.pics[0];
-    return `<button type="button" class="card" data-shop="${esc(it.key)}">
-        <div class="thumb photo">${pic ? `<img src="${picUrl(pic, 480)}" alt="" loading="lazy">` : `<span class="thumb-fallback">${esc(it.name.charAt(0))}</span>`}</div>
-        <div class="card-body"><span class="card-name">${esc(it.name)}</span><span class="card-meta">${it.cat ? esc(it.cat) + ', ' : ''}${fmtDims(it.dims)}</span><span class="card-price">From ${inr(shopFrom(it))}</span></div></button>`;
+  /* Shop list: category, price, size and "new" filters, sort and search over the Shop designs
+     (or the sample models when the site isn't live) */
+  const SHOP_PRICE = [['any', 'Any price', () => true], ['u100', 'Under ₹100', p => p < 100], ['mid', '₹100 to ₹250', p => p >= 100 && p <= 250], ['o250', 'Over ₹250', p => p > 250]];
+  const SHOP_SIZE = [['any', 'Any size', () => true], ['s', 'Small, under 7 cm', m => m < 70], ['m', 'Medium, 7 to 11 cm', m => m >= 70 && m <= 110], ['l', 'Large, over 11 cm', m => m > 110]];
+  const SHOP_SORT = [['featured', 'Featured'], ['newest', 'Newest'], ['low', 'Price: low to high'], ['high', 'Price: high to low']];
+  const NEW_DAYS = 7;
+  const ICON_PATHS = {
+    all: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+    desk: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',
+    box: 'M3 8h18v12H3zM5 8l2-4h10l2 4M9 13h6',
+    star: 'M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5l-5.3 2.9 1.2-6-4.5-4.1 6-.7z',
+    leaf: 'M5 19c0-9 6-14 15-14 0 9-5 15-14 15M5 19l7-7',
+    car: 'M5 16h14M6 16l1.5-5h9L18 16M5 16v3h3v-3M16 16v3h3v-3M8 13.5h.01M16 13.5h.01',
+    toy: 'M12 4a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM6 20a6 6 0 0 1 12 0z',
+    cube: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9'
+  };
+  const CAT_LOOK = [
+    [/desk|office|stationer|study/i, 'desk', '--peach-bg'],
+    [/organi[sz]|storage|gridfinity|\bbins?\b/i, 'box', '--mint-bg'],
+    [/festive|gift|christmas|diwali|decor|décor/i, 'star', '--butter-bg'],
+    [/home|garden|plant|kitchen/i, 'leaf', '--lilac-bg'],
+    [/car|auto|bike|vehicle|parts?\b/i, 'car', '--sky-bg'],
+    [/toy|game|fidget|kid/i, 'toy', '--peach-bg']
+  ];
+  const svgIcon = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON_PATHS[name] || ICON_PATHS.cube}"/></svg>`;
+  const catLook = c => { const hit = CAT_LOOK.find(x => x[0].test(c)); return hit ? { icon: hit[1], tint: hit[2] } : { icon: 'cube', tint: '--surface-2' }; };
+  const SHOP_COLOURS = COLOURS.filter(c => !c.petgOnly);
+  const closeX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
+
+  function shopEntries() {
+    if (LIVE) return (shop.items || []).map((it, i) => ({
+      kind: 'shop', id: it.key, name: it.name, cat: String(it.cat || '').trim(), dims: it.dims, price: shopFrom(it),
+      pic: it.pics && it.pics[0] ? picUrl(it.pics[0], 480) : '', added: Date.parse(it.added || '') || 0, order: i
+    }));
+    return SAMPLES.filter(s => s.vol).map((s, i) => ({
+      kind: 'sample', id: s.id, name: s.name, cat: s.cat, dims: s.dims, price: s.from, pic: s.thumb || '', added: 0, order: i
+    }));
   }
-  const uploadCard = () => `<button type="button" class="card upload-card" data-upload>
-        <div class="thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></div>
-        <div class="card-body"><span class="card-name">Your own model</span><span class="card-meta">Upload an STL to price it</span></div></button>`;
-  function renderShopGrid() {
-    renderOwnerPanel();
-    const grid = $('#modelGrid'), chips = $('#chips');
-    if (!shop.items) {
-      chips.innerHTML = '';
+  const isFresh = e => e.added > 0 && Date.now() - e.added < NEW_DAYS * 864e5;
+  const bandOf = (list, id) => list.find(b => b[0] === id) || list[0];
+  function shopMatch(e, f, skip) {
+    if (skip !== 'cat' && f.cat !== 'all' && e.cat.toLowerCase() !== f.cat) return false;
+    if (skip !== 'price' && !bandOf(SHOP_PRICE, f.price)[2](e.price)) return false;
+    if (skip !== 'size' && !bandOf(SHOP_SIZE, f.size)[2](Math.max.apply(null, e.dims))) return false;
+    if (skip !== 'fresh' && f.fresh && !isFresh(e)) return false;
+    const q = f.q.toLowerCase();
+    if (q && e.name.toLowerCase().indexOf(q) < 0 && e.cat.toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  }
+  const SHOP_ORDER = {
+    featured: (a, b) => a.order - b.order,
+    newest: (a, b) => (b.added - a.added) || (a.order - b.order),
+    low: (a, b) => (a.price - b.price) || (a.order - b.order),
+    high: (a, b) => (b.price - a.price) || (a.order - b.order)
+  };
+
+  function shopCardHtml(e) {
+    const attr = e.kind === 'shop' ? `data-shop="${esc(e.id)}"` : `data-sample="${esc(e.id)}"`;
+    const pic = e.pic ? `<img src="${e.pic}" alt="" loading="lazy">` : `<span class="thumb-fallback">${esc(e.name.charAt(0))}</span>`;
+    return `<button type="button" class="card scard" ${attr}>
+        <div class="thumb${e.kind === 'shop' ? ' photo' : ''}">${pic}${isFresh(e) ? '<span class="new-badge">New</span>' : ''}</div>
+        <div class="card-body">${e.cat ? `<span class="card-cat">${esc(e.cat)}</span>` : ''}<span class="card-name">${esc(e.name)}</span><span class="card-meta">${fmtDims(e.dims)}</span>
+          <span class="card-cols"><i aria-hidden="true">${SHOP_COLOURS.map(c => `<b style="--c:${c.hex}"></b>`).join('')}</i>${SHOP_COLOURS.length} colours</span>
+          <span class="card-foot"><span class="card-price">From ${inr(e.price)}</span><span class="card-cta" aria-hidden="true">Customise</span></span></div></button>`;
+  }
+
+  function renderShop() {
+    const f = state.shopF, all = shopEntries();
+    const ready = !LIVE || !!shop.items;
+    const hasDates = all.some(e => e.added);
+    if (!hasDates) { if (f.sort === 'newest') f.sort = 'featured'; f.fresh = false; }
+    const cats = [];
+    all.forEach(e => { if (e.cat && !cats.some(c => c.toLowerCase() === e.cat.toLowerCase())) cats.push(e.cat); });
+    if (f.cat !== 'all' && !cats.some(c => c.toLowerCase() === f.cat)) f.cat = 'all';
+
+    // Rebuilding the option lists keeps keyboard focus on the option that was focused
+    const a = document.activeElement, keep = a && a.closest && a.closest('#shopFilters') && a.name ? [a.name, a.value] : null;
+    const count = (skip, test) => all.filter(e => shopMatch(e, f, skip) && test(e)).length;
+    const opt = (name, value, label, n, on, lead) => `<label class="fopt${n === 0 ? ' off' : ''}"><input type="radio" name="${name}" value="${esc(value)}"${on ? ' checked' : ''}>${lead}<span class="flab">${esc(label)}</span>${n == null ? '' : `<span class="fnum">${n}</span>`}</label>`;
+    const dot = '<span class="fdot" aria-hidden="true"></span>';
+    $('#fCat').innerHTML = [['all', 'All models']].concat(cats.map(c => [c.toLowerCase(), c])).map(c => {
+      const lk = c[0] === 'all' ? { icon: 'all', tint: '--surface-2' } : catLook(c[1]);
+      return opt('fcat', c[0], c[1], ready ? count('cat', e => c[0] === 'all' || e.cat.toLowerCase() === c[0]) : null, f.cat === c[0], `<span class="fico" style="--t:var(${lk.tint})">${svgIcon(lk.icon)}</span>`);
+    }).join('');
+    $('#fPrice').innerHTML = SHOP_PRICE.map(b => opt('fprice', b[0], b[1], b[0] === 'any' || !ready ? null : count('price', e => b[2](e.price)), f.price === b[0], dot)).join('');
+    $('#fSize').innerHTML = SHOP_SIZE.map(b => opt('fsize', b[0], b[1], b[0] === 'any' || !ready ? null : count('size', e => b[2](Math.max.apply(null, e.dims))), f.size === b[0], dot)).join('');
+    const sorts = SHOP_SORT.filter(o => hasDates || o[0] !== 'newest');
+    $('#fSort').innerHTML = sorts.map(o => opt('fsort', o[0], o[1], null, f.sort === o[0], dot)).join('');
+    $('#shopSort').innerHTML = sorts.map(o => `<option value="${o[0]}"${f.sort === o[0] ? ' selected' : ''}>${esc(o[1])}</option>`).join('');
+    $('#sortLabel').textContent = bandOf(sorts, f.sort)[1];
+    $('#fNewRow').hidden = !hasDates;
+    $('#fNew').checked = f.fresh;
+    if (keep) { const el = $$('#shopFilters input').find(i => i.name === keep[0] && i.value === keep[1]); if (el) el.focus(); }
+
+    const nf = (f.cat !== 'all' ? 1 : 0) + (f.price !== 'any' ? 1 : 0) + (f.size !== 'any' ? 1 : 0) + (f.fresh ? 1 : 0);
+    $('#fCount').hidden = !nf; $('#fCount').textContent = nf;
+
+    const grid = $('#modelGrid'), res = $('#shopResult');
+    if (!ready) {
+      res.innerHTML = '';
       grid.innerHTML = shop.error
-        ? `<div class="empty"><h3>The Shop didn’t load</h3><p>Check your connection and try again.</p><button type="button" class="btn primary" data-shop-retry>Try again</button></div>`
-        : uploadCard() + Array.from({ length: 5 }, () => '<div class="card skeleton" aria-hidden="true"><div class="thumb"></div><div class="card-body"><span></span><span></span></div></div>').join('');
-      if (!shop.loading && !shop.error) loadShop();
+        ? `<div class="shop-none"><h3>The Shop didn’t load</h3><p>Check your connection and try again.</p><button type="button" class="btn primary" data-shop-retry>Try again</button></div>`
+        : Array.from({ length: 6 }, () => '<div class="card skeleton" aria-hidden="true"><div class="thumb"></div><div class="card-body"><span></span><span></span></div></div>').join('');
+      $('#sheetShow').textContent = 'Show models';
       return;
     }
-    const cats = ['All'].concat(Array.from(new Set(shop.items.map(i => i.cat).filter(Boolean))));
-    if (cats.indexOf(state.filter) < 0) state.filter = 'All';
-    chips.innerHTML = cats.length > 2 ? cats.map(c => `<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="${c === state.filter}">${esc(c)}</button>`).join('') : '';
-    const list = shop.items.filter(i => state.filter === 'All' || i.cat === state.filter);
-    grid.innerHTML = (state.filter === 'All' ? uploadCard() : '') + list.map(shopCard).join('')
-      + (shop.items.length ? '' : '<div class="shop-empty"><h3>New designs are on their way</h3><p>Meanwhile, upload your own STL file for an instant price.</p></div>');
+    const list = all.filter(e => shopMatch(e, f)).sort(SHOP_ORDER[f.sort] || SHOP_ORDER.featured);
+    const chips = [];
+    if (f.cat !== 'all') chips.push(['cat', cats.find(c => c.toLowerCase() === f.cat)]);
+    if (f.price !== 'any') chips.push(['price', bandOf(SHOP_PRICE, f.price)[1]]);
+    if (f.size !== 'any') chips.push(['size', bandOf(SHOP_SIZE, f.size)[1]]);
+    if (f.fresh) chips.push(['fresh', 'New this week']);
+    if (f.q) chips.push(['q', `“${f.q}”`]);
+    const n = list.length, word = n === 1 ? 'model' : 'models';
+    res.innerHTML = `<span class="count-l">${n} ${word}</span>`
+      + chips.map(c => `<button type="button" class="fchip" data-unset="${c[0]}" aria-label="Remove filter: ${esc(c[1])}">${esc(c[1])}${closeX}</button>`).join('')
+      + (chips.length > 1 ? '<button type="button" class="linkbtn" data-clear>Clear all</button>' : '');
+    $('#sheetShow').textContent = `Show ${n} ${word}`;
+    if (!all.length) {
+      grid.innerHTML = '<div class="shop-none"><h3>New designs are on their way</h3><p>Meanwhile, upload your own STL file for an instant price.</p><button type="button" class="btn primary" data-upload>Upload a file</button></div>';
+      return;
+    }
+    grid.innerHTML = n ? list.map(shopCardHtml).join('')
+      : '<div class="shop-none"><h3>No models match</h3><p>Try another filter, or upload your own file for a price.</p><button type="button" class="btn primary" data-clear>Clear filters</button></div>';
+  }
+
+  function clearShopFilters() {
+    Object.assign(state.shopF, { cat: 'all', price: 'any', size: 'any', fresh: false, q: '' });
+    $('#shopQ').value = '';
+  }
+  let sheetOpener = null;
+  function openShopSheet(from) {
+    sheetOpener = from || null;
+    const side = $('#shopSide');
+    $('.shop').classList.add('sheet-open');
+    side.setAttribute('role', 'dialog'); side.setAttribute('aria-modal', 'true'); side.setAttribute('aria-labelledby', 'sheetTitle');
+    document.body.classList.add('modal-open');
+    const x = side.querySelector('.sheet-head [data-sheet-close]'); if (x) x.focus();
+  }
+  function closeShopSheet() {
+    const box = $('.shop'); if (!box.classList.contains('sheet-open')) return;
+    box.classList.remove('sheet-open');
+    const side = $('#shopSide'); side.removeAttribute('role'); side.removeAttribute('aria-modal'); side.setAttribute('aria-labelledby', 'shopSideTitle');
+    document.body.classList.remove('modal-open');
+    if (sheetOpener) sheetOpener.focus();
+    sheetOpener = null;
   }
 
   /* The model page for a Shop design: pictures, and 3D spin while it's switched on */
@@ -2557,17 +2969,15 @@ body::before{background:var(--bg)}
 
   /* ---------- Models gallery ---------- */
   function renderModels() {
-    if (LIVE) { renderShopGrid(); return; }
-    const cats = ['All'].concat(Array.from(new Set(SAMPLES.map(s => s.cat))));
-    $('#chips').innerHTML = cats.map(c => `<button type="button" class="chip" data-cat="${c}" aria-pressed="${c === state.filter}">${c}</button>`).join('');
-    if (!HAS3) { $('#modelGrid').innerHTML = '<p class="empty">Models couldn’t load because the 3D engine didn’t load. Refresh to try again.</p>'; return; }
-    const list = SAMPLES.filter(s => state.filter === 'All' || s.cat === state.filter);
-    const upload = state.filter === 'All' ? `<button type="button" class="card upload-card" data-upload>
-        <div class="thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></div>
-        <div class="card-body"><span class="card-name">Your own model</span><span class="card-meta">Upload an STL to price it</span></div></button>` : '';
-    $('#modelGrid').innerHTML = upload + list.map(s => `<button type="button" class="card" data-sample="${s.id}">
-        <div class="thumb">${s.thumb ? `<img src="${s.thumb}" alt="">` : `<span class="thumb-fallback">${esc(s.name.charAt(0))}</span>`}</div>
-        <div class="card-body"><span class="card-name">${esc(s.name)}</span><span class="card-meta">${s.cat}, ${fmtDims(s.dims)}</span><span class="card-price">From ${inr(s.from)}</span></div></button>`).join('');
+    if (LIVE) {
+      renderOwnerPanel();
+      if (!shop.items && !shop.loading && !shop.error) loadShop();
+    } else if (!HAS3) {
+      $('#shopResult').innerHTML = '';
+      $('#modelGrid').innerHTML = '<div class="shop-none"><h3>Models couldn’t load</h3><p>The 3D engine didn’t load. Refresh the page to try again.</p></div>';
+      return;
+    }
+    renderShop();
   }
 
   /* ---------- Owner: update prices from the Google Sheet ---------- */
@@ -2766,7 +3176,7 @@ body::before{background:var(--bg)}
     opts.addEventListener('input', e => {
       const t = e.target, o = state.opts;
       switch (t.name) {
-        case 'material': o.material = t.value; renderSwatches(); viewer.setColour(currentColour()); break;
+        case 'material': case 'use': o.material = t.value; syncMaterial(); renderSwatches(); viewer.setColour(currentColour()); break;
         case 'quality': o.quality = t.value; break;
         case 'colour': o.colour = t.value; $('#colourName').textContent = currentColour().name; viewer.setColour(currentColour()); break;
         case 'infill': o.infill = +t.value; break;
@@ -2806,7 +3216,32 @@ body::before{background:var(--bg)}
     window.addEventListener('drop', e => e.preventDefault());
 
     // Gallery
-    $('#chips').addEventListener('click', e => { const c = e.target.closest('[data-cat]'); if (!c) return; state.filter = c.dataset.cat; renderModels(); });
+    $('#shopFilters').addEventListener('change', e => {
+      const t = e.target, f = state.shopF;
+      if (t.name === 'fcat') f.cat = t.value;
+      else if (t.name === 'fprice') f.price = t.value;
+      else if (t.name === 'fsize') f.size = t.value;
+      else if (t.name === 'fsort') f.sort = t.value;
+      else if (t.id === 'fNew') f.fresh = t.checked;
+      else return;
+      renderModels();
+    });
+    $('#shopSort').addEventListener('change', e => { state.shopF.sort = e.target.value; renderModels(); });
+    $('#shopQ').addEventListener('input', e => { state.shopF.q = e.target.value.trim(); renderModels(); });
+    $('#view-shop').addEventListener('click', e => {
+      const u = e.target.closest('[data-unset]');
+      if (u) {
+        const f = state.shopF, k = u.dataset.unset;
+        if (k === 'cat') f.cat = 'all'; else if (k === 'price') f.price = 'any'; else if (k === 'size') f.size = 'any'; else if (k === 'fresh') f.fresh = false; else if (k === 'q') { f.q = ''; $('#shopQ').value = ''; }
+        renderModels(); $('#shopQ').focus(); return;
+      }
+      if (e.target.closest('[data-clear]')) { clearShopFilters(); renderModels(); return; }
+      const open = e.target.closest('[data-sheet-open]'); if (open) { openShopSheet(open); return; }
+      if (e.target.closest('[data-sheet-close]')) { closeShopSheet(); return; }
+      if (e.target.closest('[data-upload]')) { closeShopSheet(); fileIn.click(); }
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('.shop').classList.contains('sheet-open')) closeShopSheet(); });
+    if (window.matchMedia) { const wide = window.matchMedia('(min-width:860px)'); const off = () => { if (wide.matches) closeShopSheet(); }; if (wide.addEventListener) wide.addEventListener('change', off); }
     $('#modelGrid').addEventListener('click', e => {
       if (e.target.closest('[data-shop-retry]')) { shop.error = false; loadShop(); renderModels(); return; }
       const c = e.target.closest('.card'); if (!c) return;

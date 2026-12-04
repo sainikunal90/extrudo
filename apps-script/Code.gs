@@ -740,7 +740,8 @@ function shopData_() {
       return {
         key: r.data.key, name: r.name, cat: r.cat, desc: r.desc, colour: r.colour,
         dims: r.data.dims, vol: r.data.vol, area: r.data.area, pics: r.data.pics || [],
-        preview: r.data.preview || '', file: r.fileId, rank: rank, order: i
+        preview: r.data.preview || '', file: r.fileId, rank: rank, order: i,
+        added: r.data.added || r.data.at || ''
       };
     });
   items.sort(function (a, b) {
@@ -760,7 +761,7 @@ function shopPublic_() {
   return {
     ok: true, spin: d.spin, prices: d.prices, at: d.at,
     items: d.items.map(function (it) {
-      return { key: it.key, name: it.name, cat: it.cat, desc: it.desc, colour: it.colour, dims: it.dims, vol: it.vol, area: it.area, pics: it.pics, spin: d.spin && !!it.preview };
+      return { key: it.key, name: it.name, cat: it.cat, desc: it.desc, colour: it.colour, dims: it.dims, vol: it.vol, area: it.area, pics: it.pics, spin: d.spin && !!it.preview, added: it.added || '' };
     })
   };
 }
@@ -863,7 +864,9 @@ function shopSave_(user, body) {
     key: (old && old.key) || Utilities.getUuid().replace(/-/g, '').slice(0, 12),
     file: fileId, sig: fileId + ':' + f.getLastUpdated().getTime() + ':' + text_(v[6], 40),
     vol: round(vol, 1), area: round(area, 1), dims: dims.map(function (d) { return round(d, 2); }),
-    pics: picIds, preview: previewId, tris: Math.floor(Number(body.tris) || 0), at: new Date().toISOString()
+    pics: picIds, preview: previewId, tris: Math.floor(Number(body.tris) || 0), at: new Date().toISOString(),
+    // When the design first went into the Shop. Making new pictures later keeps it.
+    added: (old && (old.added || old.at)) || new Date().toISOString()
   };
   const label = 'Picture ';
   const text = picIds.map(function (id, i) { return label + (i + 1); }).join(', ');

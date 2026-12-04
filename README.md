@@ -6,7 +6,7 @@ The whole site is one file, `index.html`. It needs no build step and no server.
 
 ## What it does
 
-- **Estimates:** a 3D preview on a build plate, with the price, filament weight in grams, print time and a ready-to-ship estimate.
+- **Estimates:** a 3D preview on a build plate, with filament weight in grams, print time, layer height and a ready-to-ship date. Customers pick what the print is for (which sets the material) and a colour, and can open Fine-tune for material, quality, infill, size and supports. The price column shows the price per piece, quantity discounts from the Discount rows of the Prices tab, the total, and when the order would arrive.
 - **Guest mode:** anyone can browse, get estimates and fill a cart without an account. Logging in is needed only at checkout.
 - **Cart:** several models, each with its own settings and quantity. The setup fee and shipping are charged once per order.
 - **Shipping:** the smallest box that fits the whole cart, a remote-area charge for J&K, Ladakh, the North East, Sikkim and the islands, and an "Arrives by" date from the pincode.
@@ -26,7 +26,9 @@ The Shop tab on the website lists the shop's own designs from the **Shop** tab o
 - To add or change a design, edit its row, then open the website's Shop page signed in with the owner's Google account and tap **Update shop**. The owner's browser reads each new or changed STL through the order script, renders three pictures in the chosen colour, makes a lighter 3D copy, works out the size, volume and surface area used for pricing, and saves them to Drive (Extrudo > Shop pictures, which anyone with the link can view, and Extrudo > Shop previews, which stays private).
 - The **Settings** tab has a "3D spin on Shop items" tick box. Ticked, customers can turn Shop designs around in 3D: the script sends their browser the lighter copy. Unticked, they see pictures only and the script refuses to send any 3D data. The STL files themselves never leave Drive.
 - Shop orders need no upload: the order's Model files cell links straight to the design's STL.
-- Sheet changes (ranks, names, the 3D setting, prices) reach the website within a minute.
+- The Shop page has filters in a side column (a "Filter and sort" sheet on phones): Category, from the Category column, with an icon picked from its name; price bands; size by the longest side; and "New this week". It also has search and sorting by Featured (Rank), Newest and price.
+- "New this week" and the Newest sort use the date a design first got its pictures. The order script remembers that date when pictures are made again, and sends it with the Shop list. If the script in use doesn't send it yet, those two options stay hidden.
+- Sheet changes (ranks, names, categories, the 3D setting, prices) reach the website within a minute.
 
 ## Sign-in and orders
 
