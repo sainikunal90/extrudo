@@ -12,8 +12,10 @@
  * email customers when you set an order's Payment status to Paid.
  *
  * It also runs the website's Shop: it reads the Shop, Settings and Prices
- * tabs of the "Extrudo Pricing Controls" sheet, and saves the pictures the
- * website makes of each Shop model.
+ * tabs of the "Extrudo Pricing Controls" sheet, and saves the pictures and
+ * videos the website makes of each Shop model. With a Gemini API key in
+ * Script properties (GEMINI_API_KEY), it also makes AI photos of each design
+ * in real-looking scenes. Run testAiPhotos once to check the key.
  *
  * Orders placed without a UPI reference wait as "Awaiting payment" until the
  * Extrudo Pay app on the owner's phone reports the payment (see the
@@ -77,6 +79,7 @@ function doGet(e) {
   try {
     if (action === 'shop') return json_(shopPublic_());
     if (action === 'preview') return json_(shopPreview_(String(e.parameter.key || '')));
+    if (action === 'video') return json_(shopVideoBytes_(String(e.parameter.key || '')));
   } catch (err) {
     console.error(err);
     return json_({ ok: false, error: 'server_error' });
@@ -107,6 +110,9 @@ function doPost(e) {
     if (body.action === 'shopAdmin') return json_(shopAdmin_(user));
     if (body.action === 'shopRead') return json_(shopRead_(user, body));
     if (body.action === 'shopSave') return json_(shopSave_(user, body));
+    if (body.action === 'shopScene') return json_(shopScene_(user, body));
+    if (body.action === 'shopVideo') return json_(shopVideo_(user, body));
+    if (body.action === 'shopMedia') return json_(shopMedia_(user, body));
     if (body.action === 'order') return json_(locked_(function () { return addOrder_(user, body.order); }));
     if (body.action === 'orders') return json_(listOrders_(user));
     if (body.action === 'paymentStatus') return json_(paymentStatus_(user, body));
@@ -680,10 +686,38 @@ function submitUtr_(user, body) {
 
 // Shop tab columns: Rank, Hide from website, Name, Category, Description,
 // STL file (Drive link), Picture colour, then four the website fills in:
-// Status, Size (mm), Pictures, Website data.
+// Status, Size (mm), Pictures, Website data. Then two more you can fill in:
+// Print timelapse (Drive link) and Photo scenes (optional, separated by ;).
 const SHOP_TAB = 'Shop';
 const SETTINGS_TAB = 'Settings';
 const PRICES_TAB = 'Prices';
+const SHOP_COLS = 13;
+
+// AI photos. Gemini places each Shop design in real-looking scenes, starting
+// from a clean picture the website renders of the real 3D model. Add your
+// Gemini API key in Project Settings > Script properties as GEMINI_API_KEY
+// (billing must be on: image models have no free tier). Without a key the
+// Shop keeps working with the rendered pictures and videos only.
+const AI_IMAGE_MODELS = ['gemini-3.1-flash-image-preview', 'gemini-2.5-flash-image'];
+const AI_PHOTOS_PER_MODEL = 4;
+const AI_ASPECT = '4:5';
+const SHOP_VIDEO_BYTES = 25 * 1024 * 1024;
+
+// The scenes each design is photographed in, in order. The first is the main
+// picture on the Shop. Ideas typed into the "Photo scenes" column replace
+// these in order: the first idea replaces the first scene, and so on.
+const SCENE_HAND = 'held up close to the camera in a person\'s hand, fingers natural and relaxed, with a cosy maker\'s desk softly blurred behind (a cutting mat, a few small tools, warm lamp light)';
+const SCENE_MACRO = 'in a macro close-up that fills most of the frame and shows the fine horizontal layer lines of the print, resting on a neutral linen cloth, very shallow depth of field';
+const SCENE_BED = 'sitting on the black textured PEI build plate inside an enclosed 3D printer, just finished printing, lit by the printer\'s warm LED light, with the print head softly out of focus above';
+const SCENE_PLACES = [
+  [/desk|office|stationer|study/i, 'on a tidy light-oak work desk next to a laptop, a notebook and a coffee mug, soft morning light from a window'],
+  [/organi[sz]|storage|gridfinity|\bbins?\b/i, 'in an open wooden desk drawer or on a workbench, neatly organising small everyday things around it, soft daylight'],
+  [/festive|gift|christmas|diwali|decor|décor/i, 'among festive decorations on a wooden table, with warm fairy lights glowing softly behind'],
+  [/home|garden|plant|kitchen/i, 'on a sunlit balcony shelf among potted plants, soft natural daylight'],
+  [/car|auto|bike|vehicle/i, 'inside a modern car, near the dashboard and air vents, soft daylight through the windscreen'],
+  [/toy|game|fidget|kid/i, 'on a bright, cheerful play table with a few colourful toys around it']
+];
+const SCENE_DEFAULT = 'on a light wooden shelf in a bright, modern Indian home, with a plant softly blurred behind';
 
 function pricingTab_(name) {
   return SpreadsheetApp.openById(PRICING_SHEET_ID).getSheetByName(name);
@@ -699,22 +733,95 @@ function isOwner_(user) {
   const me = String(Session.getEffectiveUser().getEmail() || '').toLowerCase();
   return !!me && !!user && user.email === me;
 }
+function aiKey_() {
+  return text_(PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY'), 200);
+}
 
+// One row of the Shop tab. Works whether or not the sheet has the two newer columns yet.
+function shopRowOf_(v, row) {
+  let data = null;
+  try { data = v[10] ? JSON.parse(String(v[10])) : null; } catch (err) { data = null; }
+  return {
+    row: row, rank: v[0], hide: v[1] === true || /^true$/i.test(String(v[1])),
+    name: text_(v[2], 120), cat: text_(v[3], 40), desc: text_(v[4], 600),
+    link: text_(v[5], 500), fileId: driveIdOf_(v[5]), colour: text_(v[6], 40),
+    status: text_(v[7], 200), data: data,
+    lapseId: driveIdOf_(v[11]), lapseLink: text_(v[11], 500), sceneIdeas: text_(v[12], 1000)
+  };
+}
+function shopValues_(sh, row, count) {
+  const cols = Math.min(SHOP_COLS, sh.getMaxColumns());
+  return sh.getRange(row, 1, count, cols).getValues().map(function (v) {
+    while (v.length < SHOP_COLS) v.push('');
+    return v;
+  });
+}
 function shopRows_() {
   const sh = pricingTab_(SHOP_TAB);
   if (!sh) return [];
   const last = sh.getLastRow();
   if (last < 2) return [];
-  return sh.getRange(2, 1, last - 1, 11).getValues().map(function (v, i) {
-    let data = null;
-    try { data = v[10] ? JSON.parse(String(v[10])) : null; } catch (err) { data = null; }
-    return {
-      row: i + 2, rank: v[0], hide: v[1] === true || /^true$/i.test(String(v[1])),
-      name: text_(v[2], 120), cat: text_(v[3], 40), desc: text_(v[4], 600),
-      link: text_(v[5], 500), fileId: driveIdOf_(v[5]), colour: text_(v[6], 40),
-      status: text_(v[7], 200), data: data
-    };
-  }).filter(function (r) { return r.name || r.link; });
+  return shopValues_(sh, 2, last - 1).map(function (v, i) { return shopRowOf_(v, i + 2); })
+    .filter(function (r) { return r.name || r.link; });
+}
+
+// The scenes a row's AI photos should show, one per photo.
+function scenesFor_(r) {
+  const ideas = String(r.sceneIdeas || '').split(/[;\n]+/).map(function (s) { return text_(s, 300); }).filter(String);
+  const hay = r.cat + ' ' + r.name;
+  const hit = SCENE_PLACES.filter(function (p) { return p[0].test(hay); })[0];
+  const place = hit ? hit[1] : SCENE_DEFAULT;
+  return [place, SCENE_HAND, SCENE_MACRO, SCENE_BED].map(function (s, i) { return ideas[i] || s; }).slice(0, AI_PHOTOS_PER_MODEL);
+}
+
+function aiPrompt_(r, scene) {
+  const d = (r.data && r.data.dims) || [];
+  const mm = function (n) { return Math.round(Number(n) || 0); };
+  return [
+    'Make a photorealistic lifestyle product photo for an online shop, using the attached picture of a 3D-printed object.',
+    'Scene: the object is ' + scene + '.',
+    'The object is "' + r.name + '"' + (r.cat ? ' (' + r.cat + ')' : '') + '.' + (r.desc ? ' About it: ' + r.desc : ''),
+    'Keep the object exactly as it is in the picture: the same shape, proportions, edges, holes, surface details and colour (' + (r.colour || 'as shown') + '). It is matte PLA plastic with fine print layer lines. Do not redesign it, and do not add text, logos or extra copies of it. If it is a holder or container, it may hold a few fitting everyday things.',
+    d.length === 3 ? 'Its real size is about ' + mm(d[0]) + ' mm wide, ' + mm(d[1]) + ' mm deep and ' + mm(d[2]) + ' mm tall, so keep everything around it at a believable scale.' : '',
+    'Natural light, soft realistic shadows where it touches the surface, gentle depth of field, true-to-life colours, shot on a good camera. The object is the clear hero, sharp and fully in frame.'
+  ].filter(String).join('\n');
+}
+
+// Asks Gemini for one photo. Tries each model in AI_IMAGE_MODELS until one answers.
+function aiImage_(prompt, imageB64, mime) {
+  const key = aiKey_();
+  if (!key) return { error: 'ai_off' };
+  let last = { error: 'ai_failed' };
+  for (let m = 0; m < AI_IMAGE_MODELS.length; m++) {
+    const model = AI_IMAGE_MODELS[m];
+    const parts = [{ text: prompt }];
+    if (imageB64) parts.unshift({ inlineData: { mimeType: mime || 'image/jpeg', data: imageB64 } });
+    let res;
+    try {
+      res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+        method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+        headers: { 'x-goog-api-key': key },
+        payload: JSON.stringify({ contents: [{ role: 'user', parts: parts }], generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: AI_ASPECT } } })
+      });
+    } catch (err) {
+      last = { error: /timeout|timed out/i.test(String(err)) ? 'ai_timeout' : 'ai_failed', detail: text_(err, 300) };
+      continue;
+    }
+    const code = res.getResponseCode(), body = res.getContentText();
+    if (code === 404 || (code === 400 && /model|not found|not supported|unsupported/i.test(body) && !/api key/i.test(body))) { last = { error: 'ai_model', detail: model + ': ' + text_(body, 200) }; continue; }
+    if (code === 400 && /api key/i.test(body)) return { error: 'ai_key', detail: text_(body, 300) };
+    if (code === 401 || code === 403) return { error: 'ai_key', detail: text_(body, 300) };
+    if (code === 429) return { error: 'ai_quota', detail: text_(body, 300) };
+    if (code !== 200) { last = { error: 'ai_failed', detail: code + ' ' + text_(body, 300) }; continue; }
+    let d = null;
+    try { d = JSON.parse(body); } catch (err) { d = null; }
+    const c = d && d.candidates && d.candidates[0];
+    const img = c && c.content && (c.content.parts || []).filter(function (p) { return p.inlineData || p.inline_data; })[0];
+    if (!img) return { error: 'ai_no_image', detail: text_((c && c.finishReason) || (d && d.promptFeedback && d.promptFeedback.blockReason) || 'no picture', 200) };
+    const inl = img.inlineData || img.inline_data;
+    return { model: model, mime: inl.mimeType || inl.mime_type || 'image/png', data: inl.data };
+  }
+  return last;
 }
 
 function shopSpinOn_() {
@@ -740,6 +847,7 @@ function shopData_() {
       return {
         key: r.data.key, name: r.name, cat: r.cat, desc: r.desc, colour: r.colour,
         dims: r.data.dims, vol: r.data.vol, area: r.data.area, pics: r.data.pics || [],
+        scenes: (r.data.scenes || []).filter(String), video: r.data.video || '', vtype: r.data.vtype || '',
         preview: r.data.preview || '', file: r.fileId, rank: rank, order: i,
         added: r.data.added || r.data.at || ''
       };
@@ -755,13 +863,17 @@ function shopData_() {
   return out;
 }
 
-// What anyone visiting the website gets. File IDs stay on the server.
+// What anyone visiting the website gets. File IDs of the STL files stay on the server.
 function shopPublic_() {
   const d = shopData_();
   return {
     ok: true, spin: d.spin, prices: d.prices, at: d.at,
     items: d.items.map(function (it) {
-      return { key: it.key, name: it.name, cat: it.cat, desc: it.desc, colour: it.colour, dims: it.dims, vol: it.vol, area: it.area, pics: it.pics, spin: d.spin && !!it.preview, added: it.added || '' };
+      return {
+        key: it.key, name: it.name, cat: it.cat, desc: it.desc, colour: it.colour, dims: it.dims, vol: it.vol, area: it.area,
+        pics: it.pics, scenes: it.scenes || [], video: it.video || '', vtype: it.vtype || '',
+        spin: d.spin && !!it.preview, added: it.added || ''
+      };
     })
   };
 }
@@ -775,15 +887,42 @@ function shopPreview_(key) {
   return { ok: true, data: Utilities.base64Encode(DriveApp.getFileById(it.preview).getBlob().getBytes()) };
 }
 
+// A Shop video, for browsers that can't play it straight from Drive.
+function shopVideoBytes_(key) {
+  const it = shopData_().items.filter(function (x) { return x.key === key; })[0];
+  if (!it || !it.video) return { ok: false, error: 'not_found' };
+  const f = DriveApp.getFileById(it.video);
+  if (f.getSize() > SHOP_VIDEO_BYTES) return { ok: false, error: 'too_big' };
+  return { ok: true, type: it.vtype || f.getMimeType(), data: Utilities.base64Encode(f.getBlob().getBytes()) };
+}
+
 function setShopStatus_(sh, r, text) {
   if (r.status !== text) sh.getRange(r.row, 8).setValue(text);
 }
 
-// For the owner's Update shop button: which rows need pictures made.
+// What a row still needs: its rendered pictures, AI photos, and video.
+function shopNeeds_(r, sig, aiOn) {
+  const d = r.data || {};
+  const ready = !!(d.sig && d.sig === sig);
+  const want = scenesFor_(r);
+  const have = ready ? (d.scenes || []) : [], said = ready ? (d.sceneText || []) : [];
+  const todo = aiOn ? want.map(function (s, i) { return !have[i] || said[i] !== s ? i : -1; }).filter(function (i) { return i >= 0; }) : [];
+  const videoOf = videoOf_(sig, ready ? have.slice(0, want.length) : [], r.lapseId);
+  return { ready: ready, scenes: want, todo: todo, needVideo: !ready || !d.video || d.videoOf !== videoOf };
+}
+function videoOf_(sig, scenes, lapseId) {
+  return [sig, (scenes || []).join(','), lapseId || ''].join('|');
+}
+function sigOf_(r, f) {
+  return r.fileId + ':' + f.getLastUpdated().getTime() + ':' + r.colour;
+}
+
+// For the owner's Update shop button: which rows need pictures, AI photos or a video made.
 function shopAdmin_(user) {
   if (!isOwner_(user)) return { ok: false, error: 'not_owner' };
   const sh = pricingTab_(SHOP_TAB);
   if (!sh) return { ok: false, error: 'no_shop_tab' };
+  const aiOn = !!aiKey_();
   const items = shopRows_().map(function (r) {
     const item = { row: r.row, name: r.name || 'Row ' + r.row, colour: r.colour, hide: r.hide, ready: false, need: false, error: '' };
     if (!r.name) { setShopStatus_(sh, r, 'Add a name'); item.error = 'no_name'; return item; }
@@ -797,20 +936,37 @@ function shopAdmin_(user) {
     if (size > MAX_FILE_BYTES) { setShopStatus_(sh, r, 'This file is over 100 MB'); item.error = 'too_big'; return item; }
     if (size < 84) { setShopStatus_(sh, r, 'This file is empty or isn’t an STL'); item.error = 'empty'; return item; }
     item.fileId = r.fileId; item.size = size; item.fileName = f.getName();
-    item.sig = r.fileId + ':' + f.getLastUpdated().getTime() + ':' + r.colour;
-    item.ready = !!(r.data && r.data.sig === item.sig);
-    item.need = !item.ready;
-    if (item.need) setShopStatus_(sh, r, 'Needs pictures: tap Update shop on the website');
+    item.sig = sigOf_(r, f);
+    const n = shopNeeds_(r, item.sig, aiOn);
+    const d = r.data || {};
+    item.ready = n.ready; item.need = !n.ready;
+    item.sceneTodo = n.todo; item.sceneCount = n.scenes.length; item.needVideo = n.needVideo;
+    item.scenes = n.ready ? (d.scenes || []).slice(0, n.scenes.length) : [];
+    item.pics = n.ready ? (d.pics || []) : [];
+    item.video = n.ready ? d.video || '' : ''; item.reel = n.ready ? d.reel || '' : '';
+    if (r.lapseLink) {
+      try {
+        const lf = DriveApp.getFileById(r.lapseId);
+        item.lapse = { id: r.lapseId, size: lf.getSize(), type: lf.getMimeType(), name: lf.getName() };
+        if (item.lapse.size > MAX_FILE_BYTES) { item.lapse = null; item.lapseError = 'The timelapse is over 100 MB'; }
+      } catch (err) { item.lapseError = 'Can’t open the timelapse link'; }
+    }
+    const todo = [];
+    if (item.need) todo.push('pictures');
+    if (n.todo.length) todo.push(n.todo.length + ' AI ' + (n.todo.length > 1 ? 'photos' : 'photo'));
+    if (n.needVideo) todo.push('a video');
+    if (todo.length) setShopStatus_(sh, r, 'Needs ' + todo.join(', ').replace(/, ([^,]*)$/, ' and $1') + ': tap Update shop on the website' + (item.lapseError ? '. ' + item.lapseError : ''));
+    else if (item.lapseError) setShopStatus_(sh, r, 'Ready. ' + item.lapseError);
     return item;
   });
-  return { ok: true, items: items, sheetUrl: 'https://docs.google.com/spreadsheets/d/' + PRICING_SHEET_ID + '/edit#gid=' + sh.getSheetId() };
+  return { ok: true, ai: aiOn, items: items, sheetUrl: 'https://docs.google.com/spreadsheets/d/' + PRICING_SHEET_ID + '/edit#gid=' + sh.getSheetId() };
 }
 
-// Sends the owner's browser one 8 MB piece of a Shop STL, so it can make the pictures.
+// Sends the owner's browser one 8 MB piece of a Shop STL or print timelapse, so it can make pictures and videos.
 function shopRead_(user, body) {
   if (!isOwner_(user)) return { ok: false, error: 'not_owner' };
   const id = String(body.fileId || '');
-  if (!shopRows_().some(function (r) { return r.fileId === id; })) return { ok: false, error: 'not_found' };
+  if (!id || !shopRows_().some(function (r) { return r.fileId === id || r.lapseId === id; })) return { ok: false, error: 'not_found' };
   const offset = Math.max(0, Math.floor(Number(body.offset) || 0));
   const res = UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(id) + '?alt=media', {
     headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), Range: 'bytes=' + offset + '-' + (offset + SHOP_READ_BYTES - 1) },
@@ -825,15 +981,69 @@ function shopRead_(user, body) {
   return { ok: true, data: Utilities.base64Encode(bytes), size: total, done: offset + bytes.length >= total };
 }
 
+// Sends the owner's browser a saved Shop picture or AI photo, to use in a new video.
+function shopMedia_(user, body) {
+  if (!isOwner_(user)) return { ok: false, error: 'not_owner' };
+  const id = String(body.id || '');
+  const ok = id && shopRows_().some(function (r) { return r.data && ((r.data.pics || []).indexOf(id) >= 0 || (r.data.scenes || []).indexOf(id) >= 0); });
+  if (!ok) return { ok: false, error: 'not_found' };
+  const blob = DriveApp.getFileById(id).getBlob();
+  return { ok: true, type: blob.getContentType(), data: Utilities.base64Encode(blob.getBytes()) };
+}
+
+// The row the browser is working on, checked against the sheet.
+function shopRowFor_(sh, body) {
+  const rowNo = Math.floor(Number(body.row));
+  if (!sh || !(rowNo >= 2 && rowNo <= sh.getLastRow())) return null;
+  const r = shopRowOf_(shopValues_(sh, rowNo, 1)[0], rowNo);
+  if (!r.fileId || r.fileId !== String(body.fileId || '')) return null;
+  return r;
+}
+function trash_(ids) {
+  (ids || []).forEach(function (id) {
+    if (!id) return;
+    try { DriveApp.getFileById(id).setTrashed(true); } catch (err) { /* already gone */ }
+  });
+}
+function savePublic_(bytes, type, name) {
+  const f = DriveApp.getFolderById(SHOP_PICTURES_FOLDER_ID).createFile(Utilities.newBlob(bytes, type, name));
+  f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return f.getId();
+}
+
+// Writes the row's Status, Pictures links and Website data, and refreshes the Shop.
+function writeShopRow_(sh, rowNo, data, status) {
+  const links = [];
+  (data.pics || []).forEach(function (id, i) { links.push(['Picture ' + (i + 1), 'https://drive.google.com/file/d/' + id + '/view']); });
+  (data.scenes || []).forEach(function (id, i) { if (id) links.push(['AI photo ' + (i + 1), 'https://drive.google.com/file/d/' + id + '/view']); });
+  if (data.video) links.push(['Video', 'https://drive.google.com/file/d/' + data.video + '/view']);
+  if (data.reel) links.push(['Reel 9:16', 'https://drive.google.com/file/d/' + data.reel + '/view']);
+  const text = links.map(function (l) { return l[0]; }).join(', ');
+  const rich = SpreadsheetApp.newRichTextValue().setText(text || ' ');
+  let at = 0;
+  links.forEach(function (l) { rich.setLinkUrl(at, at + l[0].length, l[1]); at += l[0].length + 2; });
+  if (status) sh.getRange(rowNo, 8).setValue(status);
+  sh.getRange(rowNo, 10).setRichTextValue(rich.build());
+  sh.getRange(rowNo, 11).setValue(JSON.stringify(data));
+  CacheService.getScriptCache().remove('shop:data');
+}
+function madeAt_() {
+  return Utilities.formatDate(new Date(), 'Asia/Kolkata', 'd MMM, h:mm a');
+}
+function readyText_(data) {
+  const parts = [(data.pics || []).length + ' pictures'];
+  const ai = (data.scenes || []).filter(String).length;
+  if (ai) parts.push(ai + ' AI ' + (ai > 1 ? 'photos' : 'photo'));
+  if (data.video) parts.push('video');
+  return 'Ready: ' + parts.join(', ') + '. Updated ' + madeAt_();
+}
+
 // Saves the pictures, 3D preview and measurements the owner's browser made for one Shop row.
 function shopSave_(user, body) {
   if (!isOwner_(user)) return { ok: false, error: 'not_owner' };
   const sh = pricingTab_(SHOP_TAB);
-  const rowNo = Math.floor(Number(body.row));
-  if (!sh || !(rowNo >= 2 && rowNo <= sh.getLastRow())) return { ok: false, error: 'row_changed' };
-  const v = sh.getRange(rowNo, 1, 1, 11).getValues()[0];
-  const fileId = driveIdOf_(v[5]);
-  if (!fileId || fileId !== String(body.fileId || '')) return { ok: false, error: 'row_changed' };
+  const r = shopRowFor_(sh, body);
+  if (!r) return { ok: false, error: 'row_changed' };
 
   const dims = (Array.isArray(body.dims) ? body.dims : []).slice(0, 3).map(Number);
   const vol = Number(body.vol), area = Number(body.area);
@@ -843,48 +1053,120 @@ function shopSave_(user, body) {
   const preview = body.preview ? Utilities.base64Decode(String(body.preview)) : null;
   if (preview && preview.length > 24 * 1024 * 1024) return { ok: false, error: 'preview_too_big' };
 
-  const name = text_(v[2], 80) || 'Model';
-  const picFolder = DriveApp.getFolderById(SHOP_PICTURES_FOLDER_ID);
-  const picIds = pics.map(function (bytes, i) {
-    const f = picFolder.createFile(Utilities.newBlob(bytes, 'image/jpeg', name + ' ' + (i + 1) + '.jpg'));
-    f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-    return f.getId();
-  });
+  const name = text_(r.name, 80) || 'Model';
+  const picIds = pics.map(function (bytes, i) { return savePublic_(bytes, 'image/jpeg', name + ' ' + (i + 1) + '.jpg'); });
   const previewId = preview ? DriveApp.getFolderById(SHOP_PREVIEWS_FOLDER_ID).createFile(Utilities.newBlob(preview, 'application/octet-stream', name + '.preview')).getId() : '';
 
-  let old = null;
-  try { old = v[10] ? JSON.parse(String(v[10])) : null; } catch (err) { old = null; }
-  if (old) (old.pics || []).concat(old.preview ? [old.preview] : []).forEach(function (id) {
-    try { DriveApp.getFileById(id).setTrashed(true); } catch (err) { /* already gone */ }
+  const f = DriveApp.getFileById(r.fileId);
+  const sig = sigOf_(r, f);
+  return locked_(function () {
+    const now = shopRowFor_(sh, body);
+    if (!now) { trash_(picIds.concat([previewId])); return { ok: false, error: 'row_changed' }; }
+    const old = now.data;
+    // A new STL or picture colour means the AI photos and video show the old look, so they go too.
+    const same = !!(old && old.sig === sig);
+    trash_(old ? (old.pics || []).concat([old.preview]).concat(same ? [] : (old.scenes || []).concat([old.video, old.reel])) : []);
+    const round = function (n, d) { const k = Math.pow(10, d); return Math.round(n * k) / k; };
+    const data = {
+      key: (old && old.key) || Utilities.getUuid().replace(/-/g, '').slice(0, 12),
+      file: r.fileId, sig: sig,
+      vol: round(vol, 1), area: round(area, 1), dims: dims.map(function (d) { return round(d, 2); }),
+      pics: picIds, preview: previewId, tris: Math.floor(Number(body.tris) || 0), at: new Date().toISOString(),
+      // When the design first went into the Shop. Making new pictures later keeps it.
+      added: (old && (old.added || old.at)) || new Date().toISOString()
+    };
+    if (same) ['scenes', 'sceneText', 'video', 'reel', 'vtype', 'videoOf'].forEach(function (k) { if (old[k] !== undefined) data[k] = old[k]; });
+    sh.getRange(now.row, 9).setValue(dims.map(function (d) { return Math.round(d); }).join(' × ') + ' mm');
+    writeShopRow_(sh, now.row, data, readyText_(data));
+    return { ok: true, key: data.key };
   });
+}
 
-  const f = DriveApp.getFileById(fileId);
-  const round = function (n, d) { const k = Math.pow(10, d); return Math.round(n * k) / k; };
-  const data = {
-    key: (old && old.key) || Utilities.getUuid().replace(/-/g, '').slice(0, 12),
-    file: fileId, sig: fileId + ':' + f.getLastUpdated().getTime() + ':' + text_(v[6], 40),
-    vol: round(vol, 1), area: round(area, 1), dims: dims.map(function (d) { return round(d, 2); }),
-    pics: picIds, preview: previewId, tris: Math.floor(Number(body.tris) || 0), at: new Date().toISOString(),
-    // When the design first went into the Shop. Making new pictures later keeps it.
-    added: (old && (old.added || old.at)) || new Date().toISOString()
-  };
-  const label = 'Picture ';
-  const text = picIds.map(function (id, i) { return label + (i + 1); }).join(', ');
-  const rich = SpreadsheetApp.newRichTextValue().setText(text);
-  let at = 0;
-  picIds.forEach(function (id, i) {
-    const part = label + (i + 1);
-    rich.setLinkUrl(at, at + part.length, 'https://drive.google.com/file/d/' + id + '/view');
-    at += part.length + 2;
+// Makes one AI photo of a Shop design, from a clean picture the owner's browser rendered.
+// The Gemini call happens outside the lock, so orders keep flowing meanwhile.
+function shopScene_(user, body) {
+  if (!isOwner_(user)) return { ok: false, error: 'not_owner' };
+  if (!aiKey_()) return { ok: false, error: 'ai_off' };
+  const sh = pricingTab_(SHOP_TAB);
+  const r = shopRowFor_(sh, body);
+  if (!r || !r.data || !r.data.sig) return { ok: false, error: 'row_changed' };
+  const index = Math.floor(Number(body.index));
+  const scenes = scenesFor_(r);
+  if (!(index >= 0 && index < scenes.length)) return { ok: false, error: 'bad_scene' };
+  const mime = /^image\/(png|jpeg)$/.test(String(body.type)) ? String(body.type) : 'image/jpeg';
+  const image = String(body.image || '');
+  if (!image || image.length > 6 * 1024 * 1024) return { ok: false, error: 'bad_picture' };
+
+  const ai = aiImage_(aiPrompt_(r, scenes[index]), image, mime);
+  if (ai.error) return { ok: false, error: ai.error, detail: ai.detail || '' };
+  let blob = Utilities.newBlob(Utilities.base64Decode(ai.data), ai.mime, 'ai');
+  try { const jpg = blob.getAs('image/jpeg'); if (jpg.getBytes().length < blob.getBytes().length) blob = jpg; } catch (err) { /* keep the original */ }
+  const type = blob.getContentType() || ai.mime;
+  const name = (text_(r.name, 80) || 'Model') + ' AI ' + (index + 1) + (type === 'image/png' ? '.png' : '.jpg');
+  const bytes = blob.getBytes();
+  const id = savePublic_(bytes, type, name);
+
+  return locked_(function () {
+    const now = shopRowFor_(sh, body);
+    if (!now || !now.data || now.data.sig !== r.data.sig) { trash_([id]); return { ok: false, error: 'row_changed' }; }
+    const data = now.data;
+    data.scenes = (data.scenes || []).slice(0, AI_PHOTOS_PER_MODEL);
+    data.sceneText = (data.sceneText || []).slice(0, AI_PHOTOS_PER_MODEL);
+    while (data.scenes.length < index) { data.scenes.push(''); data.sceneText.push(''); }
+    trash_([data.scenes[index]]);
+    data.scenes[index] = id; data.sceneText[index] = scenes[index]; data.aiModel = ai.model;
+    writeShopRow_(sh, now.row, data, readyText_(data));
+    return { ok: true, id: id, index: index, type: type, data: Utilities.base64Encode(bytes), model: ai.model };
   });
-  sh.getRange(rowNo, 8, 1, 2).setValues([[
-    'Ready, pictures made ' + Utilities.formatDate(new Date(), 'Asia/Kolkata', 'd MMM, h:mm a'),
-    dims.map(function (d) { return Math.round(d); }).join(' × ') + ' mm'
-  ]]);
-  sh.getRange(rowNo, 10).setRichTextValue(rich.build());
-  sh.getRange(rowNo, 11).setValue(JSON.stringify(data));
-  CacheService.getScriptCache().remove('shop:data');
-  return { ok: true, key: data.key };
+}
+
+// Saves the square video (for the website) and the 9:16 one (for Reels) the owner's browser made.
+function shopVideo_(user, body) {
+  if (!isOwner_(user)) return { ok: false, error: 'not_owner' };
+  const sh = pricingTab_(SHOP_TAB);
+  const r = shopRowFor_(sh, body);
+  if (!r || !r.data || !r.data.sig) return { ok: false, error: 'row_changed' };
+  const type = /^video\/(mp4|webm)$/.test(String(body.type)) ? String(body.type) : '';
+  if (!type) return { ok: false, error: 'bad_video' };
+  const ext = type === 'video/mp4' ? '.mp4' : '.webm';
+  const square = body.video ? Utilities.base64Decode(String(body.video)) : null;
+  const reel = body.reel ? Utilities.base64Decode(String(body.reel)) : null;
+  if (!square || !square.length || square.length > SHOP_VIDEO_BYTES || (reel && reel.length > SHOP_VIDEO_BYTES)) return { ok: false, error: 'bad_video' };
+  const name = text_(r.name, 80) || 'Model';
+  const videoId = savePublic_(square, type, name + ' video' + ext);
+  const reelId = reel && reel.length ? savePublic_(reel, type, name + ' reel 9x16' + ext) : '';
+
+  return locked_(function () {
+    const now = shopRowFor_(sh, body);
+    if (!now || !now.data || now.data.sig !== r.data.sig) { trash_([videoId, reelId]); return { ok: false, error: 'row_changed' }; }
+    const data = now.data;
+    trash_([data.video, data.reel]);
+    data.video = videoId; data.reel = reelId; data.vtype = type;
+    data.videoOf = videoOf_(data.sig, (data.scenes || []).slice(0, scenesFor_(now).length), now.lapseId);
+    writeShopRow_(sh, now.row, data, readyText_(data));
+    return { ok: true, video: videoId, reel: reelId };
+  });
+}
+
+/**
+ * Run this once from the Apps Script editor after adding GEMINI_API_KEY in
+ * Project Settings > Script properties. It makes one test photo (about ₹6)
+ * and tells you in the log whether AI photos will work.
+ */
+function testAiPhotos() {
+  if (!aiKey_()) { console.log('No key yet. In Project Settings > Script properties, add GEMINI_API_KEY with your key from aistudio.google.com.'); return; }
+  const r = aiImage_('A photorealistic product photo of a small green 3D-printed pen holder on a light-oak desk, soft morning light.', '', '');
+  if (r.error) {
+    const help = {
+      ai_key: 'Google refused the key. Copy it again from aistudio.google.com (API keys) and paste it into GEMINI_API_KEY.',
+      ai_quota: 'The key works, but image models need billing. In aistudio.google.com, open Billing and link a billing account to this key’s project.',
+      ai_model: 'None of the models in AI_IMAGE_MODELS answered. Google may have renamed them: check ai.google.dev/gemini-api/docs/models.',
+      ai_timeout: 'Gemini took too long. Run this again.'
+    };
+    console.log('AI photos don’t work yet: ' + (help[r.error] || r.error) + '\n' + (r.detail || ''));
+    return;
+  }
+  console.log('AI photos work, using ' + r.model + '. The picture was ' + Math.round(r.data.length * 0.75 / 1024) + ' KB. Open the website’s Shop page and tap Update shop.');
 }
 
 /* ---------- Model files ---------- */

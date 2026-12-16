@@ -22,13 +22,35 @@ The "Update prices from sheet" button only appears when the site is opened insid
 
 The Shop tab on the website lists the shop's own designs from the **Shop** tab of the "Extrudo Pricing Controls" Google Sheet:
 
-- Each row is one design: Rank (lower shows first; rows without a rank follow in sheet order), Hide from website, Name, Category, Description, the Drive link of its STL file, and the colour to show it in. The last four columns are filled in by the website.
-- To add or change a design, edit its row, then open the website's Shop page signed in with the owner's Google account and tap **Update shop**. The owner's browser reads each new or changed STL through the order script, renders three pictures in the chosen colour, makes a lighter 3D copy, works out the size, volume and surface area used for pricing, and saves them to Drive (Extrudo > Shop pictures, which anyone with the link can view, and Extrudo > Shop previews, which stays private).
+- Each row is one design: Rank (lower shows first; rows without a rank follow in sheet order), Hide from website, Name, Category, Description, the Drive link of its STL file, and the colour to show it in. Columns H to K (Status, Size, Pictures, Website data) are filled in by the website. Two optional columns follow: **Print timelapse (Drive link)** and **Photo scenes**.
+- To add or change a design, edit its row, then open the website's Shop page signed in with the owner's Google account and tap **Update shop**. The owner's browser reads each new or changed STL through the order script, renders three pictures in the chosen colour, makes a lighter 3D copy, works out the size, volume and surface area used for pricing, and saves them to Drive (Extrudo > Shop pictures, which anyone with the link can view, and Extrudo > Shop previews, which stays private). It then makes the AI photos and the video (below).
+- Each design's page shows its AI photos first, then its video, then the three rendered pictures. Customers swipe through them on a phone, or use the arrows and thumbnails on a computer. AI photos carry a small "AI-styled scene" label. Shop cards lead with the first AI photo and show the next picture when the pointer is over them.
 - The **Settings** tab has a "3D spin on Shop items" tick box. Ticked, customers can turn Shop designs around in 3D: the script sends their browser the lighter copy. Unticked, they see pictures only and the script refuses to send any 3D data. The STL files themselves never leave Drive.
 - Shop orders need no upload: the order's Model files cell links straight to the design's STL.
 - The Shop page has filters in a side column (a "Filter and sort" sheet on phones): Category, from the Category column, with an icon picked from its name; price bands; size by the longest side; and "New this week". It also has search and sorting by Featured (Rank), Newest and price.
 - "New this week" and the Newest sort use the date a design first got its pictures. The order script remembers that date when pictures are made again, and sends it with the Shop list. If the script in use doesn't send it yet, those two options stay hidden.
 - Sheet changes (ranks, names, categories, the 3D setting, prices) reach the website within a minute.
+
+## AI photos and videos
+
+Update shop also makes, for each design:
+
+- **Four AI photos.** The browser renders a clean picture of the real 3D model, and the order script asks Google's Gemini image model to place that exact object in a real-looking scene: one that suits the category (a desk, a drawer, a balcony shelf, festive table), held in a hand, a close-up of the print layers, and sitting on a printer's build plate. The prompt includes the design's real size in mm so the scene is at a believable scale. Type your own ideas in the **Photo scenes** column, separated by semicolons; the first idea replaces the first scene, and so on. Changing an idea remakes only that photo.
+- **A 12-second video**, made in the owner's browser from the real 3D model and the AI photos, at no cost. It opens with the print building up on the bed, then a slow 360° spin, quick cuts through the photos on a 120 BPM beat (any 120 BPM song lines up in Instagram's editor), a closer spin, and ends on the main photo. If the row has a **Print timelapse** link (the Elegoo camera's timelapse, uploaded to your Drive, under 100 MB), the video opens with that instead. Each video is made twice: square for the website, and 9:16 for Reels. Both are in Extrudo > Shop pictures and linked in the Pictures column ("Video" and "Reel 9:16").
+
+The Shop tools box on the website (only the owner sees it) has a "Photos and videos" list: tap ↻ on any AI photo to make it again, or "Make the video again". A new STL or a new picture colour remakes everything for that design.
+
+Check each AI photo before relying on it: Gemini usually keeps the object as it is, but it can change small details. Remake any that look wrong.
+
+### Turning on AI photos
+
+1. Go to [aistudio.google.com](https://aistudio.google.com), sign in with the account that owns the order script, and create an API key (Get API key). Image models have no free tier, so open Billing there and link a billing account to the key's project.
+2. In the Apps Script editor, open Project Settings (the gear), scroll to Script properties, and add `GEMINI_API_KEY` with the key as its value.
+3. Update the script from `apps-script/Code.gs` and publish it (Deploy, Manage deployments, pencil icon, Version: New version, Deploy).
+4. Choose `testAiPhotos` in the function list and click Run. It makes one test picture and says in the log whether AI photos work.
+5. Open the website's Shop page signed in as the owner and tap Update shop.
+
+Cost: about ₹6 per AI photo with `gemini-3.1-flash-image-preview` (about ₹25 for a design's four). To spend about half that, move `gemini-2.5-flash-image` to the front of `AI_IMAGE_MODELS` in the script. The script tries the models in that list in order, so if Google renames or retires one, the next is used. Without a key, the Shop keeps its rendered pictures and still gets videos.
 
 ## Sign-in and orders
 

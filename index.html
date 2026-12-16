@@ -408,13 +408,48 @@ body.on-estimate .up-pill{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
 .shop-empty{grid-column:1/-1;padding:18px;border:1px dashed var(--line);border-radius:14px;color:var(--muted)}
 .shop-empty h3{margin:0 0 4px;color:var(--ink);font-size:1rem}
 .shop-empty p{margin:0}
-.gallery{position:absolute;inset:0;background:#E9ECF0}
-.gallery-main{position:absolute;inset:0;display:grid;place-items:center;cursor:pointer}
-.gallery-main img{width:100%;height:100%;object-fit:contain;display:block}
-.gallery-thumbs{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:8px;z-index:3}
-.gallery-thumbs button{width:52px;height:52px;border-radius:10px;border:2px solid #FFFFFF;padding:0;overflow:hidden;background:#E9ECF0;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.gallery{position:absolute;inset:0;background:#E9ECF0;outline:none}
+.gallery-main{position:absolute;inset:0}
+.g-track{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.g-track::-webkit-scrollbar{display:none}
+.g-slide{position:relative;flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:grid;place-items:center;overflow:hidden;background:#E9ECF0}
+.g-slide.ai,.g-slide.video{background:#2B2118}
+.g-slide.ai::before,.g-slide.video::before{content:"";position:absolute;inset:-40px;background:var(--bg) center/cover;filter:blur(28px) saturate(1.15) brightness(.9);transform:scale(1.1)}
+.g-slide img,.g-slide video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+@media (hover:hover){.g-slide:not(.video){cursor:pointer}}
+.g-nav{position:absolute;top:50%;z-index:3;width:42px;height:42px;margin-top:-21px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#2B2118;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.18);opacity:0;transition:opacity .2s}
+.g-nav svg{width:20px;height:20px}
+.g-nav.prev{left:12px}.g-nav.next{right:12px}
+.gallery:hover .g-nav,.g-nav:focus-visible{opacity:1}
+.gallery.single .g-nav,.gallery.single .g-dots{display:none}
+@media (hover:none){.g-nav{display:none}}
+.g-tag{position:absolute;left:50%;top:16px;transform:translateX(-50%);z-index:3;padding:5px 11px;border-radius:999px;background:rgba(20,16,12,.55);color:#FFFFFF;font-size:.76rem;font-weight:600;white-space:nowrap;pointer-events:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.gallery-thumbs{position:absolute;right:12px;bottom:12px;display:flex;gap:6px;z-index:3;max-width:calc(100% - 330px);overflow-x:auto;scrollbar-width:none;padding:2px}
+.gallery-thumbs::-webkit-scrollbar{display:none}
+.gallery-thumbs button{position:relative;flex:none;width:48px;height:48px;border-radius:10px;border:2px solid #FFFFFF;padding:0;overflow:hidden;background:#E9ECF0;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .gallery-thumbs button[aria-current="true"]{border-color:var(--accent)}
 .gallery-thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.t-play{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.28);color:#FFFFFF}
+.t-play svg{width:18px;height:18px}
+.g-dots{display:none;position:absolute;left:50%;top:16px;transform:translateX(-50%);gap:5px;z-index:3;padding:6px 8px;border-radius:999px;background:rgba(20,16,12,.35);pointer-events:none}
+.g-dots i{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.6);transition:width .2s}
+.g-dots i[aria-current="true"]{background:#FFFFFF;width:16px}
+@media (max-width:600px){.gallery-thumbs{display:none}.g-dots{display:flex;top:auto;bottom:56px;left:auto;right:12px;transform:none}.g-tag{top:auto;bottom:54px;left:12px;transform:none}}
+.scard .thumb img.alt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s ease}
+@media (hover:hover){.scard:hover .thumb img.alt{opacity:1}}
+.scard .thumb.photo{aspect-ratio:4/5;overflow:hidden}
+.vid-badge{position:absolute;top:12px;right:12px;display:inline-flex;align-items:center;gap:4px;padding:3px 10px 3px 7px;border-radius:999px;background:rgba(20,16,12,.58);color:#FFFFFF;font-size:.76rem;font-weight:700;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.vid-badge svg{width:12px;height:12px}
+.own-media summary{cursor:pointer;font-weight:700;padding:4px 0}
+.own-media ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}
+.own-media li{display:grid;gap:6px;padding:10px 12px;border-radius:12px;background:var(--surface)}
+.own-name{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.own-strip{display:flex;gap:6px;flex-wrap:wrap}
+.own-ph{position:relative;width:64px;height:80px;border-radius:8px;overflow:hidden;background:var(--surface-2)}
+.own-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.own-ph button{position:absolute;right:4px;bottom:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,255,255,.94);color:#2B2118;cursor:pointer;font-weight:800;font-size:.95rem;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.own-ph.empty{border:1.5px dashed var(--line);background:transparent;display:grid;place-items:center}
+.own-ph.empty button{position:static}
 .stage-mode{display:flex;gap:3px;padding:3px;border-radius:10px;background:var(--surface);pointer-events:auto;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .stage-mode button{border:0;background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:.86rem;padding:7px 12px;border-radius:8px;cursor:pointer}
 .stage-mode button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
@@ -493,7 +528,7 @@ body::before{background:var(--bg)}
 .toast{border-radius:18px}
 .stage-mode{border-radius:999px}
 .stage-mode button{border-radius:999px}
-.gallery-thumbs button{border-radius:14px}
+.gallery-thumbs button{border-radius:12px}
 .foot{border-top:0;background:var(--surface-2);margin-top:64px;padding-block:28px 32px}
 
 /* Estimate page in the quote layout: order steps, dark build-plate stage, stats, setting cards, price column */
@@ -726,7 +761,13 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
       <div class="qmain">
         <div class="stage" id="stage">
           <div class="viewport" id="viewport"></div>
-          <div class="gallery" id="gallery" hidden><div class="gallery-main"></div><div class="gallery-thumbs"></div></div>
+          <div class="gallery" id="gallery" hidden tabindex="-1" aria-roledescription="carousel" aria-label="Pictures and video">
+            <div class="gallery-main"><div class="g-track"></div></div>
+            <span class="g-tag" hidden>AI-styled scene</span>
+            <button type="button" class="g-nav prev" data-step="-1" aria-label="Previous picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button type="button" class="g-nav next" data-step="1" aria-label="Next picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="gallery-thumbs"></div><div class="g-dots" aria-hidden="true"></div>
+          </div>
           <div class="stage-top">
             <div class="model-label"><strong id="modelName">Loading model</strong><span id="modelDims"></span></div>
             <button class="btn sm stage-btn" id="uploadBtn" type="button">Upload STL</button>
@@ -2183,11 +2224,17 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
   function shopEntries() {
     if (LIVE) return (shop.items || []).map((it, i) => ({
       kind: 'shop', id: it.key, name: it.name, cat: String(it.cat || '').trim(), dims: it.dims, price: shopFrom(it),
-      pic: it.pics && it.pics[0] ? picUrl(it.pics[0], 480) : '', added: Date.parse(it.added || '') || 0, order: i
+      ...cardPics(it), video: !!it.video, added: Date.parse(it.added || '') || 0, order: i
     }));
     return SAMPLES.filter(s => s.vol).map((s, i) => ({
       kind: 'sample', id: s.id, name: s.name, cat: s.cat, dims: s.dims, price: s.from, pic: s.thumb || '', added: 0, order: i
     }));
+  }
+  // A Shop card leads with the first AI photo when there is one; hovering shows the next picture.
+  function cardPics(it) {
+    const sc = (it.scenes || []).filter(Boolean), pics = it.pics || [];
+    const ids = sc.length ? [sc[0], sc[1] || pics[0]] : [pics[0], pics[1]];
+    return { pic: ids[0] ? picUrl(ids[0], 640) : '', pic2: ids[1] ? picUrl(ids[1], 640) : '', scene: !!sc.length };
   }
   const isFresh = e => e.added > 0 && Date.now() - e.added < NEW_DAYS * 864e5;
   const bandOf = (list, id) => list.find(b => b[0] === id) || list[0];
@@ -2209,9 +2256,9 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
 
   function shopCardHtml(e) {
     const attr = e.kind === 'shop' ? `data-shop="${esc(e.id)}"` : `data-sample="${esc(e.id)}"`;
-    const pic = e.pic ? `<img src="${e.pic}" alt="" loading="lazy">` : `<span class="thumb-fallback">${esc(e.name.charAt(0))}</span>`;
+    const pic = e.pic ? `<img src="${e.pic}" alt="" loading="lazy">${e.pic2 ? `<img class="alt" src="${e.pic2}" alt="" loading="lazy">` : ''}` : `<span class="thumb-fallback">${esc(e.name.charAt(0))}</span>`;
     return `<button type="button" class="card scard" ${attr}>
-        <div class="thumb${e.kind === 'shop' ? ' photo' : ''}">${pic}${isFresh(e) ? '<span class="new-badge">New</span>' : ''}</div>
+        <div class="thumb${e.kind === 'shop' ? ' photo' : ''}${e.scene ? ' scene' : ''}">${pic}${isFresh(e) ? '<span class="new-badge">New</span>' : ''}${e.video ? `<span class="vid-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>Video</span>` : ''}</div>
         <div class="card-body">${e.cat ? `<span class="card-cat">${esc(e.cat)}</span>` : ''}<span class="card-name">${esc(e.name)}</span><span class="card-meta">${fmtDims(e.dims)}</span>
           <span class="card-cols"><i aria-hidden="true">${SHOP_COLOURS.map(c => `<b style="--c:${c.hex}"></b>`).join('')}</i>${SHOP_COLOURS.length} colours</span>
           <span class="card-foot"><span class="card-price">From ${inr(e.price)}</span><span class="card-cta" aria-hidden="true">Customise</span></span></div></button>`;
@@ -2307,17 +2354,74 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
     box.hidden = false;
     box.innerHTML = `<span class="badge muted">Shop${it.cat ? ', ' + esc(it.cat) : ''}</span>${it.desc ? `<p>${esc(it.desc)}</p>` : ''}<p class="help">Pictured in ${esc(col)}. Your print comes in the colour you choose below.</p>`;
   }
+  // The model page's pictures: AI photos first, then the video, then the rendered pictures.
+  function shopMedia(it) {
+    const sc = (it.scenes || []).filter(Boolean), m = [];
+    if (sc[0]) m.push({ k: 'ai', id: sc[0] });
+    if (it.video) m.push({ k: 'video', id: it.video, poster: sc[0] || (it.pics || [])[0] || '' });
+    sc.slice(1).forEach(id => m.push({ k: 'ai', id }));
+    (it.pics || []).forEach(id => m.push({ k: 'pic', id }));
+    return m;
+  }
+  const videoUrl = id => `https://drive.google.com/uc?export=download&id=${encodeURIComponent(id)}`;
+  const playIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
   function renderGallery() {
-    const g = $('#gallery'), pics = stageView.pics;
-    const main = pics[stageView.idx] || pics[0];
-    g.querySelector('.gallery-main').innerHTML = main ? `<img src="${picUrl(main, 1200)}" alt="${esc(state.model ? state.model.name : '')}, picture ${stageView.idx + 1} of ${pics.length}">` : '';
-    g.querySelector('.gallery-thumbs').innerHTML = pics.length > 1 ? pics.map((id, i) => `<button type="button" data-pic="${i}" aria-label="Picture ${i + 1}" aria-current="${i === stageView.idx}"><img src="${picUrl(id, 160)}" alt=""></button>`).join('') : '';
+    const g = $('#gallery'), media = stageView.media || [], name = esc(state.model ? state.model.name : '');
+    const track = g.querySelector('.g-track');
+    track.innerHTML = media.map((m, i) => {
+      const label = `${name}, ${m.k === 'video' ? 'video' : 'picture'} ${i + 1} of ${media.length}`;
+      if (m.k === 'video') return `<div class="g-slide video" style="--bg:url('${picUrl(m.poster, 96)}')" data-i="${i}"><video muted loop playsinline preload="none" poster="${picUrl(m.poster, 1200)}" aria-label="${label}"></video></div>`;
+      return `<div class="g-slide ${m.k}"${m.k === 'ai' ? ` style="--bg:url('${picUrl(m.id, 96)}')"` : ''} data-i="${i}"><img src="${picUrl(m.id, 1200)}" alt="${label}"${i ? ' loading="lazy"' : ''}></div>`;
+    }).join('');
+    track.scrollLeft = 0;
+    g.querySelector('.gallery-thumbs').innerHTML = media.length > 1 ? media.map((m, i) => `<button type="button" data-pic="${i}" aria-label="${m.k === 'video' ? 'Video' : 'Picture ' + (i + 1)}" aria-current="${i === stageView.idx}"><img src="${picUrl(m.k === 'video' ? m.poster : m.id, 160)}" alt="" loading="lazy">${m.k === 'video' ? `<span class="t-play">${playIcon}</span>` : ''}</button>`).join('') : '';
+    g.querySelector('.g-dots').innerHTML = media.length > 1 ? media.map((m, i) => `<i aria-current="${i === stageView.idx}"></i>`).join('') : '';
+    g.classList.toggle('single', media.length < 2);
+    galleryAt(stageView.idx, false);
+  }
+  // Shows slide i: moves the track, marks the thumbnail, and plays the video only while it's showing.
+  function galleryAt(i, smooth) {
+    const g = $('#gallery'), media = stageView.media || [], track = g.querySelector('.g-track');
+    if (!media.length) return;
+    i = (i + media.length) % media.length;
+    stageView.idx = i;
+    if (smooth !== null && track.clientWidth) {
+      const left = i * track.clientWidth;
+      if (Math.abs(track.scrollLeft - left) > 2) track.scrollTo({ left, behavior: smooth && !matchMedia('(prefers-reduced-motion:reduce)').matches ? 'smooth' : 'auto' });
+    }
+    g.querySelectorAll('.gallery-thumbs [data-pic]').forEach(b => b.setAttribute('aria-current', String(+b.dataset.pic === i)));
+    g.querySelectorAll('.g-dots i').forEach((d, n) => d.setAttribute('aria-current', String(n === i)));
+    const m = media[i];
+    g.querySelector('.g-tag').hidden = !m || m.k !== 'ai';
+    g.querySelectorAll('.g-slide.video video').forEach(v => {
+      const on = +v.parentNode.dataset.i === i && !g.hidden;
+      if (!on) { if (!v.paused) v.pause(); return; }
+      const it = media[+v.parentNode.dataset.i];
+      if (!v.getAttribute('src')) {
+        v.preload = 'auto';
+        v.onerror = () => videoFallback(v, it);
+        v.src = videoUrl(it.id);
+      }
+      const p = v.play(); if (p && p.catch) p.catch(() => {});
+    });
+  }
+  // Drive sometimes won't stream a video to another site; then the order script sends it instead.
+  async function videoFallback(v, it) {
+    if (v.dataset.fallback) { v.closest('.g-slide').classList.add('failed'); return; }
+    v.dataset.fallback = '1';
+    try {
+      const d = await (await fetch(LIVE_CONFIG.apiUrl + '?action=video&key=' + encodeURIComponent(stageView.key || ''))).json();
+      if (!d || !d.ok) throw new Error('video');
+      v.src = URL.createObjectURL(new Blob([b64ToBytes(d.data)], { type: d.type || 'video/mp4' }));
+      const p = v.play(); if (p && p.catch) p.catch(() => {});
+    } catch (e) { v.closest('.g-slide').classList.add('failed'); }
   }
   function setStage(mode) {
     const isShop = !!(state.model && state.model.source === 'shop');
     stageView.mode = isShop ? mode : '3d';
     const pics = isShop && stageView.mode === 'pics';
     $('#gallery').hidden = !pics;
+    if (pics) galleryAt(stageView.idx, null); else $$('#gallery video').forEach(v => { if (!v.paused) v.pause(); });
     const sw = $('#stageMode');
     sw.hidden = !(isShop && stageView.can3d);
     const b3 = sw.querySelector('[data-mode="3d"]');
@@ -2337,7 +2441,7 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
     state.model = { name: it.name, source: 'shop', shopKey: it.key, geo: null, vol: it.vol, area: it.area, dims: it.dims, leaky: false, pics: it.pics || [] };
     state.opts.colour = colourIdFor(it.colour); state.opts.scale = 100;
     syncOptions();
-    Object.assign(stageView, { key: it.key, pics: it.pics || [], idx: 0, userPicked: false, can3d: !!(it.spin && shop.spin && glOk), loading: false });
+    Object.assign(stageView, { key: it.key, pics: it.pics || [], media: shopMedia(it), idx: 0, userPicked: false, can3d: !!(it.spin && shop.spin && glOk), loading: false });
     renderShopInfo(it); renderGallery();
     if (location.hash !== '#estimate') location.hash = '#estimate';
     setStage('pics');
@@ -2363,7 +2467,7 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
       state.model.geo = r.geo;
       viewer.setModel(r.geo, true, currentColour(), state.opts.scale / 100);
       stageView.loading = false;
-      setStage(stageView.userPicked ? stageView.mode : '3d');
+      setStage(stageView.userPicked || (stageView.media || []).some(m => m.k !== 'pic') ? stageView.mode : '3d');
     } catch (e) {
       if (seq !== stageView.seq) return;
       stageView.loading = false; stageView.can3d = false; setStage('pics');
@@ -2434,7 +2538,7 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
     try { return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); } catch (e) { return u; }
   }
 
-  /* Owner tools: make pictures and the 3D copy for rows in the Shop tab */
+  /* Owner tools: pictures, AI photos, videos and the 3D copy for rows in the Shop tab */
   const shopRenderer = (function () {
     let k;
     return function () {
@@ -2480,17 +2584,358 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
     parts.forEach(b => { out.set(b, p); p += b.length; });
     return out.buffer;
   }
-  async function makeShopAssets(buf, colourName) {
+  function shopGeo(buf) {
     if (!HAS3) throw Object.assign(new Error('no_3d'), { code: 'no_3d' });
-    let geo = new THREE.BufferGeometry();
+    const geo = new THREE.BufferGeometry();
     try { geo.setAttribute('position', new THREE.BufferAttribute(parseSTL(buf), 3)); }
     catch (e) { throw Object.assign(new Error('not_stl'), { code: 'not an STL file' }); }
     geo.rotateX(-Math.PI / 2);
-    const r = prepare(geo, true);
+    return prepare(geo, true);
+  }
+  async function makeShopAssets(r, colourName) {
     const pics = await shopPictures(r.geo, colourById(colourIdFor(colourName)).hex);
     const preview = bytesToB64(await gzipBytes(encodePreview(r.geo.attributes.position.array)));
-    r.geo.dispose();
     return { pics, preview, vol: r.vol, area: r.area, dims: r.dims, tris: r.tris };
+  }
+
+  /* The studio: one 3D scene with soft shadows, a printer bed for the "printing" shot,
+     and a glowing top layer while the model grows. Used for the AI's starting pictures and the videos. */
+  const studio = (function () {
+    let k;
+    function peiTexture() {
+      const c = document.createElement('canvas'); c.width = c.height = 512;
+      const x = c.getContext('2d');
+      x.fillStyle = '#1b1b1d'; x.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 9000; i++) {
+        const g = 30 + Math.random() * 40, warm = Math.random() < 0.35;
+        x.fillStyle = warm ? `rgba(${g + 50},${g + 34},${g + 12},.55)` : `rgba(${g},${g},${g + 4},.5)`;
+        x.fillRect(Math.random() * 512, Math.random() * 512, 1 + Math.random() * 1.6, 1 + Math.random() * 1.6);
+      }
+      const t = new THREE.CanvasTexture(c);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      return t;
+    }
+    function get() {
+      if (k !== undefined) return k;
+      k = null;
+      if (!HAS3) return k;
+      try {
+        const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+        if (!R.getContext()) return k;
+        R.setPixelRatio(1); R.setClearColor(0x000000, 0);
+        R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap;
+        R.localClippingEnabled = true;
+        const sc = new THREE.Scene();
+        const hemi = new THREE.HemisphereLight(0xffffff, 0x8c7b66, 0.72); sc.add(hemi);
+        const key = new THREE.DirectionalLight(0xffffff, 0.85); key.castShadow = true;
+        key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 5; key.shadow.bias = -0.0004;
+        sc.add(key); sc.add(key.target);
+        const fill = new THREE.DirectionalLight(0xffffff, 0.3); sc.add(fill);
+        const rim = new THREE.DirectionalLight(0xfff0dc, 0.4); sc.add(rim);
+        const ground = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShadowMaterial({ opacity: 0.2 }));
+        ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; sc.add(ground);
+        const plate = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardMaterial({ map: peiTexture(), roughness: 0.85, metalness: 0.1, color: 0xffffff }));
+        plate.rotation.x = -Math.PI / 2; plate.receiveShadow = true; plate.visible = false; sc.add(plate);
+        const cut = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0), under = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+        const mat = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0.04, side: THREE.DoubleSide });
+        const glowMat = new THREE.MeshBasicMaterial({ color: 0xffb35c, side: THREE.DoubleSide, clippingPlanes: [cut, under], polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+        mat.clipShadows = true;
+        const mesh = new THREE.Mesh(undefined, mat); mesh.castShadow = true; mesh.receiveShadow = false; sc.add(mesh);
+        const glow = new THREE.Mesh(undefined, glowMat); glow.visible = false; sc.add(glow);
+        k = { R, sc, cam: new THREE.PerspectiveCamera(30, 1, 0.5, 20000), hemi, key, fill, rim, ground, plate, mesh, glow, mat, cut, under, sz: new THREE.Vector3(), w: 0, h: 0 };
+      } catch (e) { k = null; }
+      return k;
+    }
+    function use(geo, hex) {
+      const s = get(); if (!s) throw Object.assign(new Error('no_3d'), { code: 'no_3d' });
+      s.mesh.geometry = geo; s.glow.geometry = geo;
+      s.mat.color.set(hex);
+      geo.boundingBox.getSize(s.sz);
+      const big = Math.max(s.sz.x, s.sz.y, s.sz.z) || 1;
+      s.ground.scale.set(big * 8, big * 8, 1); s.plate.scale.set(big * 3.2, big * 3.2, 1);
+      s.plate.material.map.repeat.set(big * 3.2 / 60, big * 3.2 / 60);
+      const sh = s.key.shadow.camera; sh.left = sh.bottom = -big * 1.6; sh.right = sh.top = big * 1.6; sh.near = big * 0.1; sh.far = big * 12; sh.updateProjectionMatrix();
+      return s;
+    }
+    // One picture: yaw and pitch of the camera, how close it is, and how much of the model has printed.
+    function shot(s, o) {
+      if (s.w !== o.w || s.h !== o.h) { s.R.setSize(o.w, o.h, false); s.w = o.w; s.h = o.h; }
+      const big = Math.max(s.sz.x, s.sz.y, s.sz.z) || 1, rad = s.sz.length() / 2 || 1;
+      const aspect = o.w / o.h, vf = THREE.MathUtils.degToRad(30), hf = 2 * Math.atan(Math.tan(vf / 2) * aspect);
+      // Tall 9:16 frames would leave the model small, so the camera comes in closer.
+      const d = rad / Math.sin(Math.min(vf, hf) / 2) * (o.dist || 1.05) * (aspect < 0.7 ? 0.78 : 1);
+      const pitch = o.pitch == null ? 0.42 : o.pitch, lookY = s.sz.y * (o.lookY == null ? 0.5 : o.lookY);
+      s.mesh.rotation.y = s.glow.rotation.y = o.yaw || 0;
+      s.cam.aspect = aspect; s.cam.near = d / 100; s.cam.far = d * 20;
+      s.cam.position.set(0, lookY + d * Math.sin(pitch), d * Math.cos(pitch));
+      s.cam.lookAt(0, lookY, 0); s.cam.updateProjectionMatrix();
+      const bed = !!o.bed;
+      s.plate.visible = bed; s.ground.visible = !bed;
+      s.key.position.set(big * 2.2, big * 4, big * 2.6); s.key.target.position.set(0, 0, 0);
+      s.key.intensity = bed ? 0.55 : 0.85; s.key.color.set(bed ? 0xffe2bd : 0xffffff);
+      s.hemi.intensity = bed ? 0.5 : 0.72;
+      s.fill.position.set(-big * 2, big * 0.8, -big); s.rim.position.set(-big * 1.2, big * 1.6, -big * 2.6);
+      s.rim.intensity = bed ? 0.7 : 0.4;
+      const h = o.build == null ? null : Math.max(0.0001, o.build) * s.sz.y;
+      const clip = h == null ? 0 : 1;
+      if (s.clip !== clip) { s.mat.clippingPlanes = clip ? [s.cut] : []; s.mat.needsUpdate = true; s.clip = clip; }
+      s.glow.visible = h != null && o.build < 1;
+      if (h != null) { s.cut.constant = h; s.under.constant = -(h - Math.max(s.sz.y / 120, 0.25)); }
+      s.R.render(s.sc, s.cam);
+      return s.R.domElement;
+    }
+    return { use, shot };
+  })();
+
+  // Clean 4:5 pictures of the real model that Gemini starts from: a 3/4 view, and a closer, lower one.
+  async function shopHeroes(geo, hex) {
+    const s = studio.use(geo, hex), out = [];
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 1280;
+    const x = c.getContext('2d');
+    for (const o of [{ yaw: 0.65, pitch: 0.42, dist: 1.25 }, { yaw: 0.35, pitch: 0.16, dist: 1.05 }]) {
+      x.fillStyle = '#EFEBE5'; x.fillRect(0, 0, c.width, c.height);
+      x.drawImage(studio.shot(s, Object.assign({ w: c.width, h: c.height }, o)), 0, 0);
+      const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.9));
+      out.push(bytesToB64(new Uint8Array(await blob.arrayBuffer())));
+    }
+    return out;
+  }
+
+  /* Shop videos: about 12 seconds, cut on a 120 BPM beat so any 120 BPM song lines up.
+     The print building up (the owner's timelapse, or the model growing layer by layer),
+     a slow spin, quick cuts through the AI photos, a closer spin, then the main photo.
+     Made twice in one pass: square for the website and 9:16 for Reels. */
+  const VIDEO = { fps: 30, beat: 0.5 };
+  const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
+  function loadScript(src) {
+    return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('script')); document.head.appendChild(s); });
+  }
+  function paintStudio(x, w, h) {
+    const g = x.createRadialGradient(w / 2, h * 0.42, 0, w / 2, h * 0.5, Math.max(w, h) * 0.75);
+    g.addColorStop(0, '#FCF8F2'); g.addColorStop(0.6, '#F1E8DC'); g.addColorStop(1, '#E2D5C4');
+    x.fillStyle = g; x.fillRect(0, 0, w, h);
+  }
+  function paintPrinter(x, w, h) {
+    const g = x.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#3B3129'); g.addColorStop(0.45, '#1E1A17'); g.addColorStop(1, '#0F0D0C');
+    x.fillStyle = g; x.fillRect(0, 0, w, h);
+    const l = x.createRadialGradient(w / 2, -h * 0.1, 0, w / 2, -h * 0.1, h * 0.8);
+    l.addColorStop(0, 'rgba(255,196,128,.35)'); l.addColorStop(1, 'rgba(255,196,128,0)');
+    x.fillStyle = l; x.fillRect(0, 0, w, h);
+  }
+  // Draws a picture or video frame to fill the frame, zoomed by z and nudged by (px, py) of the frame size.
+  function cover(x, src, w, h, z, px, py) {
+    const sw = src.videoWidth || src.width, sh = src.videoHeight || src.height; if (!sw || !sh) return;
+    const k = Math.max(w / sw, h / sh) * (z || 1), dw = sw * k, dh = sh * k;
+    x.drawImage(src, (w - dw) / 2 + (px || 0) * w, (h - dh) / 2 + (py || 0) * h, dw, dh);
+  }
+  function vignette(x, w, h, a) {
+    const g = x.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.75);
+    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${a})`);
+    x.fillStyle = g; x.fillRect(0, 0, w, h);
+  }
+  function videoTimeline(photos, hasLapse) {
+    const B = VIDEO.beat, segs = [];
+    let t = 0;
+    const add = (beats, kind, extra) => { segs.push(Object.assign({ t0: t, t1: t + beats * B, kind }, extra || {})); t += beats * B; };
+    add(5, hasLapse ? 'lapse' : 'build');
+    add(6, 'spin');
+    const cuts = photos.length > 1 ? photos.slice(1).concat(photos.length > 2 ? [] : [photos[0]]) : [];
+    const angles = [{ yaw: 2.2, pitch: 0.9, dist: 1.0 }, { yaw: 3.6, pitch: 0.1, dist: 0.95 }, { yaw: 5.0, pitch: 0.5, dist: 0.85 }, { yaw: 0.2, pitch: 0.25, dist: 1.1 }];
+    for (let i = 0; i < 4; i++) {
+      if (cuts[i]) add(2, 'photo', { img: cuts[i], seed: i });
+      else add(2, 'angle', Object.assign({ seed: i }, angles[i]));
+    }
+    add(3, 'close');
+    add(2, photos[0] ? 'hero' : 'angle', photos[0] ? { img: photos[0] } : { yaw: 0.65, pitch: 0.42, dist: 1.05, seed: 9 });
+    return { segs, dur: t };
+  }
+  async function lapseFrames(blob) {
+    const v = document.createElement('video');
+    v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = URL.createObjectURL(blob);
+    await new Promise((res, rej) => { v.onloadeddata = res; v.onerror = () => rej(new Error('lapse')); setTimeout(() => rej(new Error('lapse')), 20000); });
+    if (!(v.duration > 0) || !isFinite(v.duration) || !v.videoWidth) throw new Error('lapse');
+    return {
+      v, dur: v.duration,
+      async at(t) {
+        t = Math.max(0, Math.min(v.duration - 0.05, t));
+        if (Math.abs(v.currentTime - t) < 0.001) return v;
+        await new Promise(res => { const done = () => { v.removeEventListener('seeked', done); res(); }; v.addEventListener('seeked', done); v.currentTime = t; setTimeout(done, 3000); });
+        return v;
+      },
+      close() { URL.revokeObjectURL(v.src); }
+    };
+  }
+  // Draws frame time t of the video into a canvas of w × h.
+  async function drawVideoFrame(x, w, h, t, ctx) {
+    const seg = ctx.tl.segs.find(sg => t < sg.t1) || ctx.tl.segs[ctx.tl.segs.length - 1];
+    const u = Math.min(1, Math.max(0, (t - seg.t0) / (seg.t1 - seg.t0)));
+    const s = ctx.s, shake = (a) => Math.sin(t * 7.1 + (seg.seed || 0)) * a, shake2 = (a) => Math.cos(t * 5.3 + (seg.seed || 0) * 2) * a;
+    if (seg.kind === 'lapse') {
+      const run = Math.min(1, u / 0.8);
+      const v = await ctx.lapse.at(ctx.lapse.dur * (0.02 + 0.97 * easeOut(run)));
+      x.fillStyle = '#000'; x.fillRect(0, 0, w, h);
+      cover(x, v, w, h, 1 + 0.08 * u, 0, 0);
+      vignette(x, w, h, 0.35);
+    } else if (seg.kind === 'build') {
+      paintPrinter(x, w, h);
+      const grow = Math.min(1, u / 0.82);
+      x.drawImage(studio.shot(s, { w, h, yaw: 0.25 + 0.5 * u, pitch: 0.5 - 0.1 * u, dist: 1.25 - 0.12 * u, bed: true, build: grow < 1 ? ease(grow) : 1 }), 0, 0);
+      vignette(x, w, h, 0.45);
+    } else if (seg.kind === 'spin' || seg.kind === 'angle' || seg.kind === 'close') {
+      paintStudio(x, w, h);
+      let o;
+      if (seg.kind === 'spin') o = { yaw: 0.65 + 1.75 * ease(u), pitch: 0.42, dist: 1.08 - 0.06 * u };
+      else if (seg.kind === 'close') o = { yaw: 2.4 + 1.6 * u, pitch: 0.16, dist: 0.97 - 0.06 * u };
+      else o = { yaw: seg.yaw + 0.35 * u, pitch: seg.pitch, dist: seg.dist * (1.06 - 0.06 * easeOut(u)) };
+      x.drawImage(studio.shot(s, Object.assign({ w, h }, o)), 0, 0);
+      vignette(x, w, h, 0.12);
+    } else if (seg.kind === 'photo') {
+      x.fillStyle = '#000'; x.fillRect(0, 0, w, h);
+      cover(x, seg.img, w, h, 1.12 - 0.08 * easeOut(u), shake(0.004) + (seg.seed % 2 ? 0.01 : -0.01) * u, shake2(0.004));
+    } else if (seg.kind === 'hero') {
+      x.fillStyle = '#000'; x.fillRect(0, 0, w, h);
+      cover(x, seg.img, w, h, 1.14 - 0.14 * easeOut(u), 0, 0);
+    }
+    // A quick flash on each cut, like a camera shutter.
+    if (u * (seg.t1 - seg.t0) < 0.1 && seg.t0 > 0) { x.fillStyle = `rgba(255,255,255,${0.22 * (1 - u * (seg.t1 - seg.t0) / 0.1)})`; x.fillRect(0, 0, w, h); }
+  }
+  async function pickAvc(w, h, bitrate) {
+    for (const codec of ['avc1.640028', 'avc1.4d0028', 'avc1.420028']) {
+      const cfg = { codec, width: w, height: h, bitrate, framerate: VIDEO.fps, avc: { format: 'avc' } };
+      try { const r = await VideoEncoder.isConfigSupported(cfg); if (r && r.supported) return cfg; } catch (e) { /* try the next */ }
+    }
+    return null;
+  }
+  async function makeShopVideo(o, onFrac) {
+    const s = studio.use(o.geo, o.hex);
+    let lapse = null;
+    if (o.lapse) { try { lapse = await lapseFrames(o.lapse); } catch (e) { lapse = null; } }
+    const tl = videoTimeline(o.photos || [], !!lapse), ctx = { s, tl, lapse };
+    const outs = [{ w: 1080, h: 1080, rate: 3e6 }, { w: 1080, h: 1920, rate: 4.5e6 }];
+    outs.forEach(out => { out.c = document.createElement('canvas'); out.c.width = out.w; out.c.height = out.h; out.x = out.c.getContext('2d'); });
+    const frames = Math.round(tl.dur * VIDEO.fps);
+    try {
+      let fast = typeof VideoEncoder === 'function' && typeof VideoFrame === 'function';
+      if (fast && !window.Mp4Muxer) { try { await loadScript('https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.js'); } catch (e) { fast = false; } }
+      if (fast) for (const out of outs) { out.cfg = await pickAvc(out.w, out.h, out.rate); if (!out.cfg) fast = false; }
+      if (fast) {
+        for (const out of outs) {
+          out.mux = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video: { codec: 'avc', width: out.w, height: out.h, frameRate: VIDEO.fps }, fastStart: 'in-memory' });
+          out.enc = new VideoEncoder({ output: (chunk, meta) => out.mux.addVideoChunk(chunk, meta), error: e => { out.err = e; } });
+          out.enc.configure(out.cfg);
+        }
+        for (let i = 0; i < frames; i++) {
+          const t = i / VIDEO.fps;
+          for (const out of outs) {
+            await drawVideoFrame(out.x, out.w, out.h, t, ctx);
+            const f = new VideoFrame(out.c, { timestamp: Math.round(i * 1e6 / VIDEO.fps), duration: Math.round(1e6 / VIDEO.fps) });
+            out.enc.encode(f, { keyFrame: i % (VIDEO.fps * 2) === 0 }); f.close();
+            while (out.enc.encodeQueueSize > 6) await new Promise(r => setTimeout(r, 5));
+            if (out.err) throw out.err;
+          }
+          if (i % 10 === 0) { onFrac(i / frames); await new Promise(r => setTimeout(r, 0)); }
+        }
+        const blobs = [];
+        for (const out of outs) { await out.enc.flush(); out.enc.close(); out.mux.finalize(); blobs.push(new Blob([out.mux.target.buffer], { type: 'video/mp4' })); }
+        return { type: 'video/mp4', square: blobs[0], reel: blobs[1] };
+      }
+      // Browsers without WebCodecs record the canvases as they play, in real time.
+      const mime = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
+      if (!mime) throw Object.assign(new Error('no_video'), { code: 'this browser can’t make videos' });
+      for (const out of outs) {
+        out.track = out.c.captureStream(0).getVideoTracks()[0];
+        out.rec = new MediaRecorder(new MediaStream([out.track]), { mimeType: mime, videoBitsPerSecond: out.rate });
+        out.parts = []; out.rec.ondataavailable = e => { if (e.data && e.data.size) out.parts.push(e.data); };
+        out.rec.start(500);
+      }
+      const start = performance.now();
+      for (let i = 0; i < frames; i++) {
+        const t = i / VIDEO.fps;
+        for (const out of outs) { await drawVideoFrame(out.x, out.w, out.h, t, ctx); out.track.requestFrame(); }
+        const wait = start + (i + 1) * 1000 / VIDEO.fps - performance.now();
+        if (wait > 0) await new Promise(r => setTimeout(r, wait));
+        if (i % 10 === 0) onFrac(i / frames);
+      }
+      const blobs = await Promise.all(outs.map(out => new Promise(res => { out.rec.onstop = () => res(new Blob(out.parts, { type: mime.split(';')[0] })); out.rec.stop(); })));
+      return { type: mime.split(';')[0], square: blobs[0], reel: blobs[1] };
+    } finally {
+      if (lapse) lapse.close();
+    }
+  }
+  async function b64Image(data, type) {
+    const blob = new Blob([b64ToBytes(data)], { type: type || 'image/jpeg' });
+    if (typeof createImageBitmap === 'function') return createImageBitmap(blob);
+    const img = new Image(); img.src = URL.createObjectURL(blob); await img.decode(); return img;
+  }
+
+  const AI_STOP = {
+    ai_off: 'AI photos are off: the Gemini key isn’t in the order script yet.',
+    ai_key: 'Google refused the Gemini key in the order script. Run testAiPhotos in the Apps Script editor to see why.',
+    ai_quota: 'Gemini has no picture allowance on this key. Image models need billing turned on in AI Studio.',
+    ai_model: 'Gemini’s image models didn’t answer. Their names may have changed: see AI_IMAGE_MODELS in the order script.'
+  };
+  // Makes whatever one Shop row still needs: pictures, AI photos, then the video.
+  async function processShopItem(it, opts, step) {
+    opts = opts || {};
+    step(0, `Reading ${it.name}`);
+    const r = shopGeo(await readShopFile(it, f => step(f * 0.12, `Reading ${it.name}`)));
+    const hex = colourById(colourIdFor(it.colour)).hex;
+    const count = it.sceneCount || 4;
+    // An order script from before AI photos and videos sends no "ai" flag; then only pictures are made.
+    const fresh = !!shop.admin && 'ai' in shop.admin;
+    let todo = (opts.redo || it.sceneTodo || []).slice(), have = (it.scenes || []).slice(0, count), needVideo = fresh && !!(it.needVideo || opts.video);
+    const made = [], problems = [];
+    try {
+      if (it.need) {
+        step(0.12, `Making pictures of ${it.name}`);
+        await new Promise(res => setTimeout(res, 50));
+        const m = await makeShopAssets(r, it.colour);
+        step(0.2, `Saving ${it.name}`);
+        await api('shopSave', Object.assign({ row: it.row, fileId: it.fileId }, m));
+        have = [];
+        todo = shop.admin && shop.admin.ai ? Array.from({ length: count }, (_, i) => i) : [];
+        needVideo = fresh;
+      }
+      if (todo.length && !shop.aiStop) {
+        const heroes = await shopHeroes(r.geo, hex);
+        for (let n = 0; n < todo.length && !shop.aiStop; n++) {
+          const i = todo[n];
+          step(0.22 + 0.48 * n / todo.length, `Making AI photo ${n + 1} of ${todo.length} for ${it.name}`);
+          let d = null;
+          for (let tries = 0; tries < 2 && !d; tries++) {
+            try { d = await api('shopScene', { row: it.row, fileId: it.fileId, index: i, image: heroes[i === 2 ? 1 : 0], type: 'image/jpeg' }); }
+            catch (e) {
+              if (AI_STOP[e.code]) { shop.aiStop = e.code; break; }
+              if (tries || !/ai_timeout|ai_failed|ai_no_image|busy|network|server_error/.test(e.code || '')) { problems.push(`AI photo ${i + 1} (${e.code || 'error'})`); break; }
+            }
+          }
+          if (d) { made[i] = d; have[i] = d.id; needVideo = true; }
+        }
+      }
+      if (needVideo) {
+        const photos = [];
+        for (let i = 0; i < count; i++) {
+          step(0.7, `Getting the photos for the video of ${it.name}`);
+          try {
+            if (made[i]) photos.push(await b64Image(made[i].data, made[i].type));
+            else if (have[i]) { const d = await api('shopMedia', { id: have[i] }); photos.push(await b64Image(d.data, d.type)); }
+          } catch (e) { /* the video goes ahead without this photo */ }
+        }
+        let lapse = null;
+        if (it.lapse) {
+          try { lapse = new Blob([await readShopFile({ fileId: it.lapse.id, size: it.lapse.size }, f => step(0.7 + f * 0.05, `Reading the timelapse of ${it.name}`))], { type: it.lapse.type || 'video/mp4' }); }
+          catch (e) { problems.push('the timelapse (it couldn’t be read)'); }
+        }
+        step(0.75, `Making the video of ${it.name}`);
+        const v = await makeShopVideo({ geo: r.geo, hex, photos, lapse }, f => step(0.75 + f * 0.17, `Making the video of ${it.name}`));
+        step(0.93, `Saving the video of ${it.name}`);
+        const enc = async b => bytesToB64(new Uint8Array(await b.arrayBuffer()));
+        await api('shopVideo', { row: it.row, fileId: it.fileId, type: v.type, video: await enc(v.square), reel: await enc(v.reel) });
+      }
+    } finally { r.geo.dispose(); }
+    return problems;
   }
   function checkOwner() {
     if (!LIVE || state.ownerChecked || state.isOwner === false || shop.admin || !tokenValid()) return;
@@ -2500,63 +2945,74 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
       .catch(e => { if (e.code === 'not_owner') state.isOwner = false; })
       .finally(() => { state.ownerChecking = false; if (state.view === 'shop') renderOwnerPanel(); });
   }
+  const itemNeeds = i => !i.error && (i.need || (i.sceneTodo && i.sceneTodo.length) || i.needVideo);
   function renderOwnerPanel() {
     const box = $('#shopOwner');
     if (!LIVE || !state.user || !state.isOwner) { box.hidden = true; if (LIVE && state.user && state.isOwner === undefined && !state.ownerChecked && state.view === 'shop') checkOwner(); return; }
     box.hidden = false;
     const a = shop.admin;
+    const open = box.querySelector('details') ? box.querySelector('details').open : false;
     let body;
-    if (shop.busy) body = `<p>${esc(shop.busyText)}</p><div class="up-bar big live"><i style="width:${shop.busyPct}%"></i></div><p class="help">Keep this page open until it finishes.</p>`;
+    if (shop.busy) body = `<p>${esc(shop.busyText)}</p><div class="up-bar big live"><i style="width:${shop.busyPct}%"></i></div><p class="help">Keep this page open and on screen until it finishes.</p>`;
     else if (!a) body = '<p>Checking your Shop tab…</p>';
     else {
-      const ready = a.items.filter(i => i.ready && !i.hide).length, hidden = a.items.filter(i => i.ready && i.hide).length;
-      const need = a.items.filter(i => i.need).length, bad = a.items.filter(i => i.error).length;
-      const parts = [`${ready} on the website`];
-      if (need) parts.push(`${need} ${need > 1 ? 'need' : 'needs'} pictures`);
+      const live = a.items.filter(i => i.ready && !i.hide).length, hidden = a.items.filter(i => i.ready && i.hide).length;
+      const pics = a.items.filter(i => i.need && !i.error).length, bad = a.items.filter(i => i.error).length;
+      const ai = a.items.filter(i => !i.error && (i.need ? a.ai : i.sceneTodo && i.sceneTodo.length)).length;
+      const vids = a.items.filter(i => !i.error && (i.need || i.needVideo)).length;
+      const parts = [`${live} on the website`];
+      if (pics) parts.push(`${pics} ${pics > 1 ? 'need' : 'needs'} pictures`);
+      if (ai) parts.push(`${ai} ${ai > 1 ? 'need' : 'needs'} AI photos`);
+      if (vids) parts.push(`${vids} ${vids > 1 ? 'need' : 'needs'} a video`);
       if (hidden) parts.push(`${hidden} hidden`);
       if (bad) parts.push(`${bad} with a problem (see the Status column)`);
       body = a.items.length
-        ? `<p>${a.items.length} ${a.items.length > 1 ? 'models' : 'model'} in your Shop tab: ${parts.join(', ')}.</p>${need ? '<p class="help">Update shop reads each new or changed STL, makes its pictures and 3D copy, and saves them to your Drive.</p>' : ''}`
+        ? `<p>${a.items.length} ${a.items.length > 1 ? 'models' : 'model'} in your Shop tab: ${parts.join(', ')}.</p>`
+          + (a.ai ? `<p class="help">AI photos are on. Each one costs about ₹6 on your Gemini bill. Videos are made in this browser and cost nothing.</p>`
+                  : `<p class="help">AI photos are off. Add your Gemini key to the order script to turn them on (see the README). Videos still work without it.</p>`)
         : '<p>Your Shop tab is empty. Add a row with a name and the Drive link of an STL file, then tap Update shop.</p>';
     }
-    const need = a && a.items.some(i => i.need);
+    const need = a && a.items.some(itemNeeds);
+    const list = a && !shop.busy ? a.items.filter(i => i.ready && !i.error) : [];
     box.innerHTML = `<div class="shop-owner-head"><h3>Shop tools</h3><span class="badge muted">Only you see this</span></div>${body}
-      <div class="row-btns"><button type="button" class="btn ${need ? 'primary' : 'ghost'} sm" data-shop-update${shop.busy ? ' disabled' : ''}>${need ? 'Update shop' : 'Check again'}</button>${a && a.sheetUrl ? `<a class="btn text sm" href="${esc(a.sheetUrl)}" target="_blank" rel="noopener">Open the Shop tab</a>` : ''}</div>`;
+      <div class="row-btns"><button type="button" class="btn ${need ? 'primary' : 'ghost'} sm" data-shop-update${shop.busy ? ' disabled' : ''}>${need ? 'Update shop' : 'Check again'}</button>${a && a.sheetUrl ? `<a class="btn text sm" href="${esc(a.sheetUrl)}" target="_blank" rel="noopener">Open the Shop tab</a>` : ''}</div>`
+      + (list.length ? `<details class="own-media"${open ? ' open' : ''}><summary>Photos and videos</summary><ul>${list.map(i => `<li><div class="own-name"><b>${esc(i.name)}</b>${i.lapse ? '<span class="badge muted">Timelapse</span>' : ''}</div>
+        ${a.ai || (i.scenes || []).some(Boolean) ? `<div class="own-strip">${Array.from({ length: i.sceneCount || 0 }, (_, n) => i.scenes && i.scenes[n]
+          ? `<span class="own-ph"><img src="${picUrl(i.scenes[n], 160)}" alt="AI photo ${n + 1}" loading="lazy">${a.ai ? `<button type="button" data-redo-scene="${i.row}:${n}" aria-label="Make AI photo ${n + 1} of ${esc(i.name)} again" title="Make again">↻</button>` : ''}</span>`
+          : `<span class="own-ph empty">${a.ai ? `<button type="button" data-redo-scene="${i.row}:${n}" aria-label="Make AI photo ${n + 1} of ${esc(i.name)}">+</button>` : ''}</span>`).join('')}</div>` : ''}
+        <div class="row-btns">${i.video ? `<a class="btn text sm" href="https://drive.google.com/file/d/${esc(i.video)}/view" target="_blank" rel="noopener">Video</a>` : ''}${i.reel ? `<a class="btn text sm" href="https://drive.google.com/file/d/${esc(i.reel)}/view" target="_blank" rel="noopener">Reel 9:16</a>` : ''}<button type="button" class="btn text sm" data-redo-video="${i.row}">${i.video ? 'Make the video again' : 'Make the video'}</button></div></li>`).join('')}</ul></details>` : '');
   }
-  async function updateShop() {
+  async function runShopJobs(jobs) {
     if (shop.busy) return;
-    shop.busy = true; shop.busyPct = 0; shop.busyText = 'Checking your Shop tab…'; renderOwnerPanel();
+    shop.busy = true; shop.busyPct = 0; shop.busyText = 'Checking your Shop tab…'; shop.aiStop = ''; renderOwnerPanel();
     keepAwake(true);
-    let made = 0; const failed = [];
+    let done = 0; const failed = [], notes = [];
     try {
       shop.admin = await api('shopAdmin');
-      const todo = shop.admin.items.filter(i => i.need);
-      for (let n = 0; n < todo.length; n++) {
-        const it = todo[n];
-        const step = (f, text) => { shop.busyPct = Math.round((n + f) / todo.length * 100); shop.busyText = `${text} (${n + 1} of ${todo.length})`; renderOwnerPanel(); };
-        try {
-          step(0, `Reading ${it.name}`);
-          const buf = await readShopFile(it, f => step(f * 0.6, `Reading ${it.name}`));
-          step(0.6, `Making pictures of ${it.name}`);
-          await new Promise(r => setTimeout(r, 50));
-          const m = await makeShopAssets(buf, it.colour);
-          step(0.85, `Saving ${it.name}`);
-          await api('shopSave', Object.assign({ row: it.row, fileId: it.fileId }, m));
-          made++;
-        } catch (e) { failed.push(`${it.name} (${e.code || e.message || 'error'})`); }
+      const list = jobs(shop.admin.items);
+      for (let n = 0; n < list.length; n++) {
+        const [it, opts] = list[n];
+        const step = (f, text) => { shop.busyPct = Math.round((n + f) / list.length * 100); shop.busyText = list.length > 1 ? `${text} (${n + 1} of ${list.length})` : text; renderOwnerPanel(); };
+        try { const p = await processShopItem(it, opts, step); if (p.length) notes.push(`${it.name}: ${p.join(', ')}`); done++; }
+        catch (e) { failed.push(`${it.name} (${e.code || e.message || 'error'})`); }
       }
       shop.admin = await api('shopAdmin').catch(() => shop.admin);
-      if (failed.length) toast(`Couldn’t update ${failed.join(', ')}.`);
-      else if (made) toast(`Made pictures for ${made} ${made > 1 ? 'models' : 'model'}. They’re on the Shop now.`);
+      if (shop.aiStop) toast(AI_STOP[shop.aiStop]);
+      else if (failed.length) toast(`Couldn’t update ${failed.join(', ')}.`);
+      else if (notes.length) toast(`Updated, but missed ${notes.join('; ')}. Try again for those.`);
+      else if (done) toast(`Updated ${done} ${done > 1 ? 'models' : 'model'}. They’re on the Shop now.`);
       else toast('Everything in your Shop tab is up to date.');
     } catch (e) {
       toast(`Your Shop tab couldn’t be read (${e.code || 'error'}). Try again.`);
     } finally {
       shop.busy = false; keepAwake(false);
       renderOwnerPanel();
-      if (made) loadShop();
+      if (done) loadShop();
     }
   }
+  const updateShop = () => runShopJobs(items => items.filter(itemNeeds).map(i => [i, null]));
+  const redoScene = (row, n) => runShopJobs(items => items.filter(i => i.row === row && i.ready).map(i => [i, { redo: [n], video: true }]));
+  const redoVideo = row => runShopJobs(items => items.filter(i => i.row === row && i.ready).map(i => [i, { redo: [], video: true }]));
 
   /* ---------- Modal ---------- */
   const DEFAULT_REASON = { login: LIVE ? 'Sign in with Google to check out and follow your orders.' : 'Log in to check out and see your orders.', signup: 'An account keeps your cart, addresses and orders together.' };
@@ -3249,15 +3705,34 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
       if (c.dataset.shop) { openShopItem(c.dataset.shop); return; }
       loadSample(c.dataset.sample); location.hash = '#estimate';
     });
-    $('#shopOwner').addEventListener('click', e => { if (e.target.closest('[data-shop-update]')) updateShop(); });
+    $('#shopOwner').addEventListener('click', e => {
+      if (e.target.closest('[data-shop-update]')) { updateShop(); return; }
+      const rs = e.target.closest('[data-redo-scene]');
+      if (rs) { const [row, n] = rs.dataset.redoScene.split(':').map(Number); redoScene(row, n); return; }
+      const rv = e.target.closest('[data-redo-video]');
+      if (rv) redoVideo(+rv.dataset.redoVideo);
+    });
     $('#stageMode').addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (!b || b.disabled) return; stageView.userPicked = true; setStage(b.dataset.mode); });
     $('#gallery').addEventListener('click', e => {
-      const t = e.target.closest('[data-pic]');
-      if (t) stageView.idx = +t.dataset.pic;
-      else if (e.target.closest('.gallery-main') && stageView.pics.length > 1) stageView.idx = (stageView.idx + 1) % stageView.pics.length;
-      else return;
-      renderGallery();
+      const t = e.target.closest('[data-pic]'), nav = e.target.closest('[data-step]');
+      if (t) galleryAt(+t.dataset.pic, true);
+      else if (nav) galleryAt(stageView.idx + +nav.dataset.step, true);
+      else if (e.target.closest('.g-slide:not(.video)') && (stageView.media || []).length > 1 && matchMedia('(hover:hover)').matches) galleryAt(stageView.idx + 1, true);
     });
+    $('#gallery').addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); galleryAt(stageView.idx + (e.key === 'ArrowRight' ? 1 : -1), true); }
+    });
+    // A video keeps quiet while the customer is on another page.
+    window.addEventListener('hashchange', () => { if (location.hash !== '#estimate') $$('#gallery video').forEach(v => { if (!v.paused) v.pause(); }); else if (!$('#gallery').hidden) galleryAt(stageView.idx, null); });
+    // Swiping on a phone moves the track; the slide that settles in view becomes the current one.
+    let swipeT = 0;
+    $('#gallery .g-track').addEventListener('scroll', e => {
+      clearTimeout(swipeT);
+      swipeT = setTimeout(() => {
+        const tr = e.target, i = Math.round(tr.scrollLeft / (tr.clientWidth || 1));
+        if (i !== stageView.idx) galleryAt(i, null);
+      }, 90);
+    }, { passive: true });
     // Shop pictures come from Google Drive; if one address fails, try Drive's other one.
     document.addEventListener('error', e => {
       const img = e.target;
