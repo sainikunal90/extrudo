@@ -262,7 +262,10 @@ input[type=range]{width:100%;height:30px;margin:4px 0 0;accent-color:var(--accen
 .pay{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
 @media (max-width:520px){.pay{grid-template-columns:1fr;justify-items:start}}
 .qr{width:220px;max-width:100%;aspect-ratio:1/1;background:var(--qr-bg);border-radius:14px;padding:12px;border:1px solid var(--line)}
-.qr svg{display:block;width:100%;height:100%}
+.qr svg,.qr img{display:block;width:100%;height:100%}
+.qr-col{display:grid;gap:10px;width:220px;max-width:100%}
+.qr-col .qr{width:100%}
+.qr-col .btn{width:100%}
 .qr-fallback{display:grid;place-items:center;height:100%;text-align:center;color:#444;font-size:.86rem;padding:8px}
 .pay-info{display:grid;gap:8px;min-width:0}
 .pay-amt{font-size:2.2rem;line-height:1;font-weight:800;font-stretch:125%;font-variant-numeric:tabular-nums}
@@ -908,7 +911,10 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
           <h3>Pay by UPI</h3>
           <p class="sub">Prepaid orders only. Scan the code with any UPI app and pay the exact amount shown.</p>
           <div class="pay">
-            <div class="qr" id="qrBox"></div>
+            <div class="qr-col">
+              <div class="qr" id="qrBox"></div>
+              <button class="btn primary sm" type="button" id="shareQr" hidden>Share QR to a UPI app</button>
+            </div>
             <div class="pay-info">
               <div class="amt-row"><div class="pay-amt" id="payAmt">₹0</div><button class="btn ghost sm" type="button" id="copyAmt">Copy amount</button></div>
               <p class="pay-to" id="payTo"></p>
@@ -2704,14 +2710,34 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
     return (UPI_APPS[app] || UPI_APPS.any) + '?pa=' + encodeURIComponent(UPI.id) + '&pn=' + encodeURIComponent(UPI.name) + '&am=' + amount.toFixed(2) + '&cu=INR&tn=' + encodeURIComponent('Extrudo order ' + ref);
   }
   let payAmountNow = 0;
-  function qrSvg(text) {
+  /* The QR is a real PNG image, not drawn shapes. On a phone, pressing and
+     holding an image offers Share, Download and Google Lens, and the Share
+     button below the code can hand the image to a UPI app. */
+  function qrCanvas(text) {
     if (typeof qrcode !== 'function') return null;
     try {
       const qr = qrcode(0, 'M'); qr.addData(text); qr.make();
-      const n = qr.getModuleCount(); let d = '';
-      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
-      return `<svg viewBox="-2 -2 ${n + 4} ${n + 4}" role="img" aria-label="UPI payment code" shape-rendering="crispEdges"><rect x="-2" y="-2" width="${n + 4}" height="${n + 4}" fill="#FFFFFF"/><path d="${d}" fill="#111418"/></svg>`;
+      const n = qr.getModuleCount(), quiet = 4, px = 10, size = (n + quiet * 2) * px;
+      const cv = document.createElement('canvas'); cv.width = cv.height = size;
+      const g = cv.getContext('2d');
+      g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, size, size);
+      g.fillStyle = '#111418';
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) g.fillRect((c + quiet) * px, (r + quiet) * px, px, px);
+      return cv;
     } catch (e) { return null; }
+  }
+  // Phones that can share files get the Share button. Each new code replaces the
+  // file, and a code that's still being made hides the button.
+  let qrFile = null, shareSeq = 0;
+  function prepareShare(cv, ref) {
+    const seq = ++shareSeq;
+    qrFile = null; $('#shareQr').hidden = true;
+    if (!cv || !coarse || !navigator.canShare || !cv.toBlob) return;
+    cv.toBlob(b => {
+      if (!b || seq !== shareSeq) return;
+      const f = new File([b], `extrudo-upi-${ref}.png`, { type: 'image/png' });
+      try { if (navigator.canShare({ files: [f] })) { qrFile = f; $('#shareQr').hidden = false; } } catch (e) {}
+    }, 'image/png');
   }
   // Rupees with paise when there are any: ₹1,003.37.
   function inrExact(n) {
@@ -2727,8 +2753,9 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
     $('#payTo').textContent = `Paying ${UPI.name}`;
     $('#upiId').textContent = UPI.id;
     $('#payRef').textContent = ref;
-    const svg = qrSvg(link);
-    $('#qrBox').innerHTML = svg || `<div class="qr-fallback">The QR code didn’t load. Pay ${esc(inrExact(amount))} to the UPI ID shown.</div>`;
+    const cv = qrCanvas(link);
+    $('#qrBox').innerHTML = cv ? `<img src="${cv.toDataURL('image/png')}" alt="UPI payment code for ${esc(inrExact(amount))}">` : `<div class="qr-fallback">The QR code didn’t load. Pay ${esc(inrExact(amount))} to the UPI ID shown.</div>`;
+    prepareShare(cv, ref);
     $$('#upiApps a[data-app]').forEach(a => { a.href = upiLink(amount, ref, a.dataset.app); });
     $('#upiApps').hidden = !(coarse && UPI.merchant);
   }
@@ -2761,6 +2788,7 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
     $('#payAmt').textContent = '…';
     $('#payRef').textContent = live.id;
     $('#qrBox').innerHTML = '<div class="qr-fallback">Getting your payment code…</div>';
+    prepareShare(null);
     $('#upiApps').hidden = true;
     api('order', { order: orderPayload(order) }).then(d => {
       if (state.co.live !== live) return;
@@ -2771,6 +2799,7 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
       state.co.live = null;
       if (e.code === 'not_signed_in') { liveToken = null; store.del(K_TOKEN); requireLogin('', renderCheckout); return; }
       $('#qrBox').innerHTML = `<div class="qr-fallback">The payment code couldn’t be made. Check your connection, then <button type="button" class="btn text" id="payRetry">try again</button>. (${esc(e.code || 'unknown')})</div>`;
+      prepareShare(null);
       $('#payRetry').addEventListener('click', renderCheckout);
     });
   }
@@ -3319,6 +3348,13 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
       const done = () => toast(`Amount copied: ${inrExact(payAmountNow)}`);
       const fallback = () => { const r = document.createRange(); r.selectNodeContents($('#payAmt')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast('Press Ctrl+C or Copy to copy the amount.'); };
       try { navigator.clipboard.writeText(text).then(done, fallback); } catch (e) { fallback(); }
+    });
+    // Opens the phone's share menu with the QR image, so the customer can pick a UPI app.
+    $('#shareQr').addEventListener('click', () => {
+      if (!qrFile) return;
+      navigator.share({ files: [qrFile] }).catch(e => {
+        if (e && e.name !== 'AbortError') toast('This phone couldn’t share the code. Scan it, or press and hold it instead.');
+      });
     });
     // A website can't tell which apps are installed. If the page is still in front
     // a moment after a tap, the app probably isn't on this phone, so suggest another way.

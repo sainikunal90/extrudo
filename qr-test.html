@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Extrudo QR test</title>
+<style>
+  :root{--ink:#2b2118;--muted:#6f6257;--line:#ead9c6;--bg:#fff7ef}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+  main{max-width:440px;margin:0 auto;padding:20px 16px 40px}
+  h1{font-size:1.4rem;margin:0 0 4px}
+  .sub{color:var(--muted);margin:0 0 16px;font-size:.95rem}
+  .card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px}
+  .qr{width:240px;max-width:100%;aspect-ratio:1/1;border:1px solid var(--line);border-radius:14px;padding:10px;background:#fff}
+  .qr img{display:block;width:100%;height:100%}
+  .amt{font-size:2rem;font-weight:800;margin:14px 0 2px}
+  .to{margin:0 0 4px;color:var(--muted)}
+  code{font-family:inherit;font-weight:700;background:#f6ece1;padding:4px 8px;border-radius:8px}
+  button{width:240px;max-width:100%;margin-top:14px;min-height:46px;border:0;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;font-size:1rem}
+  button[hidden]{display:none}
+  .status{font-size:.9rem;color:var(--muted);margin:10px 0 0}
+  ol{padding-left:20px;margin:18px 0 0}
+  li{margin-bottom:8px}
+  .note{font-size:.85rem;color:var(--muted);margin-top:16px}
+</style>
+</head>
+<body>
+<main>
+  <h1>QR test</h1>
+  <p class="sub">A test page for Extrudo checkout. It isn't linked from the shop and doesn't create an order.</p>
+  <div class="card">
+    <div class="qr" id="qrBox">Loading the code…</div>
+    <div class="amt" id="amt"></div>
+    <p class="to" id="to"></p>
+    <p><code id="upiId"></code></p>
+    <button type="button" id="shareQr" hidden>Share QR to a UPI app</button>
+    <p class="status" id="status"></p>
+  </div>
+  <ol>
+    <li><strong>Press and hold the code.</strong> Note what the menu offers: Share image, Download image, Google Lens, or a "Pay with UPI" button.</li>
+    <li><strong>Tap "Share QR to a UPI app".</strong> Note which UPI apps appear, and what happens when you pick one.</li>
+    <li><strong>To check a payment goes through,</strong> pay from a phone that isn't linked to Kunal's Paytm. It shows up in Extrudo Pay as a payment with no order.</li>
+  </ol>
+  <p class="note">Same code format as checkout: business UPI ID, exact amount with paise, and a note.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+(function () {
+  const UPI = { id: 'paytm.s4uqhbs@pty', name: 'Kunal Saini' };
+  const amount = 1.07, ref = 'QRTEST';
+  const $ = s => document.querySelector(s);
+  const link = 'upi://pay?pa=' + encodeURIComponent(UPI.id) + '&pn=' + encodeURIComponent(UPI.name) +
+    '&am=' + amount.toFixed(2) + '&cu=INR&tn=' + encodeURIComponent('Extrudo order ' + ref);
+
+  $('#amt').textContent = '₹' + amount.toFixed(2);
+  $('#to').textContent = 'Paying ' + UPI.name;
+  $('#upiId').textContent = UPI.id;
+
+  function qrCanvas(text) {
+    if (typeof qrcode !== 'function') return null;
+    try {
+      const qr = qrcode(0, 'M'); qr.addData(text); qr.make();
+      const n = qr.getModuleCount(), quiet = 4, px = 10, size = (n + quiet * 2) * px;
+      const cv = document.createElement('canvas'); cv.width = cv.height = size;
+      const g = cv.getContext('2d');
+      g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, size, size);
+      g.fillStyle = '#111418';
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) g.fillRect((c + quiet) * px, (r + quiet) * px, px, px);
+      return cv;
+    } catch (e) { return null; }
+  }
+
+  const cv = qrCanvas(link);
+  if (!cv) { $('#qrBox').textContent = 'The QR code didn’t load. Refresh the page.'; return; }
+  $('#qrBox').innerHTML = '<img alt="UPI payment code for ₹' + amount.toFixed(2) + '" src="' + cv.toDataURL('image/png') + '">';
+
+  let file = null;
+  if (!navigator.canShare || !cv.toBlob) {
+    $('#status').textContent = 'This browser can’t share images, so the Share button is hidden. Press and hold the code instead.';
+    return;
+  }
+  cv.toBlob(b => {
+    if (!b) return;
+    const f = new File([b], 'extrudo-upi-' + ref + '.png', { type: 'image/png' });
+    let ok = false;
+    try { ok = navigator.canShare({ files: [f] }); } catch (e) {}
+    if (ok) { file = f; $('#shareQr').hidden = false; $('#status').textContent = 'This phone can share images.'; }
+    else $('#status').textContent = 'This browser can’t share image files, so the Share button is hidden. Press and hold the code instead.';
+  }, 'image/png');
+
+  $('#shareQr').addEventListener('click', () => {
+    if (!file) return;
+    navigator.share({ files: [file] }).then(
+      () => { $('#status').textContent = 'Shared. If a UPI app opened, did it show ₹' + amount.toFixed(2) + ' and Kunal Saini?'; },
+      e => { $('#status').textContent = e && e.name === 'AbortError' ? 'Share menu closed without picking an app.' : 'Sharing failed: ' + (e && e.message || 'unknown error'); }
+    );
+  });
+})();
+</script>
+</body>
+</html>
