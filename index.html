@@ -703,6 +703,212 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
   .sheet-foot .btn.primary{flex:1}
 }
 
+/* Product pages */
+.crumbs{display:flex;flex-wrap:wrap;gap:4px 8px;padding:20px 0 14px;font-size:.9rem;color:var(--muted)}
+.crumbs a{color:var(--muted);text-underline-offset:3px}
+.crumbs a:hover{color:var(--ink)}
+.crumbs span[aria-current]{color:var(--ink);font-weight:600}
+.crumbs i{font-style:normal;opacity:.6}
+.pdp{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(360px,1fr);gap:48px;align-items:start}
+.p-media{min-width:0}
+@media (min-width:860px){.p-media{position:sticky;top:calc(env(safe-area-inset-top,0px) + 80px)}}
+.gallery.p-gallery{position:static;background:none;display:grid;gap:12px}
+.p-gallery .gallery-main{position:relative;inset:auto;aspect-ratio:1/1;border-radius:28px;overflow:hidden;background:#E9ECF0}
+.p-gallery .gallery-main:hover .g-nav{opacity:1}
+.p-gallery:hover .g-nav{opacity:0}
+.p-gallery .gallery-main:hover .g-nav,.p-gallery .g-nav:focus-visible{opacity:1}
+.p-gallery .gallery-thumbs{position:static;max-width:none;display:flex;gap:8px;padding:2px}
+.p-gallery .gallery-thumbs button{width:68px;height:68px;border-radius:14px;border:2px solid transparent;box-shadow:none}
+.p-gallery .gallery-thumbs button[aria-current="true"]{border-color:var(--ink)}
+.p-gallery .gallery-thumbs .t-3d{display:grid;place-items:center;align-content:center;gap:1px;background:var(--surface);border-color:var(--line);font-weight:800;font-size:.84rem;color:var(--ink)}
+.p-gallery .gallery-thumbs .t-3d[aria-current="true"]{border-color:var(--ink)}
+.t-3d svg{width:24px;height:24px}
+.p-gallery .g-tag{left:16px;top:16px;bottom:auto;transform:none}
+.p-gallery .g-dots{display:none}
+.g-slide.plain{background:#F1E8DC}
+.g-slide.plain::before{display:none}
+.g-slide.embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.g-slide.embed{background:#2B2118}
+.g-play,.g-pause{position:absolute;z-index:2;display:grid;place-items:center;border:0;border-radius:50%;cursor:pointer;background:rgba(255,255,255,.92);color:#2B2118}
+.g-play{width:72px;height:72px;box-shadow:0 4px 20px rgba(0,0,0,.25)}
+.g-play svg{width:34px;height:34px}
+.g-pause{right:14px;bottom:14px;width:40px;height:40px}
+.g-pause svg{width:18px;height:18px}
+.stage .g-pause{top:64px;right:12px;bottom:auto}
+.p-3d{position:absolute;inset:0;z-index:4;background:radial-gradient(90% 80% at 50% 45%,#FDFAF5 0%,#F1E8DC 65%,#E4D8C8 100%)}
+.p-3d .viewport{touch-action:pan-y}
+.p-3dnote{position:absolute;left:14px;bottom:14px;margin:0;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.8);color:#2B2118;font-size:.84rem;pointer-events:none}
+.p-buy{min-width:0}
+.p-buy h1{margin:0;font-size:clamp(1.9rem,3.7vw,2.75rem);line-height:1.04;font-weight:800;letter-spacing:-.03em}
+.p-buy h1:focus{outline:none}
+.p-under{margin:8px 0 0;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;color:var(--muted);font-size:.92rem}
+.p-under a{color:inherit;display:inline-flex;align-items:center;gap:6px;text-underline-offset:3px}
+.p-price{display:flex;align-items:baseline;gap:10px;margin:20px 0 0}
+.p-price strong{font-size:2.6rem;line-height:1;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.p-price span{color:var(--muted)}
+.p-fees{margin:6px 0 0;color:var(--muted);font-size:.9rem;max-width:34rem}
+.p-pick{padding:0;margin:24px 0 0;border:0}
+.p-pick legend{font-weight:700;margin:0 0 10px;padding:0}
+.p-pick legend span{font-weight:500;color:var(--muted);margin-left:4px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:8px}
+.opts.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opts.two-up{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opts .opt{position:relative;display:block;color:var(--ink);text-decoration:none}
+.opts .opt input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.opts .opt>span{display:grid;gap:1px;height:100%;padding:10px 14px;border:1.5px solid var(--line);border-radius:16px;background:var(--surface)}
+.opts .opt:hover>span{border-color:var(--muted)}
+.opts .opt b{font-weight:700}
+.opts .opt small{color:var(--muted);font-size:.82rem;line-height:1.35}
+.opts .opt em{font-style:normal;font-weight:700;font-size:.92rem;font-variant-numeric:tabular-nums;margin-top:auto;padding-top:4px}
+.opts .opt input:checked+span,.opts .opt[aria-current]>span{border-color:var(--ink);background:var(--accent-soft);box-shadow:inset 0 0 0 .5px var(--ink)}
+.opts .opt input:focus-visible+span,.opts .opt:focus-visible>span{outline:2px solid var(--accent);outline-offset:2px}
+.p-scale{margin:10px 0 0;padding:14px 18px 12px;border-radius:20px;background:var(--surface-2);display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
+.p-scale svg{display:block;height:132px;width:auto;max-width:210px}
+.p-scale figcaption{font-size:.9rem;line-height:1.45;color:var(--muted)}
+.p-scale figcaption strong{display:block;color:var(--ink);font-size:1rem;font-variant-numeric:tabular-nums}
+.p-own{margin:14px 0 0}
+.p-own .linkbtn,.p-ship .linkbtn{padding:0;color:var(--muted);text-underline-offset:3px}
+.p-own .linkbtn:hover,.p-ship .linkbtn:hover{color:var(--ink)}
+.p-deals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1.5px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface)}
+.p-deals button{border:0;background:transparent;padding:9px 6px;cursor:pointer;display:grid;gap:0;text-align:center;font-variant-numeric:tabular-nums}
+.p-deals button+button{border-left:1.5px solid var(--line)}
+.p-deals button:hover{background:var(--surface-2)}
+.p-deals button[aria-pressed="true"]{background:var(--ok-bg)}
+.p-deals b{font-weight:700}
+.p-deals small{color:var(--muted);font-size:.8rem}
+.p-act{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 0}
+.p-act .stepper button{height:54px}
+.p-act .stepper input{height:54px}
+.p-act .btn{flex:1 1 140px}
+.p-ship{margin:24px 0 0;padding:18px 0 0;border-top:1px solid var(--line)}
+.p-ship label{font-weight:700}
+.p-pinrow{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:8px}
+.p-pinrow input{width:160px;min-height:46px;padding:10px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);font-variant-numeric:tabular-nums}
+.p-ship p{margin:10px 0 0;color:var(--muted);line-height:1.5}
+.p-ship p strong{color:var(--ink)}
+.p-info{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(360px,1fr);gap:48px;margin-top:64px;align-items:start}
+.p-info h2,.rv>h2,.p-more h2{margin:0 0 14px;font-size:1.6rem;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.p-info p{margin:0 0 12px;max-width:62ch;line-height:1.6}
+.p-spec{margin:0;display:grid;grid-template-columns:minmax(110px,auto) minmax(0,1fr);font-variant-numeric:tabular-nums}
+.p-spec dt,.p-spec dd{margin:0;padding:10px 0;border-bottom:1px solid var(--line)}
+.p-spec dt{color:var(--muted);padding-right:24px}
+.p-more{margin-top:72px}
+/* The price and Add to cart stay in reach at the bottom, at every width */
+body.on-product .pbar{display:flex;padding-left:max(16px,calc((100vw - 1148px) / 2));padding-right:max(16px,calc((100vw - 1148px) / 2))}
+@media (min-width:860px){.pbar{box-shadow:0 -8px 30px rgba(43,33,24,.06)}.pbar .btn{min-width:240px}}
+body.on-product .foot{padding-bottom:104px}
+body.on-product .toast,body.on-product .up-pill{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+.p-none{padding:72px 20px;text-align:center}
+.p-none h2{margin:0 0 6px;font-size:1.8rem;letter-spacing:-.02em}
+.p-none p{margin:0 0 18px;color:var(--muted)}
+
+/* Stars and reviews */
+:root{--star:#B8791A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--star:#F0B94E}}
+:root[data-theme="dark"]{--star:#F0B94E}
+.stars{position:relative;display:inline-block;width:5.5em;height:1.1em;flex:none;vertical-align:-.16em}
+.stars svg{position:absolute;inset:0;width:5.5em;height:1.1em;max-width:none}
+.stars i{position:absolute;inset:0;width:var(--w);overflow:hidden}
+.stars .off{fill:var(--line)}
+.stars .on{fill:var(--star)}
+.card-stars{display:flex;align-items:center;gap:6px;font-size:.84rem;color:var(--muted)}
+.rv{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 56px);margin-top:72px;padding-top:40px;border-top:1px solid var(--line)}
+.rv-grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:56px;align-items:start}
+.rv-sum{display:grid;gap:14px}
+.rv-avg{display:flex;align-items:center;gap:14px}
+.rv-avg strong{font-size:3.6rem;line-height:.9;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.rv-avg span{display:grid;gap:4px;color:var(--muted);font-size:.92rem}
+.rv-avg .stars{font-size:1.15rem}
+.rv-bars{display:grid;gap:2px}
+.rv-bars button{display:grid;grid-template-columns:3.4em minmax(0,1fr) 2.2em;gap:10px;align-items:center;border:0;background:none;padding:5px 6px;margin:0 -6px;border-radius:10px;cursor:pointer;font-size:.9rem;text-align:left;font-variant-numeric:tabular-nums}
+.rv-bars button:not(:disabled):hover{background:var(--surface-2)}
+.rv-bars button[aria-pressed="true"]{background:var(--accent-soft);font-weight:700}
+.rv-bars button:disabled{cursor:default;color:var(--muted)}
+.rv-bars i{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.rv-bars i::before{content:"";display:block;height:100%;width:var(--w);background:var(--star);border-radius:5px}
+.rv-bars span:last-child{text-align:right;color:var(--muted)}
+.rv-note{margin:0;font-size:.88rem;color:var(--muted);line-height:1.5}
+.rv-strip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:18px}
+.rv-strip::-webkit-scrollbar{display:none}
+.rv-ph{flex:none;width:88px;height:88px;border:0;padding:0;border-radius:14px;overflow:hidden;background:var(--surface-2);cursor:zoom-in}
+.rv-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.rv-tools{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.rv-tools select{height:42px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);font-weight:700;margin-left:6px}
+.rv-tools label{color:var(--muted);font-weight:600;font-size:.94rem}
+.rv-tools .check{color:var(--ink)}
+.rv-list{list-style:none;margin:0;padding:0}
+.rv-item{padding:22px 0;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.rv-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.rv-head h3{margin:0;font-size:1.06rem;line-height:1.3}
+.rv-item p{margin:0;max-width:68ch;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}
+.rv-by{color:var(--muted);font-size:.88rem;display:flex;flex-wrap:wrap;gap:2px 12px}
+.rv-by b{color:var(--ink);font-weight:600}
+.rv-by .ok{color:var(--ok);font-weight:700}
+.rv-photos-row{display:flex;flex-wrap:wrap;gap:8px}
+.rv-reply{margin-top:2px;padding:12px 16px;border-radius:16px;background:var(--surface-2)}
+.rv-reply strong{display:block;font-size:.88rem}
+.rv-help{justify-self:start;border:1.5px solid var(--line);background:none;border-radius:999px;padding:6px 14px;min-height:36px;font-weight:600;font-size:.88rem;cursor:pointer}
+.rv-help:hover{border-color:var(--muted)}
+.rv-help[aria-pressed="true"]{background:var(--ok-bg);border-color:transparent;color:var(--ok)}
+.rv-more{margin-top:18px}
+.rv-empty{display:grid;gap:10px;justify-items:start;max-width:46rem}
+.rv-empty h3{margin:0;font-size:1.15rem}
+.rv-empty p{margin:0;color:var(--muted);line-height:1.6}
+dialog{color:var(--ink);font-family:var(--font)}
+dialog::backdrop{background:rgba(20,14,8,.6)}
+.rv-dialog{border:0;padding:0;background:var(--surface);width:min(540px,100%);max-height:92dvh;border-radius:28px;overflow:auto}
+.rv-dialog form{position:relative;display:grid;gap:18px;padding:30px 28px 26px}
+.rv-dialog h2{margin:0;font-size:1.55rem;line-height:1.1;font-weight:800;letter-spacing:-.025em;padding-right:36px}
+.rv-dialog .sub{margin:-12px 0 0;color:var(--muted)}
+.rv-dialog textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2);font:inherit;color:inherit;resize:vertical;min-height:110px}
+.rv-dialog .lab{display:block;font-weight:600;font-size:.92rem;margin-bottom:6px}
+.rv-pick{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:0 14px}
+.rv-pick legend{font-weight:600;font-size:.92rem;margin-bottom:4px}
+.rv-pick>span{font-weight:700}
+.rv-stars{display:flex;margin-left:-5px}
+.rv-stars label{position:relative;display:block;padding:5px;cursor:pointer}
+.rv-stars input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.rv-stars svg{display:block;width:36px;height:36px;fill:var(--line);transition:fill .12s}
+.rv-stars label.on svg{fill:var(--star)}
+.rv-stars input:focus-visible+svg{outline:2px solid var(--accent);outline-offset:1px;border-radius:8px}
+.rv-photos{display:flex;flex-wrap:wrap;gap:8px}
+.rv-photos span{position:relative;width:76px;height:76px;border-radius:14px;overflow:hidden;background:var(--surface-2)}
+.rv-photos img{width:100%;height:100%;object-fit:cover;display:block}
+.rv-photos span button{position:absolute;top:4px;right:4px;width:28px;height:28px;border:0;border-radius:50%;background:rgba(255,255,255,.94);color:#2B2118;font-size:1.05rem;line-height:1;cursor:pointer}
+.rv-photos .add{width:76px;height:76px;border-radius:14px;border:1.5px dashed var(--muted);background:none;font-size:1.6rem;color:var(--muted);cursor:pointer}
+.lightbox{border:0;padding:0;background:transparent;max-width:100vw;max-height:100dvh;width:100vw;height:100dvh;overflow:hidden}
+.lightbox[open]{display:grid;place-items:center}
+.lightbox img{max-width:min(94vw,1100px);max-height:90dvh;object-fit:contain;border-radius:18px;display:block}
+.lightbox .g-nav{opacity:1;position:fixed}
+.lightbox.single .g-nav{display:none}
+.lb-x{position:fixed;top:14px;right:14px;z-index:2;width:46px;height:46px;border:0;border-radius:50%;background:rgba(255,255,255,.94);color:#2B2118;font-size:1.6rem;line-height:1;cursor:pointer}
+.q-rate{display:flex;flex-wrap:wrap;gap:8px}
+
+/* Shop cards link to product pages, and play the design's video */
+a.card{color:var(--ink);text-decoration:none}
+.scard .thumb.photo{aspect-ratio:1/1}
+.scard .thumb.photo.scene{aspect-ratio:4/5}
+.scard .thumb video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s ease}
+.scard.playing .thumb video{opacity:1}
+.scard.playing .vid-badge{opacity:0}
+.vid-badge{transition:opacity .2s}
+.item-name a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px;text-decoration-color:var(--line)}
+
+@media (max-width:859px){
+  .pdp{grid-template-columns:minmax(0,1fr);gap:22px}
+  .p-info{grid-template-columns:minmax(0,1fr);gap:40px;margin-top:48px}
+  .rv-grid{grid-template-columns:minmax(0,1fr);gap:32px}
+  .rv,.p-more{margin-top:52px}
+  .rv{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 92px)}
+  .crumbs{padding:14px 0 12px}
+  .p-gallery .gallery-main{border-radius:22px}
+  .p-gallery .gallery-thumbs button{width:58px;height:58px}
+  .p-scale svg{max-width:150px;height:118px}
+  .rv-dialog{margin:auto 0 0;width:100%;max-width:100%;border-radius:28px 28px 0 0}
+  .rv-dialog form{padding:26px 18px calc(20px + env(safe-area-inset-bottom,0px))}
+  .opts .opt>span{padding:10px 11px}
+}
+
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -911,6 +1117,72 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
     </div>
   </section>
 
+  <section id="view-product" class="view" hidden>
+    <div class="p-none" id="pNone" hidden></div>
+    <div id="pPage" hidden>
+      <nav class="crumbs" aria-label="Breadcrumb" id="pCrumbs"></nav>
+      <div class="pdp">
+        <div class="p-media">
+          <div class="gallery p-gallery" id="pGallery" tabindex="-1" aria-roledescription="carousel" aria-label="Pictures and video">
+            <div class="gallery-main">
+              <div class="g-track"></div>
+              <span class="g-tag" hidden>AI-styled scene</span>
+              <button type="button" class="g-nav prev" data-step="-1" aria-label="Previous picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <button type="button" class="g-nav next" data-step="1" aria-label="Next picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <div class="g-dots" aria-hidden="true"></div>
+              <div class="p-3d" id="p3d" hidden><div class="viewport" id="pViewport"></div><p class="p-3dnote" id="p3dNote">Drag to turn</p></div>
+            </div>
+            <div class="gallery-thumbs"></div>
+          </div>
+        </div>
+
+        <form class="p-buy" id="pForm" novalidate>
+          <h1 id="pName" tabindex="-1"></h1>
+          <p class="p-under" id="pUnder"></p>
+          <div class="p-price"><strong id="pPrice"></strong><span id="pPriceNote"></span></div>
+          <p class="p-fees" id="pFees"></p>
+
+          <fieldset class="p-pick" id="pSizeSet"><legend>Size <span id="pSizeName"></span></legend>
+            <div class="opts" id="pSizes"></div>
+            <figure class="p-scale" id="pScale"></figure>
+          </fieldset>
+          <fieldset class="p-pick"><legend>Type of plastic <span id="pTypeName"></span></legend><div class="opts two-up" id="pTypes"></div></fieldset>
+          <fieldset class="p-pick"><legend>Colour <span id="pColName"></span></legend><div class="swatches" id="pCols"></div></fieldset>
+          <p class="p-own"><button type="button" class="linkbtn" id="pOwn">Set your own size, quality or infill</button></p>
+
+          <fieldset class="p-pick" id="pDealSet"><legend>Buy more, pay less</legend><div class="p-deals" id="pDeals"></div></fieldset>
+          <div class="p-act" id="pAct">
+            <div class="stepper" role="group" aria-label="Quantity">
+              <button type="button" data-pqty="-1" aria-label="Fewer pieces">−</button>
+              <input id="pQty" type="number" inputmode="numeric" min="1" max="100" value="1" aria-label="Quantity">
+              <button type="button" data-pqty="1" aria-label="More pieces">+</button>
+            </div>
+            <button type="button" class="btn primary lg" data-padd>Add to cart</button>
+            <button type="button" class="btn ghost lg" data-pbuy>Buy now</button>
+          </div>
+
+          <div class="p-ship">
+            <label for="pPin">Delivery to</label>
+            <div class="p-pinrow"><input id="pPin" inputmode="numeric" maxlength="6" autocomplete="postal-code" placeholder="Your pincode"><button type="button" class="linkbtn" id="pShare">Share this design</button></div>
+            <p id="pShipOut" aria-live="polite"></p>
+          </div>
+        </form>
+      </div>
+
+      <div class="p-info">
+        <section aria-labelledby="pAboutT"><h2 id="pAboutT">About this design</h2><div id="pAbout"></div></section>
+        <section aria-labelledby="pSpecT"><h2 id="pSpecT">Details</h2><dl class="p-spec" id="pSpec"></dl></section>
+      </div>
+
+      <section class="rv" id="reviews" aria-labelledby="rvT">
+        <h2 id="rvT">Customer reviews</h2>
+        <div id="rvBody"></div>
+      </section>
+
+      <section class="p-more" id="pMore" aria-labelledby="pMoreT"><h2 id="pMoreT">More from the Shop</h2><div class="grid shop-grid" id="pMoreGrid"></div></section>
+    </div>
+  </section>
+
   <section id="view-cart" class="view" hidden>
     <div class="view-head">
       <h2>Your cart</h2>
@@ -1006,6 +1278,28 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
   <div><div class="mbar-total" id="mTotal">₹0</div><small id="mNote">for 1 piece</small></div>
   <button class="btn primary" type="button" id="mAdd">Add to cart</button>
 </div>
+
+<div class="mbar pbar" id="pbar">
+  <div><div class="mbar-total" id="pbTotal">₹0</div><small id="pbNote"></small></div>
+  <button class="btn primary" type="button" data-padd>Add to cart</button>
+</div>
+
+<dialog class="lightbox" id="lightbox" aria-label="Picture"><button type="button" class="lb-x" data-close aria-label="Close">×</button><img alt=""><button type="button" class="g-nav prev" data-lb="-1" aria-label="Previous picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="g-nav next" data-lb="1" aria-label="Next picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></dialog>
+
+<dialog class="rv-dialog" id="rvDialog" aria-labelledby="rvDT">
+  <form id="rvForm" novalidate>
+    <button type="button" class="close-x" data-close aria-label="Close">×</button>
+    <h2 id="rvDT">Write a review</h2>
+    <p class="sub" id="rvFor"></p>
+    <fieldset class="rv-pick"><legend>Your rating</legend><div class="rv-stars" id="rvStars"></div><span id="rvWord" aria-live="polite"></span></fieldset>
+    <div class="input"><label for="rvText">Your review <span class="opt">(optional)</span></label><textarea id="rvText" rows="5" maxlength="2000" placeholder="How does it look, fit and feel? What do you use it for?"></textarea></div>
+    <div class="input"><label for="rvTitle">Headline <span class="opt">(optional)</span></label><input id="rvTitle" maxlength="100" autocomplete="off"></div>
+    <div class="input"><span class="lab">Photos <span class="opt">(up to 4)</span></span><div class="rv-photos" id="rvPhotos"></div><input type="file" id="rvFile" accept="image/*" multiple hidden></div>
+    <div class="input"><label for="rvName">Name shown with your review</label><input id="rvName" maxlength="40" autocomplete="off"></div>
+    <p class="err" id="rvErr" role="alert"></p>
+    <div class="row-btns"><button type="submit" class="btn primary" id="rvSend">Post review</button><button type="button" class="btn text" id="rvDel" hidden>Delete my review</button></div>
+  </form>
+</dialog>
 
 <div class="modal-back" id="modalBack" hidden>
   <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
@@ -1106,13 +1400,13 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
     NYLON: { density: 1.14, speed: 0.7, sub: 'Hard-wearing parts' }
   };
   const COLOURS = [
-    { id: 'cobalt',   name: 'Cobalt blue', hex: '#2F5BDB' },
-    { id: 'snow',     name: 'Snow white',  hex: '#EEEEE8' },
-    { id: 'graphite', name: 'Graphite',    hex: '#3B4049' },
-    { id: 'red',      name: 'Signal red',  hex: '#D23B2E' },
-    { id: 'fern',     name: 'Fern green',  hex: '#3D8C55' },
-    { id: 'sun',      name: 'Sunflower',   hex: '#E9B320' },
-    { id: 'clear',    name: 'Clear (PETG only)', hex: '#CFE6EC', css: 'linear-gradient(135deg,#f2fafc,#a8cdd8)', petgOnly: true, opacity: 0.55 }
+    { id: 'cobalt', code: 'BLU',   name: 'Cobalt blue', hex: '#2F5BDB' },
+    { id: 'snow', code: 'WHT',     name: 'Snow white',  hex: '#EEEEE8' },
+    { id: 'graphite', code: 'GRA', name: 'Graphite',    hex: '#3B4049' },
+    { id: 'red', code: 'RED',      name: 'Signal red',  hex: '#D23B2E' },
+    { id: 'fern', code: 'GRN',     name: 'Fern green',  hex: '#3D8C55' },
+    { id: 'sun', code: 'YEL',      name: 'Sunflower',   hex: '#E9B320' },
+    { id: 'clear', code: 'CLR',    name: 'Clear (PETG only)', hex: '#CFE6EC', css: 'linear-gradient(135deg,#f2fafc,#a8cdd8)', petgOnly: true, opacity: 0.55 }
   ];
   const STATES = ['Andaman and Nicobar Islands', 'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chandigarh', 'Chhattisgarh', 'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jammu and Kashmir', 'Jharkhand', 'Karnataka', 'Kerala', 'Ladakh', 'Lakshadweep', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Puducherry', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal'];
 
@@ -1411,7 +1705,8 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
     const key = new THREE.DirectionalLight(0xffffff, 0.8); key.position.set(1.2, 2, 1.6); sc.add(key);
     const fill = new THREE.DirectionalLight(0xffffff, 0.3); fill.position.set(-1.6, 0.6, -1); sc.add(fill);
   }
-  const viewer = (function () {
+  // soft: a plain light stage for product pages, in place of the printer's build plate.
+  function makeViewer(soft) {
     let renderer, scene, camera, group, mesh, plate, el, ok = false, visible = true, ownsGeo = false;
     let yaw = 0.7, pitch = 0.5, zoom = 1, scale = 1, lastTouch = -1e9, gridCb = null;
     let base = { r: 50, h: 50, foot: 60 };
@@ -1480,6 +1775,13 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
     }
     function buildPlate(foot) {
       if (plate) { group.remove(plate); plate.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
+      if (soft) {
+        const r = foot * 0.76, th = Math.max(1, foot * 0.03);
+        const disc = new THREE.Mesh(new THREE.CylinderGeometry(r, r, th, 96), new THREE.MeshStandardMaterial({ color: 0x9c8f7c, roughness: 0.95, metalness: 0 }));
+        disc.position.y = -th / 2 - 0.05;
+        plate = new THREE.Group(); plate.add(disc); group.add(plate);
+        return;
+      }
       let cell = 10, size = Math.max(foot * 1.8, 60);
       while (size / cell > 36) cell *= 2;
       size = Math.ceil(size / cell) * cell;
@@ -1513,7 +1815,8 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
       setVisible(v) { visible = v; if (v) resize(); },
       onGrid(cb) { gridCb = cb; }
     };
-  })();
+  }
+  const viewer = makeViewer(false);
 
   /* Small renders for the gallery and cart */
   const renderThumb = (function () {
@@ -1567,7 +1870,7 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
     $('#infillSeg').innerHTML = P.infills.map(i => `<label><input type="radio" name="infill" value="${i.pct}"><span>${fmtNum(i.pct)}%</span></label>`).join('');
     $('#heroText').textContent = `Gifts, name plates, planters, a knob that broke. Upload an STL or pick a design from the Shop, and we’ll print it in ${matList()}. Estimates are free, no account needed.`;
     $('#footText').textContent = `Extrudo prints ${matList()} parts to order in Gurgaon, India.`;
-    $('#modelsNote').textContent = `Tap a model to price it your way. Prices shown are for ${P.materials[P.firstMat].label} at ${P.baseQuality.label.toLowerCase()} quality with ${fmtNum(P.baseInfill)}% infill, before setup and shipping.`;
+    $('#modelsNote').textContent = 'Printed to order in Gurgaon, in the size, type and colour you pick. Prices are per piece, before setup and shipping.';
   }
   function renderSwatches() {
     const list = COLOURS.filter(c => !c.petgOnly || state.opts.material === 'PETG');
@@ -2122,7 +2425,7 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
       pill.hidden = !busy || state.view === 'orders';
       const t = pill.querySelector('[data-pct]'); if (t) t.textContent = v.total + '%';
     }
-    document.title = busy ? `${v.total}% uploading · Extrudo` : 'Extrudo';
+    document.title = busy ? `${v.total}% uploading · Extrudo` : pageTitle();
   }
   function useNewFile(file) {
     const target = uploads.refile; uploads.refile = null;
@@ -2152,14 +2455,13 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
   /* ---------- Shop: your designs, listed in the Shop tab of the pricing sheet ---------- */
   const K_SHOP = 'extrudo.shop';
   const shop = { items: null, spin: false, loading: false, error: false, admin: null, busy: false, busyText: '', busyPct: 0 };
-  const stageView = { mode: '3d', key: null, pics: [], idx: 0, can3d: false, loading: false, userPicked: false, seq: 0, previews: new Map() };
+  const stageView = { mode: '3d', key: null, pics: [], can3d: false, loading: false, userPicked: false, seq: 0, previews: new Map() };
   let glOk = false, livePriceSig = '';
 
   const picUrl = (id, w) => `https://lh3.googleusercontent.com/d/${encodeURIComponent(id)}=w${w}`;
   const picUrlAlt = (id, w) => `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${w}`;
   const colourIdFor = name => { const n = String(name || '').trim().toLowerCase(); const c = COLOURS.find(x => x.name.toLowerCase() === n || x.id === n); return c ? c.id : 'cobalt'; };
   const baseOpts = () => Object.assign({}, DEFAULT_OPTS, { material: P.firstMat, quality: P.baseQuality.key, infill: P.baseInfill, scale: 100, qty: 1, supports: false });
-  const shopFrom = it => priceItem({ vol: it.vol, area: it.area, dims: it.dims }, baseOpts()).total;
 
   // Prices typed into the Prices tab reach the website with the Shop list.
   function applyLivePrices(rows) {
@@ -2178,7 +2480,7 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
   }
   function applyShop(d) {
     shop.items = Array.isArray(d.items) ? d.items : [];
-    shop.spin = !!d.spin; shop.error = false;
+    shop.spin = !!d.spin; shop.reviews = !!d.reviews; shop.error = false;
     applyLivePrices(d.prices);
   }
   function loadShop() {
@@ -2189,7 +2491,7 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
       .then(r => r.json())
       .then(d => { if (!d || !d.ok) throw new Error('shop'); store.set(K_SHOP, d); applyShop(d); })
       .catch(() => { if (!shop.items) shop.error = true; })
-      .finally(() => { shop.loading = false; if (state.view === 'shop') renderModels(); });
+      .finally(() => { shop.loading = false; if (state.view === 'shop') renderModels(); else if (state.view === 'product') renderProduct(); });
   }
 
   /* Shop list: category, price, size and "new" filters, sort and search over the Shop designs
@@ -2223,8 +2525,8 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
 
   function shopEntries() {
     if (LIVE) return (shop.items || []).map((it, i) => ({
-      kind: 'shop', id: it.key, name: it.name, cat: String(it.cat || '').trim(), dims: it.dims, price: shopFrom(it),
-      ...cardPics(it), video: !!it.video, added: Date.parse(it.added || '') || 0, order: i
+      kind: 'shop', id: it.key, name: it.name, cat: String(it.cat || '').trim(), dims: it.dims, price: fromPrice(it), sizes: sizesOf(it).length, colours: coloursOf(it, P.firstMat), rating: it.rating || null, href: productHash(it),
+      ...cardPics(it), video: (v => v ? v.url || videoUrl(v.id) : '')(shopVideo(it)), added: Date.parse(it.added || '') || 0, order: i
     }));
     return SAMPLES.filter(s => s.vol).map((s, i) => ({
       kind: 'sample', id: s.id, name: s.name, cat: s.cat, dims: s.dims, price: s.from, pic: s.thumb || '', added: 0, order: i
@@ -2255,13 +2557,14 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
   };
 
   function shopCardHtml(e) {
-    const attr = e.kind === 'shop' ? `data-shop="${esc(e.id)}"` : `data-sample="${esc(e.id)}"`;
-    const pic = e.pic ? `<img src="${e.pic}" alt="" loading="lazy">${e.pic2 ? `<img class="alt" src="${e.pic2}" alt="" loading="lazy">` : ''}` : `<span class="thumb-fallback">${esc(e.name.charAt(0))}</span>`;
-    return `<button type="button" class="card scard" ${attr}>
-        <div class="thumb${e.kind === 'shop' ? ' photo' : ''}${e.scene ? ' scene' : ''}">${pic}${isFresh(e) ? '<span class="new-badge">New</span>' : ''}${e.video ? `<span class="vid-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>Video</span>` : ''}</div>
-        <div class="card-body">${e.cat ? `<span class="card-cat">${esc(e.cat)}</span>` : ''}<span class="card-name">${esc(e.name)}</span><span class="card-meta">${fmtDims(e.dims)}</span>
-          <span class="card-cols"><i aria-hidden="true">${SHOP_COLOURS.map(c => `<b style="--c:${c.hex}"></b>`).join('')}</i>${SHOP_COLOURS.length} colours</span>
-          <span class="card-foot"><span class="card-price">From ${inr(e.price)}</span><span class="card-cta" aria-hidden="true">Customise</span></span></div></button>`;
+    const isShop = e.kind === 'shop', tag = isShop ? 'a' : 'button', cols = e.colours || SHOP_COLOURS;
+    const attr = isShop ? `href="${e.href}"${e.video ? ` data-video="${esc(e.video)}"` : ''}` : `type="button" data-sample="${esc(e.id)}"`;
+    const pic = e.pic ? `<img src="${e.pic}" alt="" loading="lazy">${e.pic2 && !e.video ? `<img class="alt" src="${e.pic2}" alt="" loading="lazy">` : ''}` : `<span class="thumb-fallback">${esc(e.name.charAt(0))}</span>`;
+    return `<${tag} class="card scard" ${attr}>
+        <div class="thumb${isShop ? ' photo' : ''}${e.scene ? ' scene' : ''}">${pic}${isFresh(e) ? '<span class="new-badge">New</span>' : ''}${e.video ? `<span class="vid-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>Video</span>` : ''}</div>
+        <div class="card-body">${e.cat ? `<span class="card-cat">${esc(e.cat)}</span>` : ''}<span class="card-name">${esc(e.name)}</span>${e.rating && e.rating.count ? `<span class="card-stars">${starsHtml(e.rating.avg)}${e.rating.avg.toFixed(1)} (${e.rating.count})</span>` : ''}<span class="card-meta">${e.sizes > 1 ? `${e.sizes} sizes` : fmtDims(e.dims.map(Math.round))}</span>
+          <span class="card-cols"><i aria-hidden="true">${cols.map(c => `<b style="--c:${c.css || c.hex}"></b>`).join('')}</i>${cols.length} colours</span>
+          <span class="card-foot"><span class="card-price">From ${inr(e.price)}</span><span class="card-cta" aria-hidden="true">${isShop ? 'View' : 'Customise'}</span></span></div></${tag}>`;
   }
 
   function renderShop() {
@@ -2322,6 +2625,7 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
     }
     grid.innerHTML = n ? list.map(shopCardHtml).join('')
       : '<div class="shop-none"><h3>No models match</h3><p>Try another filter, or upload your own file for a price.</p><button type="button" class="btn primary" data-clear>Clear filters</button></div>';
+    watchCards(grid);
   }
 
   function clearShopFilters() {
@@ -2352,76 +2656,120 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
     if (!it) { box.hidden = true; box.innerHTML = ''; return; }
     const col = colourById(colourIdFor(it.colour)).name;
     box.hidden = false;
-    box.innerHTML = `<span class="badge muted">Shop${it.cat ? ', ' + esc(it.cat) : ''}</span>${it.desc ? `<p>${esc(it.desc)}</p>` : ''}<p class="help">Pictured in ${esc(col)}. Your print comes in the colour you choose below.</p>`;
+    box.innerHTML = `<span class="badge muted">Shop${it.cat ? ', ' + esc(it.cat) : ''}</span>${it.desc ? `<p>${esc(it.desc)}</p>` : ''}<p class="help">Pictured in ${esc(col)}. Your print comes in the colour you choose below. <a href="${productHash(it)}">Back to the product page</a></p>`;
   }
   // The model page's pictures: AI photos first, then the video, then the rendered pictures.
   function shopMedia(it) {
-    const sc = (it.scenes || []).filter(Boolean), m = [];
-    if (sc[0]) m.push({ k: 'ai', id: sc[0] });
-    if (it.video) m.push({ k: 'video', id: it.video, poster: sc[0] || (it.pics || [])[0] || '' });
-    sc.slice(1).forEach(id => m.push({ k: 'ai', id }));
-    (it.pics || []).forEach(id => m.push({ k: 'pic', id }));
-    return m;
+    const sc = (it.scenes || []).filter(Boolean), pics = it.pics || [], still = sc.length ? sc.map(id => ({ k: 'ai', id })) : pics.slice(0, 1).map(id => ({ k: 'pic', id }));
+    const v = shopVideo(it), m = still.slice(0, 1);
+    if (v) m.push({ k: 'video', id: v.id, url: v.url, poster: sc[0] || pics[0] || '' });
+    ownVideos(it).forEach(x => m.push(x));
+    return m.concat(still.slice(1), pics.slice(sc.length ? 0 : 1).map(id => ({ k: 'pic', id })));
   }
   const videoUrl = id => `https://drive.google.com/uc?export=download&id=${encodeURIComponent(id)}`;
   const playIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
-  function renderGallery() {
-    const g = $('#gallery'), media = stageView.media || [], name = esc(state.model ? state.model.name : '');
-    const track = g.querySelector('.g-track');
-    track.innerHTML = media.map((m, i) => {
-      const label = `${name}, ${m.k === 'video' ? 'video' : 'picture'} ${i + 1} of ${media.length}`;
-      if (m.k === 'video') return `<div class="g-slide video" style="--bg:url('${picUrl(m.poster, 96)}')" data-i="${i}"><video muted loop playsinline preload="none" poster="${picUrl(m.poster, 1200)}" aria-label="${label}"></video></div>`;
-      return `<div class="g-slide ${m.k}"${m.k === 'ai' ? ` style="--bg:url('${picUrl(m.id, 96)}')"` : ''} data-i="${i}"><img src="${picUrl(m.id, 1200)}" alt="${label}"${i ? ' loading="lazy"' : ''}></div>`;
-    }).join('');
-    track.scrollLeft = 0;
-    g.querySelector('.gallery-thumbs').innerHTML = media.length > 1 ? media.map((m, i) => `<button type="button" data-pic="${i}" aria-label="${m.k === 'video' ? 'Video' : 'Picture ' + (i + 1)}" aria-current="${i === stageView.idx}"><img src="${picUrl(m.k === 'video' ? m.poster : m.id, 160)}" alt="" loading="lazy">${m.k === 'video' ? `<span class="t-play">${playIcon}</span>` : ''}</button>`).join('') : '';
-    g.querySelector('.g-dots').innerHTML = media.length > 1 ? media.map((m, i) => `<i aria-current="${i === stageView.idx}"></i>`).join('') : '';
-    g.classList.toggle('single', media.length < 2);
-    galleryAt(stageView.idx, false);
-  }
-  // Shows slide i: moves the track, marks the thumbnail, and plays the video only while it's showing.
-  function galleryAt(i, smooth) {
-    const g = $('#gallery'), media = stageView.media || [], track = g.querySelector('.g-track');
-    if (!media.length) return;
-    i = (i + media.length) % media.length;
-    stageView.idx = i;
-    if (smooth !== null && track.clientWidth) {
-      const left = i * track.clientWidth;
-      if (Math.abs(track.scrollLeft - left) > 2) track.scrollTo({ left, behavior: smooth && !matchMedia('(prefers-reduced-motion:reduce)').matches ? 'smooth' : 'auto' });
+  const pauseIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6v12M16 6v12" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/></svg>';
+  // A gallery of pictures and videos: swipe on a phone, arrows and thumbnails on a computer.
+  // Used on the estimate page and on product pages. o.onImage(i) runs when a picture is clicked.
+  function makeGallery(root, o) {
+    o = o || {};
+    const G = { media: [], idx: 0, key: '' }, track = root.querySelector('.g-track');
+    const thumbOf = m => m.k === 'video' ? (m.poster ? picUrl(m.poster, 160) : '') : m.k === 'embed' ? m.thumb : picUrl(m.id, 160);
+    function set(media, title, key) {
+      Object.assign(G, { media, idx: 0, key });
+      const name = esc(title);
+      track.innerHTML = media.map((m, i) => {
+        const label = `${name}, ${m.k === 'video' || m.k === 'embed' ? 'video' : 'picture'} ${i + 1} of ${media.length}`;
+        if (m.k === 'video') return `<div class="g-slide video${m.url ? ' plain' : ''}"${m.poster ? ` style="--bg:url('${picUrl(m.poster, 96)}')"` : ''} data-i="${i}"><video muted loop playsinline preload="none"${m.poster && !m.url ? ` poster="${picUrl(m.poster, 1200)}"` : ''} aria-label="${label}"></video><button type="button" class="g-pause" aria-label="Pause video">${pauseIcon}</button></div>`;
+        if (m.k === 'embed') return `<div class="g-slide embed" data-i="${i}"><img src="${esc(m.thumb)}" alt="${label}" loading="lazy"><button type="button" class="g-play" aria-label="Play ${label}">${playIcon}</button></div>`;
+        return `<div class="g-slide ${m.k}"${m.k === 'ai' ? ` style="--bg:url('${picUrl(m.id, 96)}')"` : ''} data-i="${i}"><img src="${picUrl(m.id, 1200)}" alt="${label}"${i ? ' loading="lazy"' : ''}></div>`;
+      }).join('');
+      track.scrollLeft = 0;
+      const extra = o.extraThumbs ? o.extraThumbs() : '';
+      root.querySelector('.gallery-thumbs').innerHTML = media.length > 1 || extra ? media.map((m, i) => `<button type="button" data-pic="${i}" aria-label="${m.k === 'video' || m.k === 'embed' ? 'Video' : 'Picture ' + (i + 1)}" aria-current="${i === 0}">${thumbOf(m) ? `<img src="${esc(thumbOf(m))}" alt="" loading="lazy">` : ''}${m.k === 'video' || m.k === 'embed' ? `<span class="t-play">${playIcon}</span>` : ''}</button>`).join('') + extra : '';
+      root.querySelector('.g-dots').innerHTML = media.length > 1 ? media.map((m, i) => `<i aria-current="${i === 0}"></i>`).join('') : '';
+      root.classList.toggle('single', media.length < 2);
+      at(0, false);
     }
-    g.querySelectorAll('.gallery-thumbs [data-pic]').forEach(b => b.setAttribute('aria-current', String(+b.dataset.pic === i)));
-    g.querySelectorAll('.g-dots i').forEach((d, n) => d.setAttribute('aria-current', String(n === i)));
-    const m = media[i];
-    g.querySelector('.g-tag').hidden = !m || m.k !== 'ai';
-    g.querySelectorAll('.g-slide.video video').forEach(v => {
-      const on = +v.parentNode.dataset.i === i && !g.hidden;
-      if (!on) { if (!v.paused) v.pause(); return; }
-      const it = media[+v.parentNode.dataset.i];
-      if (!v.getAttribute('src')) {
-        v.preload = 'auto';
-        v.onerror = () => videoFallback(v, it);
-        v.src = videoUrl(it.id);
+    // Shows slide i: moves the track, marks the thumbnail, and plays the video only while it's showing.
+    function at(i, smooth) {
+      const media = G.media;
+      if (!media.length) return;
+      i = (i + media.length) % media.length;
+      G.idx = i;
+      if (smooth !== null && track.clientWidth) {
+        const left = i * track.clientWidth;
+        if (Math.abs(track.scrollLeft - left) > 2) track.scrollTo({ left, behavior: smooth && !reduceMotion ? 'smooth' : 'auto' });
       }
-      const p = v.play(); if (p && p.catch) p.catch(() => {});
+      root.querySelectorAll('.gallery-thumbs [data-pic]').forEach(b => b.setAttribute('aria-current', String(+b.dataset.pic === i)));
+      root.querySelectorAll('.g-dots i').forEach((d, n) => d.setAttribute('aria-current', String(n === i)));
+      root.querySelector('.g-tag').hidden = media[i].k !== 'ai';
+      root.querySelectorAll('.g-slide.embed iframe').forEach(f => { if (+f.parentNode.dataset.i !== i) f.remove(); });
+      root.querySelectorAll('.g-slide.video').forEach(sl => {
+        const v = sl.querySelector('video'), on = +sl.dataset.i === i && !root.hidden && (!o.active || o.active());
+        if (!on) { if (!v.paused) v.pause(); return; }
+        if (sl.dataset.held) return;
+        if (!v.getAttribute('src')) {
+          const m = media[+sl.dataset.i];
+          v.preload = 'auto';
+          v.onerror = () => videoFallback(v, m, G.key);
+          v.onplay = v.onpause = () => { const b = sl.querySelector('.g-pause'); b.innerHTML = v.paused ? playIcon : pauseIcon; b.setAttribute('aria-label', v.paused ? 'Play video' : 'Pause video'); };
+          v.src = m.url || videoUrl(m.id);
+        }
+        if (reduceMotion && !sl.dataset.asked) { sl.querySelector('.g-pause').innerHTML = playIcon; return; }
+        const p = v.play(); if (p && p.catch) p.catch(() => {});
+      });
+    }
+    function pause() { root.querySelectorAll('video').forEach(v => { if (!v.paused) v.pause(); }); root.querySelectorAll('.g-slide.embed iframe').forEach(f => f.remove()); }
+    root.addEventListener('click', e => {
+      const t = e.target.closest('[data-pic]'), nav = e.target.closest('.g-nav');
+      if (t) { if (o.onPick) o.onPick(); at(+t.dataset.pic, true); return; }
+      if (nav) { at(G.idx + +nav.dataset.step, true); return; }
+      const hold = e.target.closest('.g-pause');
+      if (hold) {
+        const sl = hold.closest('.g-slide'), v = sl.querySelector('video');
+        if (v.paused) { delete sl.dataset.held; sl.dataset.asked = '1'; at(G.idx, null); } else { sl.dataset.held = '1'; v.pause(); }
+        return;
+      }
+      const play = e.target.closest('.g-play');
+      if (play) {
+        const sl = play.closest('.g-slide'), f = document.createElement('iframe');
+        f.src = G.media[+sl.dataset.i].src; f.title = 'Product video'; f.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture'; f.setAttribute('allowfullscreen', '');
+        sl.appendChild(f); return;
+      }
+      if (!e.target.closest('.g-slide:not(.video):not(.embed)')) return;
+      if (o.onImage) o.onImage(G.idx); else if (G.media.length > 1 && matchMedia('(hover:hover)').matches) at(G.idx + 1, true);
     });
+    root.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); at(G.idx + (e.key === 'ArrowRight' ? 1 : -1), true); }
+    });
+    // Swiping on a phone moves the track; the slide that settles in view becomes the current one.
+    let swipeT = 0;
+    track.addEventListener('scroll', () => {
+      clearTimeout(swipeT);
+      swipeT = setTimeout(() => { const i = Math.round(track.scrollLeft / (track.clientWidth || 1)); if (i !== G.idx) at(i, null); }, 90);
+    }, { passive: true });
+    return { set, at, pause, state: G };
   }
   // Drive sometimes won't stream a video to another site; then the order script sends it instead.
-  async function videoFallback(v, it) {
-    if (v.dataset.fallback) { v.closest('.g-slide').classList.add('failed'); return; }
+  async function videoFallback(v, m, key) {
+    const fail = () => { const sl = v.closest('.g-slide'); if (sl) sl.classList.add('failed'); };
+    if (m.url || v.dataset.fallback) { fail(); return; }
     v.dataset.fallback = '1';
     try {
-      const d = await (await fetch(LIVE_CONFIG.apiUrl + '?action=video&key=' + encodeURIComponent(stageView.key || ''))).json();
+      const d = await (await fetch(LIVE_CONFIG.apiUrl + '?action=video&key=' + encodeURIComponent(key || ''))).json();
       if (!d || !d.ok) throw new Error('video');
       v.src = URL.createObjectURL(new Blob([b64ToBytes(d.data)], { type: d.type || 'video/mp4' }));
       const p = v.play(); if (p && p.catch) p.catch(() => {});
-    } catch (e) { v.closest('.g-slide').classList.add('failed'); }
+    } catch (e) { fail(); }
   }
+  const estGallery = makeGallery($('#gallery'), { active: () => state.view === 'estimate' });
   function setStage(mode) {
     const isShop = !!(state.model && state.model.source === 'shop');
     stageView.mode = isShop ? mode : '3d';
     const pics = isShop && stageView.mode === 'pics';
     $('#gallery').hidden = !pics;
-    if (pics) galleryAt(stageView.idx, null); else $$('#gallery video').forEach(v => { if (!v.paused) v.pause(); });
+    if (pics) estGallery.at(estGallery.state.idx, null); else estGallery.pause();
     const sw = $('#stageMode');
     sw.hidden = !(isShop && stageView.can3d);
     const b3 = sw.querySelector('[data-mode="3d"]');
@@ -2435,14 +2783,15 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
     stageView.seq++; stageView.can3d = false; stageView.loading = false; stageView.key = null;
     renderShopInfo(null); setStage('3d');
   }
-  function openShopItem(key) {
+  // Opens a Shop design in the estimate tool, for a size, quality or infill the product page doesn't list.
+  function openShopItem(key, picks) {
     const it = (shop.items || []).find(x => x.key === key); if (!it) return;
     stageView.seq++;
     state.model = { name: it.name, source: 'shop', shopKey: it.key, geo: null, vol: it.vol, area: it.area, dims: it.dims, leaky: false, pics: it.pics || [] };
-    state.opts.colour = colourIdFor(it.colour); state.opts.scale = 100;
+    Object.assign(state.opts, { colour: colourIdFor(it.colour), scale: 100 }, picks || {});
     syncOptions();
-    Object.assign(stageView, { key: it.key, pics: it.pics || [], media: shopMedia(it), idx: 0, userPicked: false, can3d: !!(it.spin && shop.spin && glOk), loading: false });
-    renderShopInfo(it); renderGallery();
+    Object.assign(stageView, { key: it.key, pics: it.pics || [], userPicked: false, can3d: !!(it.spin && shop.spin && glOk), loading: false });
+    renderShopInfo(it); estGallery.set(shopMedia(it), it.name, it.key);
     if (location.hash !== '#estimate') location.hash = '#estimate';
     setStage('pics');
     updateEstimate();
@@ -2467,7 +2816,7 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
       state.model.geo = r.geo;
       viewer.setModel(r.geo, true, currentColour(), state.opts.scale / 100);
       stageView.loading = false;
-      setStage(stageView.userPicked || (stageView.media || []).some(m => m.k !== 'pic') ? stageView.mode : '3d');
+      setStage(stageView.userPicked ? stageView.mode : '3d');
     } catch (e) {
       if (seq !== stageView.seq) return;
       stageView.loading = false; stageView.can3d = false; setStage('pics');
@@ -2664,7 +3013,9 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
       const aspect = o.w / o.h, vf = THREE.MathUtils.degToRad(30), hf = 2 * Math.atan(Math.tan(vf / 2) * aspect);
       // Tall 9:16 frames would leave the model small, so the camera comes in closer.
       const d = rad / Math.sin(Math.min(vf, hf) / 2) * (o.dist || 1.05) * (aspect < 0.7 ? 0.78 : 1);
-      const pitch = o.pitch == null ? 0.42 : o.pitch, lookY = s.sz.y * (o.lookY == null ? 0.5 : o.lookY);
+      // Flat designs are looked down on, or a low camera would only see their edge.
+      const flat = s.sz.y < 0.25 * Math.min(s.sz.x, s.sz.z);
+      const pitch = Math.max(o.pitch == null ? 0.42 : o.pitch, flat ? 0.8 : 0), lookY = s.sz.y * (o.lookY == null ? 0.5 : o.lookY);
       s.mesh.rotation.y = s.glow.rotation.y = o.yaw || 0;
       s.cam.aspect = aspect; s.cam.near = d / 100; s.cam.far = d * 20;
       s.cam.position.set(0, lookY + d * Math.sin(pitch), d * Math.cos(pitch));
@@ -2735,7 +3086,8 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
     g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${a})`);
     x.fillStyle = g; x.fillRect(0, 0, w, h);
   }
-  function videoTimeline(photos, hasLapse) {
+  // Without AI photos, the quick cuts show the design in four of the other colours it comes in.
+  function videoTimeline(photos, hasLapse, hexes) {
     const B = VIDEO.beat, segs = [];
     let t = 0;
     const add = (beats, kind, extra) => { segs.push(Object.assign({ t0: t, t1: t + beats * B, kind }, extra || {})); t += beats * B; };
@@ -2745,12 +3097,13 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
     const angles = [{ yaw: 2.2, pitch: 0.9, dist: 1.0 }, { yaw: 3.6, pitch: 0.1, dist: 0.95 }, { yaw: 5.0, pitch: 0.5, dist: 0.85 }, { yaw: 0.2, pitch: 0.25, dist: 1.1 }];
     for (let i = 0; i < 4; i++) {
       if (cuts[i]) add(2, 'photo', { img: cuts[i], seed: i });
-      else add(2, 'angle', Object.assign({ seed: i }, angles[i]));
+      else add(2, 'angle', Object.assign({ seed: i, hex: (hexes || [])[i] }, angles[i]));
     }
     add(3, 'close');
     add(2, photos[0] ? 'hero' : 'angle', photos[0] ? { img: photos[0] } : { yaw: 0.65, pitch: 0.42, dist: 1.05, seed: 9 });
     return { segs, dur: t };
   }
+  const otherHexes = hex => SHOP_COLOURS.map(c => c.hex).filter(h => h !== hex);
   async function lapseFrames(blob) {
     const v = document.createElement('video');
     v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = URL.createObjectURL(blob);
@@ -2780,11 +3133,13 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
       vignette(x, w, h, 0.35);
     } else if (seg.kind === 'build') {
       paintPrinter(x, w, h);
+      s.mat.color.set(ctx.hex);
       const grow = Math.min(1, u / 0.82);
       x.drawImage(studio.shot(s, { w, h, yaw: 0.25 + 0.5 * u, pitch: 0.5 - 0.1 * u, dist: 1.25 - 0.12 * u, bed: true, build: grow < 1 ? ease(grow) : 1 }), 0, 0);
       vignette(x, w, h, 0.45);
     } else if (seg.kind === 'spin' || seg.kind === 'angle' || seg.kind === 'close') {
       paintStudio(x, w, h);
+      s.mat.color.set(seg.hex || ctx.hex);
       let o;
       if (seg.kind === 'spin') o = { yaw: 0.65 + 1.75 * ease(u), pitch: 0.42, dist: 1.08 - 0.06 * u };
       else if (seg.kind === 'close') o = { yaw: 2.4 + 1.6 * u, pitch: 0.16, dist: 0.97 - 0.06 * u };
@@ -2812,7 +3167,7 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
     const s = studio.use(o.geo, o.hex);
     let lapse = null;
     if (o.lapse) { try { lapse = await lapseFrames(o.lapse); } catch (e) { lapse = null; } }
-    const tl = videoTimeline(o.photos || [], !!lapse), ctx = { s, tl, lapse };
+    const tl = videoTimeline(o.photos || [], !!lapse, otherHexes(o.hex)), ctx = { s, tl, lapse, hex: o.hex };
     const outs = [{ w: 1080, h: 1080, rate: 3e6 }, { w: 1080, h: 1920, rate: 4.5e6 }];
     outs.forEach(out => { out.c = document.createElement('canvas'); out.c.width = out.w; out.c.height = out.h; out.x = out.c.getContext('2d'); });
     const frames = Math.round(tl.dur * VIDEO.fps);
@@ -3014,6 +3369,585 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
   const redoScene = (row, n) => runShopJobs(items => items.filter(i => i.row === row && i.ready).map(i => [i, { redo: [n], video: true }]));
   const redoVideo = row => runShopJobs(items => items.filter(i => i.row === row && i.ready).map(i => [i, { redo: [], video: true }]));
 
+  /* ---------- Product pages: one for every Shop design, each choice with its own SKU and link ---------- */
+
+  // Videos and sizes for the first designs, so their pages are complete before the order script
+  // sends the Sizes, Types and Videos columns. The sheet wins once it does. A bundled video is
+  // used only while the design is still the one that was filmed (same volume and picture colour).
+  const SHOP_EXTRAS = {
+    f1002b41f998: { video: 'media/water-cap.mp4', vol: 21758.5, colour: 'Signal red', sizes: 'One size' },
+    f6ad0267a874: { video: 'media/christmas-star-ornament.mp4', vol: 6001.5, colour: 'Sunflower', sizes: 'Small 75%, Regular 100%, Large 150%' },
+    '3d543744bbcc': { video: 'media/twist-pen-cup.mp4', vol: 58113.2, colour: 'Fern green', sizes: 'Small 80%, Regular 100%, Large 125%' },
+    '36d70fccde6a': { video: 'media/phone-stand.mp4', vol: 113491.8, colour: 'Graphite', sizes: 'One size', types: 'PLA, PETG, ABS' },
+    '7be24d9400e0': { video: 'media/gridfinity-baseplate-3x3.mp4', vol: 11561.5, colour: 'Snow white', sizes: 'One size', types: 'PLA, PETG, ABS' },
+    c7e07a33546d: { video: 'media/gridfinity-bin-small.mp4', vol: 12996.3, colour: 'Cobalt blue', sizes: 'One size' },
+    '1ed6513c8b00': { video: 'media/gridfinity-bin-long.mp4', vol: 24204.9, colour: 'Signal red', sizes: 'One size' },
+    '751d9eabc34d': { video: 'media/gridfinity-bin-large-tall.mp4', vol: 52640.3, colour: 'Sunflower', sizes: 'One size' }
+  };
+  const DEFAULT_SIZES = 'Small 75%, Regular 100%, Large 125%';
+  const MAT_CARE = {
+    PLA: 'Keep it out of a hot parked car and away from hot water. PLA softens at about 60 °C.',
+    PETG: 'Fine with sun, splashes and warm places. PETG softens at about 80 °C.',
+    ABS: 'Stands up to heat, including a parked car in summer. ABS softens at about 100 °C.',
+    TPU: 'Rubbery: it bends and springs back. Wipe it clean with a damp cloth.'
+  };
+  const slugOf = v => String(v).toLowerCase().replace(/×/g, 'x').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  const listOf = v => String(v || '').split(/[,;\n]+/).map(x => x.trim()).filter(Boolean);
+  const extrasOf = it => SHOP_EXTRAS[it.key] || {};
+  // A column the order script doesn't send yet is undefined; an empty cell is ''.
+  const optionText = (it, k) => it[k] !== undefined ? it[k] : (extrasOf(it)[k] || (k === 'sizes' ? 'One size' : ''));
+
+  function shopVideo(it) {
+    if (it.video) return { id: it.video };
+    const x = extrasOf(it);
+    return x.video && Math.abs(x.vol - it.vol) < 1 && x.colour.toLowerCase() === String(it.colour || '').trim().toLowerCase() ? { url: x.video } : null;
+  }
+  // Drive and YouTube links from the Videos column.
+  function ownVideos(it) {
+    return listOf(it.videos).map(link => {
+      const y = /(?:youtu\.be\/|[?&]v=|shorts\/|embed\/)([\w-]{11})/.exec(link);
+      if (y) return { k: 'embed', src: `https://www.youtube-nocookie.com/embed/${y[1]}?autoplay=1&rel=0`, thumb: `https://i.ytimg.com/vi/${y[1]}/hqdefault.jpg` };
+      const d = /drive\.google\.com\/.*?([-\w]{25,})/.exec(link);
+      return d ? { k: 'embed', src: `https://drive.google.com/file/d/${d[1]}/preview`, thumb: picUrlAlt(d[1], 1200) } : null;
+    }).filter(Boolean);
+  }
+
+  // "Small 75%, Regular 100%" becomes the sizes on the page. Sizes too big for the printer are left out.
+  function sizesOf(it) {
+    const text = optionText(it, 'sizes').trim() || DEFAULT_SIZES, seen = {};
+    const list = listOf(text).map(part => {
+      const m = /^(.*?)[\s:=]*(\d+(?:\.\d+)?)\s*%?$/.exec(part);
+      return m && m[1].trim() ? { name: m[1].trim(), scale: +m[2] } : { name: part, scale: 100 };
+    }).map(z => Object.assign(z, { id: slugOf(z.name) })).filter(z => {
+      if (!z.id || seen[z.id] || !(z.scale >= 10 && z.scale <= 500) || it.dims.some((d, i) => d * z.scale / 100 > PHYS.build[i])) return false;
+      return (seen[z.id] = true);
+    });
+    return list.length ? list : [{ name: 'One size', id: 'one-size', scale: 100 }];
+  }
+  function typesOf(it) {
+    const want = listOf(optionText(it, 'types')).map(x => x.toUpperCase()), all = matKeys();
+    const list = want.length ? all.filter(k => want.indexOf(k) >= 0) : all;
+    return list.length ? list : all;
+  }
+  const plainColour = c => c.name.replace(' (PETG only)', '');
+  function coloursOf(it, mat) {
+    const want = listOf(optionText(it, 'colours')).map(x => x.toLowerCase());
+    const fits = COLOURS.filter(c => !c.petgOnly || mat === 'PETG');
+    const list = want.length ? fits.filter(c => want.indexOf(plainColour(c).toLowerCase()) >= 0 || want.indexOf(c.id) >= 0) : fits;
+    return list.length ? list : fits;
+  }
+  // Rows named "Gridfinity Bin, Small" and "Gridfinity Bin, Long" are sizes of one product: each page links to the others.
+  const familyOf = it => { const i = it.name.indexOf(', '); return i > 0 ? { base: it.name.slice(0, i).trim(), part: it.name.slice(i + 2).trim() } : null; };
+  function siblingsOf(it) {
+    const f = familyOf(it); if (!f) return [];
+    const list = (shop.items || []).filter(x => { const g = familyOf(x); return g && g.base.toLowerCase() === f.base.toLowerCase(); });
+    return list.length > 1 ? list : [];
+  }
+
+  const pickOpts = p => Object.assign(baseOpts(), { material: p.mat, colour: p.colour, scale: p.size.scale, qty: p.qty || 1 });
+  const pickPrice = (it, p, over) => priceItem({ vol: it.vol, area: it.area, dims: it.dims }, Object.assign(pickOpts(p), over || {}));
+  function fromPrice(it) {
+    let low = Infinity;
+    sizesOf(it).forEach(z => typesOf(it).forEach(mat => { low = Math.min(low, priceItem({ vol: it.vol, area: it.area, dims: it.dims }, Object.assign(baseOpts(), { material: mat, scale: z.scale })).total); }));
+    return low;
+  }
+  function defaultPick(it) {
+    const sizes = sizesOf(it), types = typesOf(it), mat = types.indexOf(P.firstMat) >= 0 ? P.firstMat : types[0], cols = coloursOf(it, mat), want = colourIdFor(it.colour);
+    return { size: sizes.find(z => z.scale === 100) || sizes[0], mat, colour: (cols.find(c => c.id === want) || cols[0]).id, qty: 1 };
+  }
+  // TPC-3D5-S-PLA-GRN: the design's initials and code, then size, type and colour.
+  function skuOf(it, p) {
+    const initials = it.name.replace(/[^A-Za-z0-9 ]+/g, ' ').split(/\s+/).filter(Boolean).map(w => w[0].toUpperCase()).join('').slice(0, 3);
+    const sizes = sizesOf(it), first = z => z.name.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+    const clash = sizes.some(z => z.id !== p.size.id && first(z)[0] === first(p.size)[0]);
+    return [initials, it.key.slice(0, 3).toUpperCase(), sizes.length > 1 ? first(p.size).slice(0, clash ? 3 : 1) : '', p.mat.replace(/\W/g, ''), colourById(p.colour).code].filter(Boolean).join('-');
+  }
+  function productHash(it, p) {
+    const q = [], d = p ? defaultPick(it) : null;
+    if (p && p.size.id !== d.size.id) q.push('size=' + p.size.id);
+    if (p && p.mat !== d.mat) q.push('type=' + slugOf(p.mat));
+    if (p && p.colour !== d.colour) q.push('colour=' + slugOf(plainColour(colourById(p.colour))));
+    return `#shop/${slugOf(it.name)}-${it.key.slice(0, 4)}${q.length ? '?' + q.join('&') : ''}`;
+  }
+  function readProductHash(h) {
+    const m = /^shop\/([^?]+)(?:\?(.*))?$/.exec(h); if (!m) return null;
+    let slug = m[1]; try { slug = decodeURIComponent(slug); } catch (e) {}
+    const q = {}; (m[2] || '').split('&').forEach(x => { const i = x.indexOf('='); if (i > 0) q[x.slice(0, i)] = x.slice(i + 1); });
+    return { slug, q };
+  }
+  // The last part of the link is the design's code, so links keep working when a design is renamed.
+  function itemBySlug(slug) {
+    const items = shop.items || [], code = slug.split('-').pop();
+    return (code.length === 4 && items.find(x => x.key.slice(0, 4) === code)) || items.find(x => slugOf(x.name) === slug) || null;
+  }
+  function pickFrom(it, q) {
+    const p = defaultPick(it), size = sizesOf(it).find(z => z.id === q.size), mat = typesOf(it).find(k => slugOf(k) === q.type);
+    if (size) p.size = size;
+    if (mat) p.mat = mat;
+    const cols = coloursOf(it, p.mat), col = cols.find(c => slugOf(plainColour(c)) === q.colour);
+    if (col) p.colour = col.id; else if (!cols.some(c => c.id === p.colour)) p.colour = cols[0].id;
+    return p;
+  }
+
+  const pdp = { it: null, pick: null, sig: '', slug: '', mode: 'pics', geo: null, geoKey: '', loading: false, seq: 0, ask3d: false };
+  let pViewer = null;
+  const onProduct = () => state.view === 'product';
+  const pageTitle = () => onProduct() && pdp.it ? `${pdp.it.name} | Extrudo` : 'Extrudo';
+  const can3d = it => !!(it && it.spin && shop.spin && glOk);
+  const pGallery = makeGallery($('#pGallery'), {
+    active: () => onProduct() && pdp.mode === 'pics',
+    onPick: () => set3d(false),
+    onImage: i => { const pics = pGallery.state.media.filter(m => m.k === 'pic' || m.k === 'ai'); openLightbox(pics.map(m => picUrl(m.id, 1600)), pics.indexOf(pGallery.state.media[i])); },
+    extraThumbs: () => can3d(pdp.it) ? `<button type="button" class="t-3d" data-3d aria-current="false" aria-label="Turn it around in 3D">${svgIcon('cube')}3D</button>` : ''
+  });
+
+  function renderProduct() {
+    const h = readProductHash(location.hash.replace('#', '')) || { slug: '', q: {} };
+    const none = $('#pNone'), page = $('#pPage');
+    if (!shop.items) {
+      page.hidden = true; none.hidden = false;
+      none.innerHTML = shop.error ? '<h2>This page didn’t load</h2><p>Check your connection and try again.</p><button type="button" class="btn primary" data-shop-retry>Try again</button>' : '<p>Loading this design…</p>';
+      if (!shop.loading && !shop.error) loadShop();
+      return;
+    }
+    const it = itemBySlug(h.slug);
+    if (!it) {
+      page.hidden = true; none.hidden = false; pdp.it = null;
+      none.innerHTML = '<h2>This design isn’t in the Shop any more</h2><p>Have a look at the others, or upload your own file for a price.</p><a class="btn primary" href="#shop">Browse the Shop</a>';
+      return;
+    }
+    none.hidden = true; page.hidden = false;
+    const fresh = !pdp.it || pdp.it.key !== it.key, sig = JSON.stringify([it, shop.spin, livePriceSig, shop.items.length, shop.reviews]);
+    const newLink = pdp.slug !== location.hash;
+    if (!fresh && sig === pdp.sig && !newLink) { pGallery.at(pGallery.state.idx, null); return; }
+    const qty = fresh || !pdp.pick ? 1 : pdp.pick.qty;
+    pdp.it = it; pdp.slug = location.hash;
+    if (fresh || newLink) pdp.pick = Object.assign(pickFrom(it, h.q), { qty });
+    else pdp.pick = Object.assign(pickFrom(it, { size: pdp.pick.size.id, type: slugOf(pdp.pick.mat), colour: slugOf(plainColour(colourById(pdp.pick.colour))) }), { qty });
+    if (sig !== pdp.sig) {
+      pdp.sig = sig;
+      if (fresh) { pdp.seq++; pdp.geo = null; pdp.geoKey = ''; pdp.loading = false; pdp.ask3d = false; set3d(false); }
+      const media = JSON.stringify(shopMedia(it)) + can3d(it);
+      if (fresh || media !== pdp.media) { pdp.media = media; pGallery.set(shopMedia(it), it.name, it.key); }
+      renderProductStatic(it);
+      if (fresh) { rv.key = ''; loadGeo(it); }
+      loadReviews(it.key);
+    }
+    renderPick();
+    if (h.q.review) { delete h.q.review; pdp.slug = productHash(it, pdp.pick); history.replaceState(null, '', pdp.slug); startReview(); }
+    document.title = pageTitle();
+  }
+
+  function renderProductStatic(it) {
+    const cat = String(it.cat || '').trim();
+    $('#pCrumbs').innerHTML = `<a href="#shop" data-crumb="all">Shop</a><i aria-hidden="true">/</i>${cat ? `<a href="#shop" data-crumb="${esc(cat.toLowerCase())}">${esc(cat)}</a><i aria-hidden="true">/</i>` : ''}<span aria-current="page">${esc(it.name)}</span>`;
+    $('#pName').textContent = it.name;
+    $('#pOwn').hidden = false;
+    $('#pMoreGrid').innerHTML = shopEntries().filter(e => e.id !== it.key).sort((a, b) => (b.cat === cat) - (a.cat === cat) || a.order - b.order).slice(0, 4).map(shopCardHtml).join('');
+    $('#pMore').hidden = shop.items.length < 2;
+    watchCards($('#pMoreGrid'));
+    const pin = $('#pPin');
+    if (!pin.value) { const a = getAddrs()[0]; pin.value = store.get('extrudo.pin', '') || (a ? a.pin : ''); }
+  }
+
+  // Everything that depends on the size, type, colour and quantity picked.
+  function renderPick() {
+    const it = pdp.it, p = pdp.pick, sizes = sizesOf(it), types = typesOf(it), sibs = siblingsOf(it), cols = coloursOf(it, p.mat);
+    const e = pickPrice(it, p), one = e.total / p.qty, col = colourById(p.colour), dims = e.dims;
+    const a = document.activeElement, keep = a && a.closest && a.closest('#pForm') && a.type === 'radio' ? [a.name, a.value] : null;
+
+    const r = it.rating;
+    $('#pUnder').innerHTML = (r && r.count ? `<a href="#reviews" data-to-reviews>${starsHtml(r.avg)}${r.avg.toFixed(1)}, ${r.count} ${r.count > 1 ? 'reviews' : 'review'}</a>` : '') + `<span>SKU ${esc(skuOf(it, p))}</span>`;
+    $('#pPrice').textContent = inr(one);
+    $('#pPriceNote').textContent = p.qty > 1 ? `each, ${inr(e.total)} for ${p.qty}` : 'per piece';
+    const box = P.boxes.length ? P.boxes[0].price : null;
+    $('#pFees').textContent = `The ${inr(P.setup)} setup fee and shipping${box != null ? ` from ${inr(box)}` : ''} are charged once per order. Smallest order ${inr(P.minimum)}, before shipping.`;
+
+    const radio = (name, value, on, title, sub, price) => `<label class="opt"><input type="radio" name="${name}" value="${esc(value)}"${on ? ' checked' : ''}><span><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}<em>${inr(price)}</em></span></label>`;
+    const sizeOf = z => priceItem({ vol: it.vol, area: it.area, dims: it.dims }, Object.assign(pickOpts(p), { scale: z.scale, qty: 1 }));
+    const roundDims = ds => ds.map(d => Math.max(1, Math.round(d))).join(' × ') + ' mm';
+    let html = '';
+    if (sibs.length) html += sibs.map(x => `<a class="opt" href="${productHash(x)}"${x.key === it.key ? ' aria-current="page"' : ''}><span><b>${esc(familyOf(x).part)}</b><small>${roundDims(x.dims)}</small><em>${inr(pickPrice(x, Object.assign({}, defaultPick(x), { mat: typesOf(x).indexOf(p.mat) >= 0 ? p.mat : defaultPick(x).mat, qty: 1 })).total)}</em></span></a>`).join('');
+    if (!sibs.length || sizes.length > 1) html += sizes.map(z => { const s = sizeOf(z); return radio('psize', z.id, z.id === p.size.id, z.name, roundDims(s.dims), s.total); }).join('');
+    $('#pSizes').innerHTML = html;
+    $('#pSizes').classList.toggle('three', $('#pSizes').children.length === 3);
+    $('#pSizeName').textContent = '';
+    $('#pTypes').innerHTML = types.map(k => { const u = useList().find(x => x.mat === k); return radio('ptype', k, k === p.mat, P.materials[k].label, u ? u.note : '', pickPrice(it, Object.assign({}, p, { mat: k, qty: 1 })).total); }).join('');
+    $('#pTypeName').textContent = '';
+    $('#pCols').innerHTML = cols.map(c => `<label class="swatch" title="${esc(plainColour(c))}"><input type="radio" name="pcolour" value="${c.id}" aria-label="${esc(plainColour(c))}"${c.id === p.colour ? ' checked' : ''}><span style="--c:${c.css || c.hex}"></span></label>`).join('');
+    $('#pColName').textContent = plainColour(col);
+    if (keep) { const f = $$('#pForm input[type=radio]').find(i => i.name === keep[0] && i.value === keep[1]); if (f) f.focus({ preventScroll: true }); }
+
+    const steps = [{ min: 1, pct: 0 }].concat(P.discounts.slice().sort((x, y) => x.min - y.min)).slice(0, 5);
+    const tier = steps.filter(s => p.qty >= s.min).pop();
+    $('#pDealSet').hidden = steps.length < 2;
+    $('#pDeals').style.gridTemplateColumns = `repeat(${steps.length},minmax(0,1fr))`;
+    $('#pDeals').innerHTML = steps.map(s => `<button type="button" data-pset="${s.min}" aria-pressed="${s === tier}"><b>${inr(pickPrice(it, p, { qty: s.min }).total / s.min)}</b><small>${s.min === 1 ? '1 piece' : s.min + ' or more'}</small></button>`).join('');
+    if (document.activeElement !== $('#pQty')) $('#pQty').value = p.qty;
+
+    const care = MAT_CARE[p.mat], base = baseOpts(), q = qualOf(base.quality);
+    $('#pAbout').innerHTML = (it.desc ? `<p>${esc(it.desc)}</p>` : '')
+      + `<p>Each one is printed for you in Gurgaon after you order, so you’ll see fine layer lines on the surface. That’s how 3D printing looks.</p>${care ? `<p><strong>Care for ${esc(P.materials[p.mat].label)}:</strong> ${esc(care)}</p>` : ''}`;
+    const rows = [['SKU', skuOf(it, p)], ['Size', `${sizes.length > 1 ? p.size.name + ', ' : ''}${dims.map(d => fmtMm(d)).join(' × ')} mm (width × depth × height)`], ['Weight', `About ${fmtG(e.grams)}`], ['Type of plastic', P.materials[p.mat].label], ['Colour', plainColour(col)], ['Layers', `${q.layer.toFixed(2)} mm`], ['Infill', `${fmtNum(base.infill)}%`], ['Print time', `About ${fmtTime(e.hours)} each`], ['Made in', 'Gurgaon, India']];
+    $('#pSpec').innerHTML = rows.map(x => `<dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd>`).join('');
+
+    $('#pbTotal').textContent = inr(e.total);
+    $('#pbNote').textContent = [sizes.length > 1 ? p.size.name : '', P.materials[p.mat].label, plainColour(col), p.qty > 1 ? `${p.qty} pieces` : ''].filter(Boolean).join(', ');
+    renderScale(it, p, dims);
+    renderShip(e);
+    if (pViewer && pdp.geo) { pViewer.setColour(col); pViewer.setScale(p.size.scale / 100); }
+  }
+
+  // A picked colour that isn't the pictured one is shown in 3D, because the photos are all in one colour.
+  function picked(what) {
+    pdp.slug = productHash(pdp.it, pdp.pick);
+    history.replaceState(null, '', pdp.slug);
+    renderPick();
+    if (what === 'colour' && can3d(pdp.it)) set3d(true);
+  }
+
+  /* The design drawn to scale beside a phone: the real model, from the front (or from above when it's flat) */
+  const PHONE = [71, 147];
+  let outline = { key: '', url: '' };
+  function renderScale(it, p, dims) {
+    const flat = dims[2] < 0.25 * Math.min(dims[0], dims[1]), w = dims[0], h = flat ? dims[1] : dims[2], hex = colourById(p.colour).hex;
+    const key = [it.key, p.colour, flat].join('|');
+    if (outline.key !== key) outline = { key: pdp.geo ? key : '', url: pdp.geo ? flatShot(pdp.geo, hex, flat) : '' };
+    const top = Math.max(h, PHONE[1]) + 4, gap = 22, W = w + gap + PHONE[0] + 4;
+    const body = outline.url ? `<image href="${outline.url}" x="2" y="${top - h}" width="${w}" height="${h}" preserveAspectRatio="none"/>` : `<rect x="2" y="${top - h}" width="${w}" height="${h}" rx="${Math.min(w, h) * 0.08}" fill="${hex}"/>`;
+    const px = 2 + w + gap, py = top - PHONE[1];
+    $('#pScale').innerHTML = `<svg viewBox="0 0 ${W} ${top + 3}" aria-hidden="true">${body}<rect x="${px}" y="${py}" width="${PHONE[0]}" height="${PHONE[1]}" rx="11" fill="none" stroke="var(--muted)" stroke-width="2"/><rect x="${px + 24}" y="${py + 7}" width="23" height="6" rx="3" fill="var(--muted)"/><path d="M0 ${top + 1.5}H${W}" stroke="var(--line)" stroke-width="2"/></svg>
+      <figcaption><strong>${fmtMm(w)} mm wide, ${fmtMm(h)} mm ${flat ? 'long' : 'tall'}</strong>Drawn to scale beside a 6.1-inch phone${flat ? ', seen from above' : ''}.</figcaption>`;
+  }
+  // A straight-on picture of the model, cropped to its exact width and height.
+  function flatShot(geo, hex, fromTop) {
+    const k = shotRenderer(); if (!k) return '';
+    const sz = new THREE.Vector3(); geo.boundingBox.getSize(sz);
+    const w = sz.x, h = fromTop ? sz.z : sz.y, px = 420 / Math.max(w, h), m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: hex, roughness: 0.6, metalness: 0.04, side: THREE.DoubleSide }));
+    const cam = new THREE.OrthographicCamera(-w / 2, w / 2, h / 2, -h / 2, 0.1, 5000);
+    if (fromTop) { cam.up.set(0, 0, -1); cam.position.set(0, 2000, 0); cam.lookAt(0, 0, 0); } else { cam.position.set(0, h / 2, 2000); cam.lookAt(0, h / 2, 0); }
+    k.R.setSize(Math.max(2, Math.round(w * px)), Math.max(2, Math.round(h * px)), false);
+    k.sc.add(m); k.R.render(k.sc, cam);
+    let url = ''; try { url = k.R.domElement.toDataURL('image/png'); } catch (e) {}
+    k.sc.remove(m); m.material.dispose();
+    return url;
+  }
+  const shotRenderer = (function () {
+    let k;
+    return function () {
+      if (k !== undefined) return k;
+      k = null;
+      if (!HAS3) return k;
+      try {
+        const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+        if (R.getContext()) { R.setPixelRatio(1); R.setClearColor(0x000000, 0); const sc = new THREE.Scene(); addLights(sc); k = { R, sc }; }
+      } catch (e) { k = null; }
+      return k;
+    };
+  })();
+
+  // The lighter 3D copy, for the 3D view, the drawing to scale and the cart picture in the picked colour.
+  async function loadGeo(it) {
+    if (!can3d(it)) return;
+    const seq = pdp.seq;
+    pdp.loading = true;
+    try {
+      let pos = stageView.previews.get(it.key);
+      if (!pos) {
+        const d = await (await fetch(LIVE_CONFIG.apiUrl + '?action=preview&key=' + encodeURIComponent(it.key))).json();
+        if (!d || !d.ok) throw new Error((d && d.error) || 'preview');
+        pos = await decodePreview(d.data);
+        stageView.previews.set(it.key, pos);
+      }
+      if (seq !== pdp.seq) return;
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(pos.slice(), 3));
+      pdp.geo = prepare(geo, true).geo; pdp.geoKey = ''; pdp.loading = false;
+      if (onProduct()) { renderPick(); if (pdp.mode === '3d') show3d(); }
+    } catch (e) {
+      if (seq !== pdp.seq) return;
+      pdp.loading = false; pdp.failed = it.key;
+      const b = $('#pGallery [data-3d]'); if (b) b.remove();
+      set3d(false);
+    }
+  }
+  function show3d() {
+    if (!pViewer) { pViewer = makeViewer(true); if (!pViewer.init($('#pViewport'))) { pViewer = null; set3d(false); return; } }
+    if (pdp.geoKey !== pdp.it.key) { pViewer.setModel(pdp.geo, false, colourById(pdp.pick.colour), pdp.pick.size.scale / 100); pdp.geoKey = pdp.it.key; }
+    pViewer.setVisible(onProduct());
+  }
+  function set3d(on) {
+    if (on && (!can3d(pdp.it) || pdp.failed === pdp.it.key)) return;
+    pdp.mode = on ? '3d' : 'pics';
+    $('#p3d').hidden = !on;
+    const b = $('#pGallery [data-3d]'); if (b) b.setAttribute('aria-current', String(on));
+    if (on) {
+      pGallery.pause();
+      $$('#pGallery [data-pic]').forEach(x => x.setAttribute('aria-current', 'false'));
+      $('#p3dNote').textContent = pdp.geo ? 'Drag to turn' : 'Loading 3D…';
+      if (pdp.geo) show3d();
+    } else {
+      if (pViewer) pViewer.setVisible(false);
+      pGallery.at(pGallery.state.idx, null);
+    }
+  }
+
+  function renderShip(e) {
+    const pin = $('#pPin').value.trim(), out = $('#pShipOut'), region = regionOf(pin);
+    if (!pin) { out.textContent = `Made in about ${Math.ceil(e.hours * e.qty / P.hoursPerDay) + 1} days, then ${P.transit.ncr} days to Delhi NCR or ${P.transit.india} to the rest of India. Enter your pincode for the date and shipping price.`; return; }
+    if (pin.length < 6) { out.textContent = 'Enter all 6 digits of your pincode.'; return; }
+    if (!region) { out.textContent = 'That doesn’t look like an Indian pincode. Check the digits.'; return; }
+    const ship = shippingFor([{ pr: e }], pin), days = Math.ceil(e.hours * e.qty / P.hoursPerDay) + 1 + P.transit[region];
+    out.innerHTML = `Arrives by <strong>${esc(fmtDay(addDays(days)))}</strong> if you order today. Shipping ${ship ? `<strong>${inr(ship.amount)}</strong>` : 'is worked out at checkout'}, charged once for everything in your cart.`;
+  }
+
+  function addPick() {
+    const it = pdp.it, p = pdp.pick, o = pickOpts(p), cart = getCart(), sku = skuOf(it, p);
+    const same = cart.find(c => c.shopKey === it.key && c.sku === sku);
+    if (same) same.opts.qty = clamp(same.opts.qty + p.qty, 1, 100);
+    else cart.push({
+      id: uid('I'), name: it.name, source: 'shop', sampleId: null, shopKey: it.key, sku, sizeName: sizesOf(it).length > 1 ? p.size.name : '',
+      base: { vol: it.vol, area: it.area, dims: it.dims, leaky: false }, opts: o,
+      thumb: (pdp.geo && renderThumb(pdp.geo, colourById(o.colour).hex, 160)) || (it.pics && it.pics[0] ? picUrl(it.pics[0], 200) : null), added: Date.now()
+    });
+    setCart(cart);
+  }
+  function startCheckout() {
+    requireLogin(LIVE ? 'Sign in with Google to check out. Your cart stays as it is.' : 'Log in to check out. Your cart stays as it is.', () => { state.co.step = 1; location.hash = '#checkout'; if (state.view === 'checkout') renderCheckout(); });
+  }
+  async function shareProduct() {
+    const it = pdp.it, url = location.origin + location.pathname + productHash(it, pdp.pick);
+    if (navigator.share && coarse) { try { await navigator.share({ title: it.name, text: `${it.name} from Extrudo`, url }); } catch (e) {} return; }
+    try { await navigator.clipboard.writeText(url); toast('Link copied.'); } catch (e) { toast('Copy the link from your browser’s address bar.'); }
+  }
+
+  /* Videos on Shop cards: on hover with a mouse; on a phone, the card nearest the middle of the screen plays */
+  const saveData = !!(navigator.connection && navigator.connection.saveData);
+  function playCard(card, on) {
+    let v = card.querySelector('video');
+    if (!on) { card.classList.remove('playing'); if (v) v.pause(); return; }
+    if (!card.dataset.video || reduceMotion || saveData) return;
+    if (!v) {
+      v = document.createElement('video');
+      v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1;
+      v.onplaying = () => { if (!v.paused) card.classList.add('playing'); };
+      v.onerror = () => { card.classList.remove('playing'); delete card.dataset.video; };
+      v.src = card.dataset.video;
+      card.querySelector('.thumb').insertBefore(v, card.querySelector('.new-badge, .vid-badge'));
+    }
+    const p = v.play(); if (p && p.catch) p.catch(() => {});
+  }
+  const cardWatch = !matchMedia('(hover:hover)').matches && 'IntersectionObserver' in window ? new IntersectionObserver(() => {
+    const mid = innerHeight / 2;
+    let best = null, far = Infinity;
+    $$('.scard[data-video]').forEach(c => { const r = c.getBoundingClientRect(); if (!r.height || r.top < -r.height * 0.4 || r.bottom > innerHeight + r.height * 0.4) return; const d = Math.abs((r.top + r.bottom) / 2 - mid); if (d < far) { far = d; best = c; } });
+    $$('.scard[data-video]').forEach(c => { if (c !== best && c.querySelector('video')) playCard(c, false); });
+    if (best) playCard(best, true);
+  }, { threshold: [0.25, 0.5, 0.75, 1] }) : null;
+  function watchCards(grid) { if (cardWatch) grid.querySelectorAll('.scard[data-video]').forEach(c => cardWatch.observe(c)); }
+
+  let lb = { list: [], i: 0 };
+  function openLightbox(list, i) {
+    if (!list.length) return;
+    lb = { list, i: Math.max(0, i) };
+    const d = $('#lightbox');
+    d.classList.toggle('single', list.length < 2);
+    d.querySelector('img').src = list[lb.i];
+    if (!d.open) d.showModal();
+  }
+
+  /* ---------- Customer reviews ---------- */
+  const STAR = 'M11 1.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L11 16.2l-5.7 3.1 1.2-6.4L1.8 8.5l6.4-.8z';
+  const starRow = cls => `<svg viewBox="0 0 110 22" aria-hidden="true" class="${cls}">${[0, 1, 2, 3, 4].map(i => `<path transform="translate(${i * 22} 0)" d="${STAR}"/>`).join('')}</svg>`;
+  const starsHtml = n => `<span class="stars" role="img" aria-label="${n} out of 5 stars">${starRow('off')}<i style="--w:${Math.round(n / 5 * 100)}%">${starRow('on')}</i></span>`;
+  const STAR_WORDS = ['', 'Poor', 'Below average', 'Okay', 'Good', 'Excellent'];
+  const rv = { key: '', list: null, error: false, mine: null, voted: [], stars: 0, sort: 'helpful', pics: false, shown: 6 };
+
+  function loadReviews(key) {
+    if (rv.key !== key) Object.assign(rv, { key, list: null, error: false, mine: null, voted: [], stars: 0, sort: 'helpful', pics: false, shown: 6 });
+    if (!shop.reviews) { rv.list = []; renderReviews(); return; }
+    renderReviews();
+    fetch(LIVE_CONFIG.apiUrl + '?action=reviews&key=' + encodeURIComponent(key)).then(r => r.json())
+      .then(d => { if (rv.key !== key) return; if (!d || !d.ok) throw new Error('reviews'); rv.list = d.reviews || []; rv.error = false; renderReviews(); })
+      .catch(() => { if (rv.key !== key) return; if (!rv.list) rv.error = true; renderReviews(); });
+    if (state.user && tokenValid()) api('reviewStatus', { key }).then(d => { if (rv.key === key) { rv.mine = d.mine; rv.voted = d.voted || []; renderReviews(); } }).catch(() => {});
+  }
+  const rvButton = () => shop.reviews ? `<button type="button" class="btn ghost" data-rv-write>${rv.mine ? 'Edit your review' : 'Write a review'}</button>` : '';
+  const RV_WHO = 'Only people who bought this design can review it, once their order has shipped.';
+  function renderReviews() {
+    const box = $('#rvBody');
+    if (rv.error) { box.innerHTML = '<div class="rv-empty"><p>The reviews didn’t load. Check your connection.</p><button type="button" class="btn ghost" data-rv-retry>Try again</button></div>'; return; }
+    if (!rv.list) { box.innerHTML = '<p class="rv-note">Loading reviews…</p>'; return; }
+    const all = rv.list, n = all.length;
+    if (!n) { box.innerHTML = `<div class="rv-empty"><h3>No reviews yet</h3><p>${RV_WHO}</p>${rvButton()}</div>`; return; }
+    const avg = sum(all, r => r.stars) / n, written = all.filter(r => r.text || r.title).length;
+    const photos = [];
+    all.forEach(r => (r.photos || []).forEach(id => photos.push(id)));
+    const bars = [5, 4, 3, 2, 1].map(s => { const c = all.filter(r => r.stars === s).length; return `<button type="button" data-rv-stars="${s}" aria-pressed="${rv.stars === s}"${c ? '' : ' disabled'} aria-label="${s} stars, ${c} ${c === 1 ? 'review' : 'reviews'}"><span>${s} star</span><i style="--w:${c / n * 100}%"></i><span>${c}</span></button>`; }).join('');
+    const order = { helpful: (a, b) => b.helpful - a.helpful || (a.at < b.at ? 1 : -1), newest: (a, b) => (a.at < b.at ? 1 : -1), high: (a, b) => b.stars - a.stars || (a.at < b.at ? 1 : -1), low: (a, b) => a.stars - b.stars || (a.at < b.at ? 1 : -1) };
+    const list = all.filter(r => (!rv.stars || r.stars === rv.stars) && (!rv.pics || (r.photos || []).length)).sort(order[rv.sort]);
+    const item = r => {
+      const mine = rv.mine && rv.mine.id === r.id, on = rv.voted.indexOf(r.id) >= 0;
+      return `<li class="rv-item"><div class="rv-head">${starsHtml(r.stars)}${r.title ? `<h3>${esc(r.title)}</h3>` : ''}</div>
+        <div class="rv-by"><b>${esc(r.name)}</b><span class="ok">Verified buyer</span>${r.at ? `<span>${esc(fmtDate(r.at))}</span>` : ''}${r.bought ? `<span>${esc(r.bought)}</span>` : ''}</div>
+        ${r.text ? `<p>${esc(r.text)}</p>` : ''}
+        ${(r.photos || []).length ? `<div class="rv-photos-row">${r.photos.map((id, i) => `<button type="button" class="rv-ph" data-rv-photo="${esc(r.id)}:${i}" aria-label="Photo ${i + 1} from ${esc(r.name)}"><img src="${picUrl(id, 240)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
+        ${r.reply ? `<div class="rv-reply"><strong>Reply from Extrudo</strong><p>${esc(r.reply)}</p></div>` : ''}
+        ${mine ? '<button type="button" class="rv-help" data-rv-write>Edit your review</button>' : `<button type="button" class="rv-help" data-rv-help="${esc(r.id)}" aria-pressed="${on}">Helpful${r.helpful ? ` (${r.helpful})` : ''}</button>`}</li>`;
+    };
+    box.innerHTML = `<div class="rv-grid"><div class="rv-sum">
+        <div class="rv-avg"><strong>${avg.toFixed(1)}</strong><span>${starsHtml(Math.round(avg * 10) / 10)}${n} ${n > 1 ? 'ratings' : 'rating'}${written && written !== n ? `, ${written} with a review` : ''}</span></div>
+        <div class="rv-bars">${bars}</div>${rvButton()}<p class="rv-note">${RV_WHO}</p></div>
+      <div>${photos.length ? `<div class="rv-strip">${photos.slice(0, 12).map((id, i) => `<button type="button" class="rv-ph" data-rv-all="${i}" aria-label="Customer photo ${i + 1}"><img src="${picUrl(id, 240)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
+        <div class="rv-tools"><label>Sort by<select id="rvSort">${[['helpful', 'Most helpful'], ['newest', 'Newest'], ['high', 'Highest rating'], ['low', 'Lowest rating']].map(o => `<option value="${o[0]}"${rv.sort === o[0] ? ' selected' : ''}>${o[1]}</option>`).join('')}</select></label>
+          ${photos.length ? `<label class="check"><input type="checkbox" id="rvPics"${rv.pics ? ' checked' : ''}>With photos</label>` : ''}${rv.stars ? `<button type="button" class="fchip" data-rv-stars="${rv.stars}" aria-label="Remove filter: ${rv.stars} star">${rv.stars} star${closeX}</button>` : ''}</div>
+        <ul class="rv-list">${list.slice(0, rv.shown).map(item).join('') || '<li class="rv-item"><p>No reviews match. Clear a filter to see more.</p></li>'}</ul>
+        ${list.length > rv.shown ? `<button type="button" class="btn ghost rv-more" data-rv-more>Show ${Math.min(6, list.length - rv.shown)} more</button>` : ''}</div></div>`;
+  }
+
+  function startReview() {
+    if (!shop.reviews || !pdp.it) return;
+    const it = pdp.it;
+    requireLogin('Sign in with the Google account you ordered with to review this design.', async () => {
+      let d;
+      try { d = await api('reviewStatus', { key: it.key }); }
+      catch (e) { toast(e.code === 'not_signed_in' ? 'Your sign-in has expired. Sign in again to write a review.' : 'Reviews can’t be opened right now. Check your connection and try again.'); return; }
+      rv.mine = d.mine; rv.voted = d.voted || [];
+      if (!d.can) { toast(d.why === 'not_shipped' ? 'You can review this once your order has shipped.' : `There’s no paid order for this design on ${state.user.email}. Sign in with the account you ordered with.`); renderReviews(); return; }
+      openReviewForm(it);
+    });
+  }
+  const rvForm = { stars: 0, photos: [], keep: [], busy: false };
+  function openReviewForm(it) {
+    const m = rv.mine;
+    Object.assign(rvForm, { key: it.key, stars: m ? m.stars : 0, photos: [], keep: m ? (m.photos || []).slice() : [], busy: false });
+    $('#rvDT').textContent = m ? 'Edit your review' : 'Write a review';
+    $('#rvFor').textContent = it.name + (m && m.hidden ? '. This review is hidden from the website at the moment.' : '');
+    $('#rvText').value = m ? m.text : ''; $('#rvTitle').value = m ? m.title : '';
+    const parts = state.user.name.trim().split(/\s+/);
+    $('#rvName').value = m ? m.name : parts[0] + (parts.length > 1 ? ' ' + parts[parts.length - 1][0].toUpperCase() + '.' : '');
+    $('#rvStars').innerHTML = [1, 2, 3, 4, 5].map(n => `<label><input type="radio" name="rvstar" value="${n}" aria-label="${n} ${n > 1 ? 'stars' : 'star'}, ${STAR_WORDS[n]}"${rvForm.stars === n ? ' checked' : ''}><svg viewBox="0 0 22 22" aria-hidden="true"><path d="${STAR}"/></svg></label>`).join('');
+    $('#rvErr').textContent = ''; $('#rvDel').hidden = !m; $('#rvDel').textContent = 'Delete my review'; delete $('#rvDel').dataset.sure;
+    $('#rvSend').disabled = false; $('#rvSend').textContent = m ? 'Save changes' : 'Post review';
+    paintFormStars(rvForm.stars); paintFormPhotos();
+    $('#rvDialog').showModal();
+  }
+  function paintFormStars(n) { $$('#rvStars label').forEach((l, i) => l.classList.toggle('on', i < n)); $('#rvWord').textContent = STAR_WORDS[n] || ''; }
+  function paintFormPhotos() {
+    const one = (src, attr, i) => `<span><img src="${src}" alt="Your photo ${i + 1}"><button type="button" ${attr} aria-label="Remove photo ${i + 1}">×</button></span>`;
+    $('#rvPhotos').innerHTML = rvForm.keep.map((id, i) => one(picUrl(id, 160), `data-unkeep="${esc(id)}"`, i)).join('') + rvForm.photos.map((b, i) => one('data:image/jpeg;base64,' + b, `data-unphoto="${i}"`, rvForm.keep.length + i)).join('')
+      + (rvForm.keep.length + rvForm.photos.length < 4 ? '<button type="button" class="add" data-addphoto aria-label="Add photos">+</button>' : '');
+  }
+  // Photos are made smaller in the browser, which also drops any location saved in them.
+  async function shrinkPhoto(file) {
+    const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    for (const [side, q] of [[1400, 0.82], [1100, 0.75], [800, 0.7]]) {
+      const k = Math.min(1, side / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(bmp, 0, 0, c.width, c.height);
+      const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', q));
+      if (blob && blob.size < 700 * 1024) return bytesToB64(new Uint8Array(await blob.arrayBuffer()));
+    }
+    throw new Error('photo_size');
+  }
+  async function sendReview() {
+    if (rvForm.busy) return;
+    const err = $('#rvErr'), btn = $('#rvSend');
+    if (!rvForm.stars) { err.textContent = 'Tap a star to rate it first.'; $('#rvStars input').focus(); return; }
+    err.textContent = ''; rvForm.busy = true; btn.disabled = true;
+    const label = btn.textContent; btn.textContent = rvForm.photos.length ? 'Sending photos…' : 'Saving…';
+    try {
+      await api('reviewSave', { key: rvForm.key, stars: rvForm.stars, title: $('#rvTitle').value, text: $('#rvText').value, name: $('#rvName').value.trim(), keep: rvForm.keep, photos: rvForm.photos });
+      $('#rvDialog').close();
+      toast(rv.mine ? 'Your review is updated.' : 'Thanks! Your review is on the page.');
+      loadReviews(rvForm.key); loadShop();
+    } catch (e) {
+      err.textContent = { not_signed_in: 'Your sign-in has expired. Copy your text, sign in again and post it.', not_shipped: 'You can review this once your order has shipped.', not_bought: 'There’s no paid order for this design on this account.', bad_photo: 'One of the photos couldn’t be used. Remove it and try again.', too_many_requests: 'Too many tries in a short time. Wait a few minutes, then post it again.' }[e.code] || `Your review couldn’t be saved. Check your connection and try again. (${e.code || 'unknown'})`;
+    } finally { rvForm.busy = false; btn.disabled = false; btn.textContent = label; }
+  }
+  async function deleteReview() {
+    const b = $('#rvDel');
+    if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Tap again to delete it for good'; return; }
+    b.disabled = true;
+    try { await api('reviewDelete', { key: rvForm.key }); $('#rvDialog').close(); rv.mine = null; toast('Your review is deleted.'); loadReviews(rvForm.key); loadShop(); }
+    catch (e) { $('#rvErr').textContent = 'Your review couldn’t be deleted. Try again.'; }
+    finally { b.disabled = false; }
+  }
+  function voteHelpful(id) {
+    requireLogin('Sign in with Google to mark a review as helpful.', async () => {
+      const on = rv.voted.indexOf(id) < 0, r = (rv.list || []).find(x => x.id === id); if (!r) return;
+      const before = [rv.voted, r.helpful];
+      rv.voted = on ? rv.voted.concat(id) : rv.voted.filter(x => x !== id); r.helpful = Math.max(0, r.helpful + (on ? 1 : -1)); renderReviews();
+      try { const d = await api('reviewHelpful', { id, on }); r.helpful = d.helpful; }
+      catch (e) { rv.voted = before[0]; r.helpful = before[1]; toast(e.code === 'own_review' ? 'You can’t vote for your own review.' : 'That didn’t save. Try again.'); }
+      renderReviews();
+    });
+  }
+
+  function bindProduct() {
+    const form = $('#pForm');
+    form.addEventListener('submit', e => e.preventDefault());
+    form.addEventListener('change', e => {
+      const t = e.target, p = pdp.pick; if (!p) return;
+      if (t.name === 'psize') { p.size = sizesOf(pdp.it).find(z => z.id === t.value) || p.size; picked('size'); }
+      else if (t.name === 'ptype') { p.mat = t.value; const c = coloursOf(pdp.it, p.mat); if (!c.some(x => x.id === p.colour)) p.colour = c[0].id; picked('type'); }
+      else if (t.name === 'pcolour') { p.colour = t.value; picked('colour'); }
+      else if (t.id === 'pQty') { t.value = p.qty; }
+    });
+    $('#pQty').addEventListener('input', e => { const n = parseInt(e.target.value, 10); if (n >= 1) { pdp.pick.qty = Math.min(100, n); renderPick(); } });
+    $('#pPin').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); if (e.target.value.length === 6) store.set('extrudo.pin', e.target.value); renderShip(pickPrice(pdp.it, pdp.pick)); });
+    $('#view-product').addEventListener('click', e => {
+      const t = e.target, q = t.closest('[data-pqty]'), set = t.closest('[data-pset]');
+      if (t.closest('[data-shop-retry]')) { shop.error = false; loadShop(); renderProduct(); return; }
+      const crumb = t.closest('[data-crumb]'); if (crumb) { clearShopFilters(); state.shopF.cat = crumb.dataset.crumb; return; }
+      if (t.closest('[data-to-reviews]')) { e.preventDefault(); $('#reviews').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' }); return; }
+      if (q) { pdp.pick.qty = clamp(pdp.pick.qty + +q.dataset.pqty, 1, 100); $('#pQty').blur(); renderPick(); return; }
+      if (set) { pdp.pick.qty = +set.dataset.pset; renderPick(); return; }
+      if (t.closest('[data-3d]')) { set3d(true); return; }
+      if (t.closest('[data-pbuy]')) { addPick(); startCheckout(); return; }
+      if (t.closest('#pShare')) { shareProduct(); return; }
+      if (t.closest('#pOwn')) { const p = pdp.pick; openShopItem(pdp.it.key, { material: p.mat, colour: p.colour, scale: p.size.scale, qty: p.qty }); return; }
+      if (t.closest('[data-rv-write]')) { startReview(); return; }
+      if (t.closest('[data-rv-retry]')) { rv.error = false; loadReviews(rv.key); return; }
+      const st = t.closest('[data-rv-stars]'); if (st) { const n = +st.dataset.rvStars; rv.stars = rv.stars === n ? 0 : n; rv.shown = 6; renderReviews(); return; }
+      if (t.closest('[data-rv-more]')) { rv.shown += 6; renderReviews(); return; }
+      const h = t.closest('[data-rv-help]'); if (h) { voteHelpful(h.dataset.rvHelp); return; }
+      const ph = t.closest('[data-rv-photo]'); if (ph) { const [id, i] = ph.dataset.rvPhoto.split(':'), r = rv.list.find(x => x.id === id); openLightbox(r.photos.map(x => picUrl(x, 1600)), +i); return; }
+      const al = t.closest('[data-rv-all]'); if (al) { const ids = []; rv.list.forEach(r => (r.photos || []).forEach(x => ids.push(x))); openLightbox(ids.map(x => picUrl(x, 1600)), +al.dataset.rvAll); }
+    });
+    $('#view-product').addEventListener('change', e => { if (e.target.id === 'rvSort') { rv.sort = e.target.value; renderReviews(); } else if (e.target.id === 'rvPics') { rv.pics = e.target.checked; rv.shown = 6; renderReviews(); } });
+    document.addEventListener('click', e => { if (e.target.closest('[data-padd]')) { addPick(); toast(`Added ${pdp.it.name} to your cart.`, 'View cart', () => { location.hash = '#cart'; }); } });
+
+    // Card videos play while the pointer is on the card
+    const over = (e, on) => { const c = e.target.closest && e.target.closest('.scard[data-video]'); if (!c || (e.relatedTarget && c.contains(e.relatedTarget))) return; playCard(c, on); };
+    if (matchMedia('(hover:hover)').matches) { document.addEventListener('mouseover', e => over(e, true)); document.addEventListener('mouseout', e => over(e, false)); }
+
+    // Picture viewer and review form
+    const box = $('#lightbox'), step = n => openLightbox(lb.list, (lb.i + n + lb.list.length) % lb.list.length);
+    box.addEventListener('click', e => { const n = e.target.closest('[data-lb]'); if (n) step(+n.dataset.lb); else if (e.target.tagName !== 'IMG') box.close(); });
+    box.addEventListener('keydown', e => { if (lb.list.length > 1 && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) step(e.key === 'ArrowRight' ? 1 : -1); });
+    const dlg = $('#rvDialog');
+    dlg.addEventListener('click', e => {
+      const t = e.target;
+      if (t.closest('[data-close]')) { dlg.close(); return; }
+      if (t.closest('[data-addphoto]')) { $('#rvFile').click(); return; }
+      const k = t.closest('[data-unkeep]'), u = t.closest('[data-unphoto]');
+      if (k) { rvForm.keep = rvForm.keep.filter(x => x !== k.dataset.unkeep); paintFormPhotos(); } else if (u) { rvForm.photos.splice(+u.dataset.unphoto, 1); paintFormPhotos(); }
+      else if (t.closest('#rvDel')) deleteReview();
+    });
+    $('#rvStars').addEventListener('change', e => { rvForm.stars = +e.target.value; paintFormStars(rvForm.stars); $('#rvErr').textContent = ''; });
+    $('#rvFile').addEventListener('change', async e => {
+      const files = Array.from(e.target.files); e.target.value = '';
+      for (const f of files) {
+        if (rvForm.keep.length + rvForm.photos.length >= 4) { $('#rvErr').textContent = 'You can add up to 4 photos.'; break; }
+        try { rvForm.photos.push(await shrinkPhoto(f)); paintFormPhotos(); } catch (x) { $('#rvErr').textContent = `${f.name} couldn’t be read. Try a JPG or PNG photo.`; }
+      }
+    });
+    $('#rvForm').addEventListener('submit', e => { e.preventDefault(); sendReview(); });
+    // The bottom bar hides while the page's own Add to cart button is on screen
+    if ('IntersectionObserver' in window) new IntersectionObserver(en => $('#pbar').classList.toggle('off', en[0].isIntersecting), { threshold: 0.6 }).observe($('#pAct'));
+  }
+
   /* ---------- Modal ---------- */
   const DEFAULT_REASON = { login: LIVE ? 'Sign in with Google to check out and follow your orders.' : 'Log in to check out and see your orders.', signup: 'An account keeps your cart, addresses and orders together.' };
   function openModal(pane, reason) {
@@ -3042,6 +3976,12 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
   }
 
   /* ---------- Cart ---------- */
+  // The line that describes a cart item, also used in the order: Shop items name their size and SKU.
+  function specOf(it, dims) {
+    if (!it.sku) return specLine(it.opts, dims);
+    const o = it.opts, size = it.sizeName ? `${it.sizeName} size${o.scale !== 100 ? ` (${o.scale}%)` : ''}, ` : '';
+    return size + specLine(Object.assign({}, o, { scale: it.sizeName ? 100 : o.scale }), dims) + `. SKU ${it.sku}`;
+  }
   function specLine(o, dims) {
     const q = qualOf(o.quality);
     return `${matOf(o.material).label} in ${colourById(o.colour).name.replace(' (PETG only)', '')}, ${q.label} (${q.layer.toFixed(2)} mm), ${fmtNum(o.infill)}% infill`
@@ -3071,6 +4011,12 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
     return '<dl class="rows">' + rows.map(r => `<dt>${esc(r[0])}</dt><dd>${signed(r[1])}</dd>`).join('') + '</dl>';
   }
 
+  function cartLink(it) {
+    const x = it.shopKey && (shop.items || []).find(i => i.key === it.shopKey);
+    if (!x) return esc(it.name);
+    const size = sizesOf(x).find(z => z.name === it.sizeName) || defaultPick(x).size;
+    return `<a href="${esc(productHash(x, { size, mat: matOf(it.opts.material).key, colour: it.opts.colour }))}">${esc(it.name)}</a>`;
+  }
   function renderCart() {
     const box = $('#cartBody'), items = getCart();
     if (!items.length) {
@@ -3080,7 +4026,7 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
     const t = cartTotals(items, '');
     const list = t.lines.map(({ it, pr }) => `<article class="item" data-id="${it.id}">
         <div class="thumb">${it.thumb ? `<img src="${it.thumb}" alt="">` : `<span class="thumb-fallback">${esc(it.name.charAt(0))}</span>`}</div>
-        <div><div class="item-name">${esc(it.name)}</div><p class="item-spec">${esc(specLine(it.opts, pr.dims))}</p>
+        <div><div class="item-name">${cartLink(it)}</div><p class="item-spec">${esc(specOf(it, pr.dims))}</p>
           <div class="item-ctrl"><div class="stepper sm" role="group" aria-label="Quantity of ${esc(it.name)}"><button type="button" data-qty="-1" aria-label="One fewer">−</button><span>${it.opts.qty}</span><button type="button" data-qty="1" aria-label="One more">+</button></div><button type="button" class="btn text sm" data-remove>Remove</button></div></div>
         <div class="item-price">${inr(pr.total)}${pr.qty > 1 ? `<small>${inr(pr.total / pr.qty)} each</small>` : ''}${pr.discount ? `<small>${fmtNum(pr.disc.pct)}% off for ${pr.disc.min}+</small>` : ''}</div>
       </article>`).join('');
@@ -3283,7 +4229,7 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
   function buildOrder(t, utr) {
     return {
       id: state.co.ref, created: Date.now(), utr, status: 'Payment being checked',
-      items: t.lines.map(({ it, pr }) => ({ name: it.name, qty: pr.qty, spec: specLine(it.opts, pr.dims), total: pr.total, shopKey: it.shopKey || null })),
+      items: t.lines.map(({ it, pr }) => ({ name: it.name, qty: pr.qty, spec: specOf(it, pr.dims), total: pr.total, shopKey: it.shopKey || null })),
       subtotal: t.subtotal, setup: t.setup, topUp: t.topUp,
       shipping: t.ship ? { label: `${t.ship.count > 1 ? t.ship.count + ' boxes' : '1 box'} up to ${t.ship.box.cm.join(' × ')} cm`, amount: t.ship.boxAmount, remote: t.ship.remote } : null,
       total: t.total, address: state.co.address, arriveBy: t.arrive ? t.arrive.getTime() : null
@@ -3306,7 +4252,7 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
     const t = cartTotals(getCart(), state.co.address.pin);
     const order = {
       id: state.co.ref, created: Date.now(), utr, status: 'Payment being checked',
-      items: t.lines.map(({ it, pr }) => ({ name: it.name, qty: pr.qty, spec: specLine(it.opts, pr.dims), total: pr.total, shopKey: it.shopKey || null })),
+      items: t.lines.map(({ it, pr }) => ({ name: it.name, qty: pr.qty, spec: specOf(it, pr.dims), total: pr.total, shopKey: it.shopKey || null })),
       subtotal: t.subtotal, setup: t.setup, topUp: t.topUp,
       shipping: t.ship ? { label: `${t.ship.count > 1 ? t.ship.count + ' boxes' : '1 box'} up to ${t.ship.box.cm.join(' × ')} cm`, amount: t.ship.boxAmount, remote: t.ship.remote } : null,
       total: t.total, address: state.co.address, arriveBy: t.arrive ? t.arrive.getTime() : null
@@ -3396,12 +4342,14 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
   function liveOrderCard(o) {
     const items = String(o.items || '').split('\n').filter(Boolean);
     const files = items.length ? (o.files >= items.length ? 'All model files received.' : `${o.files || 0} of ${items.length} model files received.`) : '';
+    const rate = (o.review || []).map(k => (shop.items || []).find(x => x.key === k)).filter(Boolean);
     const notes = [o.tracking ? `Tracking number ${esc(o.tracking)}.` : '', o.expected ? `Expected by ${esc(fmtDay(new Date(o.expected)))}.` : '', files].filter(Boolean).join(' ');
     return `<article class="q">
         <div class="q-top"><div><div class="q-name">Order ${esc(o.id)}</div><div class="q-meta">${o.placedAt ? 'Placed ' + fmtDate(o.placedAt) + ', ' : ''}${o.pieces} ${o.pieces > 1 ? 'pieces' : 'piece'}</div></div><div class="q-total">${inr(o.total || 0)}</div></div>
         ${notes ? `<p class="q-spec">${notes}</p>` : ''}
         <div class="q-foot"><div class="status-row"><span class="badge${o.payment === 'Paid' ? ' ok' : ''}">${esc(o.payment || 'Payment being checked')}</span><span class="badge muted">${esc(o.status || 'New')}</span></div><span class="q-meta">UPI reference ${esc(o.utr || '')}</span></div>
         <details><summary>Items</summary><ul class="mini">${items.map(i => `<li><span>${esc(i)}</span></li>`).join('')}</ul></details>
+        ${rate.length ? `<div class="q-rate">${rate.map(x => `<a class="btn ghost sm" href="${productHash(x)}?review=1">Review ${esc(x.name)}</a>`).join('')}</div>` : ''}
       </article>`;
   }
   function renderLiveOrders(box) {
@@ -3544,35 +4492,47 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
   }
 
   /* ---------- Routing ---------- */
-  const VIEWS = ['estimate', 'shop', 'cart', 'checkout', 'orders'];
+  const VIEWS = ['estimate', 'shop', 'product', 'cart', 'checkout', 'orders'];
   function rerenderView() {
     if (state.view === 'shop') renderModels();
+    else if (state.view === 'product') renderProduct();
     else if (state.view === 'cart') renderCart();
     else if (state.view === 'checkout') renderCheckout();
     else if (state.view === 'orders') renderOrders();
   }
   function route() {
     const h = location.hash.replace('#', '');
-    if (h === 'models') { location.replace('#shop'); return; }
-    let v = VIEWS.indexOf(h) >= 0 ? h : 'estimate';
+    if (h === 'models' || h === 'product') { location.replace('#shop'); return; }
+    let v = /^shop\/./.test(h) ? 'product' : VIEWS.indexOf(h) >= 0 ? h : 'estimate';
+    if (v === 'product' && !LIVE) v = 'shop';
     if (v === 'checkout' && (!state.user || !getCart().length)) { location.hash = '#cart'; return; }
-    const changed = v !== state.view;
+    const from = state.view, was = pdp.it && pdp.it.key, changed = v !== state.view;
+    if (from === 'shop' && v === 'product') state.shopY = pageY;
     if (state.view === 'orders' && v !== 'orders') { state.justPlaced = null; state.justEmailed = null; state.justPaid = false; }
     state.view = v;
     $$('.view').forEach(s => { s.hidden = s.id !== 'view-' + v; });
-    const tab = v === 'checkout' ? 'cart' : v;
+    const tab = v === 'checkout' ? 'cart' : v === 'product' ? 'shop' : v;
     $$('.tabs a').forEach(a => { if (a.dataset.view === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     document.body.classList.toggle('on-estimate', v === 'estimate');
+    document.body.classList.toggle('on-product', v === 'product');
+    if (v !== 'product') { document.title = pageTitle(); pGallery.pause(); if (pViewer) pViewer.setVisible(false); $$('.scard.playing').forEach(c => playCard(c, false)); }
     setStage(stageView.mode);
     rerenderView();
     paintUploads();
     closeMenu();
-    if (changed && booted) window.scrollTo(0, 0);
+    if (!booted) return;
+    if (v === 'shop' && from === 'product' && state.shopY) window.scrollTo(0, state.shopY);
+    else if (changed || (v === 'product' && pdp.it && pdp.it.key !== was)) window.scrollTo(0, 0);
+    if (v === 'product' && (changed || (pdp.it && pdp.it.key !== was))) { if (pdp.mode === '3d' && pdp.geo) show3d(); $('#pName').focus({ preventScroll: true }); }
   }
+  // Where the Shop list was scrolled to, so Back returns there.
+  let pageY = 0;
+  window.addEventListener('scroll', () => { if (state.view === 'shop') pageY = window.scrollY; }, { passive: true });
 
   /* ---------- Events ---------- */
   function bind() {
     window.addEventListener('hashchange', route);
+    bindProduct();
 
     document.addEventListener('click', e => {
       const t = e.target;
@@ -3702,7 +4662,7 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
       if (e.target.closest('[data-shop-retry]')) { shop.error = false; loadShop(); renderModels(); return; }
       const c = e.target.closest('.card'); if (!c) return;
       if (c.hasAttribute('data-upload')) { fileIn.click(); return; }
-      if (c.dataset.shop) { openShopItem(c.dataset.shop); return; }
+      if (c.tagName === 'A') return;
       loadSample(c.dataset.sample); location.hash = '#estimate';
     });
     $('#shopOwner').addEventListener('click', e => {
@@ -3713,26 +4673,6 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
       if (rv) redoVideo(+rv.dataset.redoVideo);
     });
     $('#stageMode').addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (!b || b.disabled) return; stageView.userPicked = true; setStage(b.dataset.mode); });
-    $('#gallery').addEventListener('click', e => {
-      const t = e.target.closest('[data-pic]'), nav = e.target.closest('[data-step]');
-      if (t) galleryAt(+t.dataset.pic, true);
-      else if (nav) galleryAt(stageView.idx + +nav.dataset.step, true);
-      else if (e.target.closest('.g-slide:not(.video)') && (stageView.media || []).length > 1 && matchMedia('(hover:hover)').matches) galleryAt(stageView.idx + 1, true);
-    });
-    $('#gallery').addEventListener('keydown', e => {
-      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); galleryAt(stageView.idx + (e.key === 'ArrowRight' ? 1 : -1), true); }
-    });
-    // A video keeps quiet while the customer is on another page.
-    window.addEventListener('hashchange', () => { if (location.hash !== '#estimate') $$('#gallery video').forEach(v => { if (!v.paused) v.pause(); }); else if (!$('#gallery').hidden) galleryAt(stageView.idx, null); });
-    // Swiping on a phone moves the track; the slide that settles in view becomes the current one.
-    let swipeT = 0;
-    $('#gallery .g-track').addEventListener('scroll', e => {
-      clearTimeout(swipeT);
-      swipeT = setTimeout(() => {
-        const tr = e.target, i = Math.round(tr.scrollLeft / (tr.clientWidth || 1));
-        if (i !== stageView.idx) galleryAt(i, null);
-      }, 90);
-    }, { passive: true });
     // Shop pictures come from Google Drive; if one address fails, try Drive's other one.
     document.addEventListener('error', e => {
       const img = e.target;
@@ -3744,7 +4684,7 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
     // Cart
     $('#cartBody').addEventListener('click', e => {
       if (e.target.closest('#checkoutBtn')) {
-        requireLogin(LIVE ? 'Sign in with Google to check out. Your cart stays as it is.' : 'Log in to check out. Your cart stays as it is.', () => { state.co.step = 1; location.hash = '#checkout'; if (state.view === 'checkout') renderCheckout(); });
+        startCheckout();
         return;
       }
       const row = e.target.closest('[data-id]'); if (!row) return;

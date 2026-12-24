@@ -2,7 +2,7 @@
 
 Extrudo is a website for a 3D printing service in Gurgaon. Customers upload an STL file or pick a ready model, see the price change as they choose material, quality, infill and size, add several models to one cart, and pay by UPI at checkout.
 
-The whole site is one file, `index.html`. It needs no build step and no server.
+The site is one file, `index.html`, plus the product videos in `media/`. It needs no build step and no server.
 
 ## What it does
 
@@ -22,21 +22,49 @@ The "Update prices from sheet" button only appears when the site is opened insid
 
 The Shop tab on the website lists the shop's own designs from the **Shop** tab of the "Extrudo Pricing Controls" Google Sheet:
 
-- Each row is one design: Rank (lower shows first; rows without a rank follow in sheet order), Hide from website, Name, Category, Description, the Drive link of its STL file, and the colour to show it in. Columns H to K (Status, Size, Pictures, Website data) are filled in by the website. Two optional columns follow: **Print timelapse (Drive link)** and **Photo scenes**.
+- Each row is one design: Rank (lower shows first; rows without a rank follow in sheet order), Hide from website, Name, Category, Description, the Drive link of its STL file, and the colour to show it in. Columns H to K (Status, Size, Pictures, Website data) are filled in by the website. The optional columns after those are **Print timelapse (Drive link)**, **Photo scenes**, **Sizes**, **Types**, **Colours** and **Videos** (see Product pages).
 - To add or change a design, edit its row, then open the website's Shop page signed in with the owner's Google account and tap **Update shop**. The owner's browser reads each new or changed STL through the order script, renders three pictures in the chosen colour, makes a lighter 3D copy, works out the size, volume and surface area used for pricing, and saves them to Drive (Extrudo > Shop pictures, which anyone with the link can view, and Extrudo > Shop previews, which stays private). It then makes the AI photos and the video (below).
-- Each design's page shows its AI photos first, then its video, then the three rendered pictures. Customers swipe through them on a phone, or use the arrows and thumbnails on a computer. AI photos carry a small "AI-styled scene" label. Shop cards lead with the first AI photo and show the next picture when the pointer is over them.
+- Each design's page shows its main picture, then its video, then the rest (AI photos before the rendered pictures). Customers swipe through them on a phone, or use the arrows and thumbnails on a computer. AI photos carry a small "AI-styled scene" label. Shop cards lead with the first AI photo, and play the video when the pointer is over them; on a phone, the card nearest the middle of the screen plays. Nothing plays for visitors who asked their device for less motion or less data.
 - The **Settings** tab has a "3D spin on Shop items" tick box. Ticked, customers can turn Shop designs around in 3D: the script sends their browser the lighter copy. Unticked, they see pictures only and the script refuses to send any 3D data. The STL files themselves never leave Drive.
 - Shop orders need no upload: the order's Model files cell links straight to the design's STL.
 - The Shop page has filters in a side column (a "Filter and sort" sheet on phones): Category, from the Category column, with an icon picked from its name; price bands; size by the longest side; and "New this week". It also has search and sorting by Featured (Rank), Newest and price.
 - "New this week" and the Newest sort use the date a design first got its pictures. The order script remembers that date when pictures are made again, and sends it with the Shop list. If the script in use doesn't send it yet, those two options stay hidden.
 - Sheet changes (ranks, names, categories, the 3D setting, prices) reach the website within a minute.
 
+## Product pages
+
+Every design in the Shop tab has its own page, at a link like `extrudoindia.com/#shop/twist-pen-cup-3d54`. The four characters at the end are the design's code, so links keep working if you rename it. Each size, type and colour has its own SKU (`TPC-3D5-L-PETG-RED`) and its own link, and the SKU is written on the order.
+
+These columns of the Shop tab decide what a page offers. All are optional:
+
+- **Sizes:** `Small 75%, Regular 100%, Large 125%`, where 100% is the STL as it is. Leave it empty for exactly those three, or type `One size` for designs that must fit something. Sizes too big for the 256 mm bed are left out.
+- **Types:** the plastics it can be printed in, such as `PLA, PETG`. Empty means every Material row of the Prices tab.
+- **Colours:** such as `Fern green, Graphite`. Empty means all of them. The colour list itself is `COLOURS` in `index.html`.
+- **Videos:** your own videos of the design, as YouTube links or Drive links shared with "Anyone with the link", separated by commas. They come after the design's made video.
+
+Designs named alike before a comma, like "Gridfinity Bin, Small" and "Gridfinity Bin, Long", are shown as sizes of one product: each page links to the others.
+
+`SHOP_EXTRAS` in `index.html` holds the videos and sizes of the first eight designs, so their pages are complete even before the order script is updated. The sheet's columns win once the script sends them, and a video made by Update shop replaces the one in `media/`.
+
+## Customer reviews
+
+Customers who bought a design can review it on its page: stars, a headline, text and up to 4 photos. The order must be Paid, and its Order status Shipped or Delivered. The Orders page then shows a Review button for it. Each customer has one review per design, which they can edit or delete. Every review shown is from a verified buyer.
+
+Reviews are kept in a **Reviews** tab that the order script adds to the "Extrudo Customers and Orders" sheet with the first review, and you get an email about each new one. Reviews show straight away. In the Reviews tab you can:
+
+- type an answer in **Reply from Extrudo**, which shows under the review;
+- tick **Hide from website** for spam or abuse. Don't hide a review for being critical: India's standard for online reviews (IS 19000:2022) asks shops not to.
+
+Customers' email addresses and order numbers stay in the sheet. Review photos are made smaller in the customer's browser, which also removes any location saved in them, and are kept in Extrudo > Shop pictures.
+
+The order script needs updating once for reviews to work (Deploy, Manage deployments, pencil icon, Version: New version, Deploy). Until then, product pages say "No reviews yet" and leave out the button. The script also adds a "Shop items" column to the Orders tab, which it uses to check who bought what.
+
 ## AI photos and videos
 
 Update shop also makes, for each design:
 
 - **Four AI photos.** The browser renders a clean picture of the real 3D model, and the order script asks Google's Gemini image model to place that exact object in a real-looking scene: one that suits the category (a desk, a drawer, a balcony shelf, festive table), held in a hand, a close-up of the print layers, and sitting on a printer's build plate. The prompt includes the design's real size in mm so the scene is at a believable scale. Type your own ideas in the **Photo scenes** column, separated by semicolons; the first idea replaces the first scene, and so on. Changing an idea remakes only that photo.
-- **A 12-second video**, made in the owner's browser from the real 3D model and the AI photos, at no cost. It opens with the print building up on the bed, then a slow 360° spin, quick cuts through the photos on a 120 BPM beat (any 120 BPM song lines up in Instagram's editor), a closer spin, and ends on the main photo. If the row has a **Print timelapse** link (the Elegoo camera's timelapse, uploaded to your Drive, under 100 MB), the video opens with that instead. Each video is made twice: square for the website, and 9:16 for Reels. Both are in Extrudo > Shop pictures and linked in the Pictures column ("Video" and "Reel 9:16").
+- **A 12-second video**, made in the owner's browser from the real 3D model and the AI photos, at no cost. It opens with the print building up on the bed, then a slow 360° spin, quick cuts through the photos (or the design in four other colours, when there are no AI photos) on a 120 BPM beat (any 120 BPM song lines up in Instagram's editor), a closer spin, and ends on the main photo. If the row has a **Print timelapse** link (the Elegoo camera's timelapse, uploaded to your Drive, under 100 MB), the video opens with that instead. Each video is made twice: square for the website, and 9:16 for Reels. Both are in Extrudo > Shop pictures and linked in the Pictures column ("Video" and "Reel 9:16").
 
 The Shop tools box on the website (only the owner sees it) has a "Photos and videos" list: tap ↻ on any AI photo to make it again, or "Make the video again". A new STL or a new picture colour remakes everything for that design.
 

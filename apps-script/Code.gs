@@ -17,6 +17,10 @@
  * Script properties (GEMINI_API_KEY), it also makes AI photos of each design
  * in real-looking scenes. Run testAiPhotos once to check the key.
  *
+ * Customers who bought a Shop design can review it on its page once the order
+ * is Shipped or Delivered. Reviews are kept in a Reviews tab this script adds
+ * to the orders sheet (see the "Reviews" section below).
+ *
  * Orders placed without a UPI reference wait as "Awaiting payment" until the
  * Extrudo Pay app on the owner's phone reports the payment (see the
  * "Extrudo Pay" section below). Run setUpPaymentApp once to get its key.
@@ -71,6 +75,8 @@ const ORDERS = 'Orders';
 const FILES_COLUMN = 22;                    // column V, "Model files"
 const PAY_AMOUNT_COLUMN = 23;               // column W, "Pay amount (₹)": the total plus a few paise
 const AWAITING = 'Awaiting payment';        // Payment status while the checkout page waits
+const SHOP_ITEMS_COLUMN = 24;               // column X, the Shop designs in the order, so their buyers can review them
+const REVIEWS = 'Reviews';                  // customer reviews of Shop designs
 const PAYMENTS = 'Payments';                // log of every payment the phone app reports
 const MAX_REQUESTS_PER_10_MIN = 40;
 
@@ -80,6 +86,7 @@ function doGet(e) {
     if (action === 'shop') return json_(shopPublic_());
     if (action === 'preview') return json_(shopPreview_(String(e.parameter.key || '')));
     if (action === 'video') return json_(shopVideoBytes_(String(e.parameter.key || '')));
+    if (action === 'reviews') return json_(reviewsPublic_(String(e.parameter.key || '')));
   } catch (err) {
     console.error(err);
     return json_({ ok: false, error: 'server_error' });
@@ -117,6 +124,10 @@ function doPost(e) {
     if (body.action === 'orders') return json_(listOrders_(user));
     if (body.action === 'paymentStatus') return json_(paymentStatus_(user, body));
     if (body.action === 'submitUtr') return json_(locked_(function () { return submitUtr_(user, body); }));
+    if (body.action === 'reviewStatus') return json_(reviewStatus_(user, body));
+    if (body.action === 'reviewSave') return json_(reviewSave_(user, body));
+    if (body.action === 'reviewDelete') return json_(locked_(function () { return reviewDelete_(user, body); }));
+    if (body.action === 'reviewHelpful') return json_(locked_(function () { return reviewHelpful_(user, body); }));
     if (body.action === 'fileStart') return json_(fileStart_(user, body));
     if (body.action === 'fileChunk') return json_(fileChunk_(user, body));
     if (body.action === 'fileStatus') return json_(fileStatus_(user, body));
@@ -263,6 +274,10 @@ function addOrder_(user, o) {
   const total = amounts.reduce(function (t, n) { return t + n; }, 0);
   const payAmount = awaiting ? uniquePayAmount_(sh, total) : total;
   sh.getRange(row, PAY_AMOUNT_COLUMN).setValue(payAmount);
+  if (shopLinks.length) {
+    shopItemsColumn_(sh);
+    sh.getRange(row, SHOP_ITEMS_COLUMN).setValue(shopLinks.map(function (it) { return it.key; }).filter(function (k, i, all) { return all.indexOf(k) === i; }).join(', '));
+  }
 
   shopLinks.forEach(function (it) {
     addFileLink_(sh, row, 'Shop: ' + it.name, 'https://drive.google.com/file/d/' + it.file + '/view');
@@ -279,6 +294,14 @@ function addOrder_(user, o) {
   };
   notifyOwner_(mail);
   return { ok: true, id: id, customerEmailed: emailCustomerOrder_(mail) };
+}
+
+// Adds the "Shop items" column to the Orders tab the first time it's needed.
+function shopItemsColumn_(sh) {
+  const max = sh.getMaxColumns();
+  if (max < SHOP_ITEMS_COLUMN) sh.insertColumnsAfter(max, SHOP_ITEMS_COLUMN - max);
+  const head = sh.getRange(1, SHOP_ITEMS_COLUMN);
+  if (!String(head.getValue())) head.setValue('Shop items (used for reviews)');
 }
 
 // The order's details, read back from its row, in the shape the emails use.
@@ -364,7 +387,7 @@ function listOrders_(user) {
   const sh = sheet_(ORDERS);
   const last = lastRow_(sh);
   if (last < 2) return { ok: true, orders: [] };
-  const rows = sh.getRange(2, 1, last - 1, FILES_COLUMN).getValues();
+  const rows = sh.getRange(2, 1, last - 1, Math.min(SHOP_ITEMS_COLUMN, sh.getMaxColumns())).getValues();
   const iso = function (d) { return d instanceof Date ? d.toISOString() : ''; };
   const orders = rows
     .filter(function (r) { return String(r[3]).toLowerCase() === user.email && String(r[16]) !== AWAITING; })
@@ -373,7 +396,8 @@ function listOrders_(user) {
         id: String(r[0]), placedAt: iso(r[1]), items: String(r[7]), pieces: Number(r[8]) || 0,
         total: Number(r[14]) || 0, utr: String(r[15]), payment: String(r[16]), status: String(r[17]),
         expected: iso(r[18]), tracking: String(r[19]),
-        files: String(r[FILES_COLUMN - 1]).split('\n').filter(String).length
+        files: String(r[FILES_COLUMN - 1]).split('\n').filter(String).length,
+        review: canReview_(r) ? shopKeysOf_(r) : []
       };
     })
     .reverse()
@@ -686,12 +710,14 @@ function submitUtr_(user, body) {
 
 // Shop tab columns: Rank, Hide from website, Name, Category, Description,
 // STL file (Drive link), Picture colour, then four the website fills in:
-// Status, Size (mm), Pictures, Website data. Then two more you can fill in:
-// Print timelapse (Drive link) and Photo scenes (optional, separated by ;).
+// Status, Size (mm), Pictures, Website data. Then more you can fill in, all optional:
+// Print timelapse (Drive link), Photo scenes (separated by ;), and what the product
+// page offers: Sizes ("Small 75%, Regular 100%, Large 125%", or "One size"), Types
+// ("PLA, PETG"), Colours ("Fern green, Graphite") and Videos (Drive or YouTube links).
 const SHOP_TAB = 'Shop';
 const SETTINGS_TAB = 'Settings';
 const PRICES_TAB = 'Prices';
-const SHOP_COLS = 13;
+const SHOP_COLS = 17;
 
 // AI photos. Gemini places each Shop design in real-looking scenes, starting
 // from a clean picture the website renders of the real 3D model. Add your
@@ -737,7 +763,7 @@ function aiKey_() {
   return text_(PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY'), 200);
 }
 
-// One row of the Shop tab. Works whether or not the sheet has the two newer columns yet.
+// One row of the Shop tab. Works whether or not the sheet has the newer columns yet.
 function shopRowOf_(v, row) {
   let data = null;
   try { data = v[10] ? JSON.parse(String(v[10])) : null; } catch (err) { data = null; }
@@ -746,7 +772,8 @@ function shopRowOf_(v, row) {
     name: text_(v[2], 120), cat: text_(v[3], 40), desc: text_(v[4], 600),
     link: text_(v[5], 500), fileId: driveIdOf_(v[5]), colour: text_(v[6], 40),
     status: text_(v[7], 200), data: data,
-    lapseId: driveIdOf_(v[11]), lapseLink: text_(v[11], 500), sceneIdeas: text_(v[12], 1000)
+    lapseId: driveIdOf_(v[11]), lapseLink: text_(v[11], 500), sceneIdeas: text_(v[12], 1000),
+    sizes: text_(v[13], 300), types: text_(v[14], 200), colours: text_(v[15], 300), videos: text_(v[16], 1000)
   };
 }
 function shopValues_(sh, row, count) {
@@ -840,6 +867,7 @@ function shopData_() {
   const hit = cache.get('shop:data');
   if (hit) return JSON.parse(hit);
   const pricesTab = pricingTab_(PRICES_TAB);
+  const ratings = ratings_();
   const items = shopRows_()
     .filter(function (r) { return !r.hide && r.name && r.data && r.data.key && r.fileId && r.data.file === r.fileId; })
     .map(function (r, i) {
@@ -849,7 +877,9 @@ function shopData_() {
         dims: r.data.dims, vol: r.data.vol, area: r.data.area, pics: r.data.pics || [],
         scenes: (r.data.scenes || []).filter(String), video: r.data.video || '', vtype: r.data.vtype || '',
         preview: r.data.preview || '', file: r.fileId, rank: rank, order: i,
-        added: r.data.added || r.data.at || ''
+        added: r.data.added || r.data.at || '',
+        sizes: r.sizes, types: r.types, colours: r.colours, videos: r.videos,
+        rating: ratings[r.data.key] || null
       };
     });
   items.sort(function (a, b) {
@@ -867,12 +897,14 @@ function shopData_() {
 function shopPublic_() {
   const d = shopData_();
   return {
-    ok: true, spin: d.spin, prices: d.prices, at: d.at,
+    ok: true, spin: d.spin, prices: d.prices, at: d.at, reviews: true,
     items: d.items.map(function (it) {
       return {
         key: it.key, name: it.name, cat: it.cat, desc: it.desc, colour: it.colour, dims: it.dims, vol: it.vol, area: it.area,
         pics: it.pics, scenes: it.scenes || [], video: it.video || '', vtype: it.vtype || '',
-        spin: d.spin && !!it.preview, added: it.added || ''
+        spin: d.spin && !!it.preview, added: it.added || '',
+        sizes: it.sizes || '', types: it.types || '', colours: it.colours || '', videos: it.videos || '',
+        rating: it.rating || null
       };
     })
   };
@@ -1167,6 +1199,227 @@ function testAiPhotos() {
     return;
   }
   console.log('AI photos work, using ' + r.model + '. The picture was ' + Math.round(r.data.length * 0.75 / 1024) + ' KB. Open the website’s Shop page and tap Update shop.');
+}
+
+/* ---------- Reviews ---------- */
+
+// Only customers who bought a design can review it: the order must be Paid, and
+// Shipped or Delivered. Each customer has one review per design, which they can
+// change or delete. Reviews show on the website straight away.
+//
+// In the Reviews tab you can tick "Hide from website" for spam or abuse, and
+// type an answer in "Reply from Extrudo", which shows under the review. Both
+// reach the website within a minute. Email addresses never leave the sheet.
+const REVIEW_HEAD = ['Review ID', 'Date', 'Product key', 'Product', 'Stars', 'Title', 'Review', 'Name shown', 'Bought', 'Photos', 'Order', 'Email', 'Hide from website', 'Reply from Extrudo', 'Helpful votes'];
+const REVIEW_PHOTOS = 4;
+const REVIEW_PHOTO_BYTES = 800 * 1024;
+
+function reviewsSheet_(create) {
+  const ss = SpreadsheetApp.openById(SHEET_ID);
+  let sh = ss.getSheetByName(REVIEWS);
+  if (!sh && create) {
+    sh = ss.insertSheet(REVIEWS);
+    sh.getRange(1, 1, 1, REVIEW_HEAD.length).setValues([REVIEW_HEAD]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+    // Plain text, so a title like "5/5" isn't turned into a date.
+    [6, 7, 8, 9, 10, 14, 15].forEach(function (c) { sh.getRange(2, c, sh.getMaxRows() - 1, 1).setNumberFormat('@'); });
+    sh.setColumnWidth(7, 360);
+    sh.setColumnWidth(14, 260);
+  }
+  return sh;
+}
+
+// Text as the customer typed it, line breaks kept. A leading = + - or @ is escaped, so it's never a formula.
+function longText_(v, max) {
+  let s = String(v == null ? '' : v).replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000B-\u001F\u007F]/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, max);
+  if (/^[=+\-@]/.test(s)) s = "'" + s;
+  return s;
+}
+function unescape_(v) {
+  return String(v == null ? '' : v).replace(/^'(?=[=+\-@])/, '');
+}
+function idList_(v) {
+  return String(v || '').split(/[,\s]+/).filter(String);
+}
+
+function reviewRows_() {
+  const sh = reviewsSheet_(false);
+  if (!sh) return [];
+  const last = lastRow_(sh);
+  if (last < 2) return [];
+  return sh.getRange(2, 1, last - 1, REVIEW_HEAD.length).getValues().map(function (v, i) {
+    return {
+      row: i + 2, id: String(v[0]), at: v[1] instanceof Date ? v[1].toISOString() : '', key: String(v[2]), product: String(v[3]),
+      stars: Math.max(1, Math.min(5, Math.round(Number(v[4]) || 0))), title: unescape_(v[5]), text: unescape_(v[6]), name: unescape_(v[7]),
+      bought: String(v[8]), photos: idList_(v[9]), order: String(v[10]), email: String(v[11]).trim().toLowerCase(),
+      hide: v[12] === true || /^true$/i.test(String(v[12])), reply: unescape_(v[13]), votes: idList_(v[14])
+    };
+  }).filter(function (r) { return r.id && r.key; });
+}
+
+// The average and number of reviews of each design, for the Shop cards.
+function ratings_() {
+  const by = {};
+  try {
+    reviewRows_().forEach(function (r) {
+      if (r.hide) return;
+      const b = by[r.key] || (by[r.key] = { sum: 0, count: 0 });
+      b.sum += r.stars; b.count++;
+    });
+  } catch (err) { console.error('Ratings failed: ' + err); }
+  Object.keys(by).forEach(function (k) { by[k] = { avg: Math.round(by[k].sum / by[k].count * 10) / 10, count: by[k].count }; });
+  return by;
+}
+
+// The reviews of one design, as anyone visiting its page sees them.
+function reviewsPublic_(key) {
+  if (!/^[\w-]{6,40}$/.test(key)) return { ok: false, error: 'not_found' };
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get('rv:' + key);
+  if (hit) return JSON.parse(hit);
+  const out = {
+    ok: true,
+    reviews: reviewRows_().filter(function (r) { return r.key === key && !r.hide; }).reverse().slice(0, 300).map(function (r) {
+      return { id: r.id, at: r.at, stars: r.stars, title: r.title, text: r.text, name: r.name, bought: r.bought, photos: r.photos, reply: r.reply, helpful: r.votes.length };
+    })
+  };
+  try { cache.put('rv:' + key, JSON.stringify(out), SHOP_CACHE_SECONDS); } catch (err) { /* too big to keep; read fresh next time */ }
+  return out;
+}
+function reviewsChanged_(key) {
+  CacheService.getScriptCache().removeAll(['rv:' + key, 'shop:data']);
+}
+
+// An Orders row whose Shop designs can be reviewed: paid for, and on its way or delivered.
+function canReview_(r) {
+  return String(r[PAYMENT_COLUMN - 1]) === 'Paid' && /^(shipped|delivered)$/i.test(String(r[17]).trim());
+}
+// The Shop designs in an Orders row. Orders from before the "Shop items" column are matched by name.
+function shopKeysOf_(r) {
+  const keys = idList_(r[SHOP_ITEMS_COLUMN - 1]);
+  if (keys.length || String(r[7]).indexOf('Shop: ') < 0) return keys;
+  return shopData_().items.filter(function (it) { return ('\n' + r[7]).indexOf('\nShop: ' + it.name + ' ×') >= 0; }).map(function (it) { return it.key; });
+}
+// What the customer picked, from the order's line: "Regular size, PLA in Fern green".
+function boughtText_(lines, name) {
+  const line = String(lines).split('\n').filter(function (l) { return l.indexOf('Shop: ' + name + ' ×') === 0; })[0] || '';
+  const m = /× \d+: ((?:[^,]+ size(?: \([\d.]+%\))?, )?[^,]+ in [^,]+),/.exec(line);
+  return m ? text_(m[1].replace(/ \(\d+(?:\.\d+)?%\)/, ''), 120) : '';
+}
+// This customer's best order of one design: a reviewable one if there is one.
+function purchaseOf_(user, it) {
+  const sh = sheet_(ORDERS);
+  const last = lastRow_(sh);
+  if (last < 2) return null;
+  const rows = sh.getRange(2, 1, last - 1, Math.min(SHOP_ITEMS_COLUMN, sh.getMaxColumns())).getValues()
+    .filter(function (r) { return String(r[3]).toLowerCase() === user.email && String(r[PAYMENT_COLUMN - 1]) === 'Paid' && shopKeysOf_(r).indexOf(it.key) >= 0; });
+  if (!rows.length) return null;
+  const ready = rows.filter(canReview_);
+  const from = ready.length ? ready : rows, r = from[from.length - 1];
+  return { ready: !!ready.length, order: String(r[0]), bought: boughtText_(r[7], it.name) };
+}
+function shopItemByKey_(key) {
+  return shopData_().items.filter(function (x) { return x.key === String(key || ''); })[0] || null;
+}
+function voterId_(user) {
+  return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, 'helpful:' + user.id)).slice(0, 12);
+}
+
+// Whether the signed-in customer can review this design, their review if they wrote one, and the reviews they found helpful.
+function reviewStatus_(user, body) {
+  const it = shopItemByKey_(body.key);
+  if (!it) return { ok: false, error: 'not_found' };
+  const all = reviewRows_().filter(function (r) { return r.key === it.key; });
+  const mine = all.filter(function (r) { return r.email === user.email; })[0] || null;
+  const buy = purchaseOf_(user, it);
+  const me = voterId_(user);
+  return {
+    ok: true, can: !!(mine || (buy && buy.ready)), why: mine || (buy && buy.ready) ? '' : buy ? 'not_shipped' : 'not_bought',
+    mine: mine ? { id: mine.id, stars: mine.stars, title: mine.title, text: mine.text, name: mine.name, photos: mine.photos, hidden: mine.hide } : null,
+    voted: all.filter(function (r) { return r.votes.indexOf(me) >= 0; }).map(function (r) { return r.id; })
+  };
+}
+
+function isJpeg_(b) {
+  return b.length > 100 && (b[0] & 255) === 255 && (b[1] & 255) === 216 && (b[2] & 255) === 255;
+}
+
+// Adds the customer's review, or changes the one they already wrote.
+function reviewSave_(user, body) {
+  const it = shopItemByKey_(body.key);
+  if (!it) return { ok: false, error: 'not_found' };
+  const stars = Number(body.stars);
+  if (!(stars >= 1 && stars <= 5 && stars === Math.floor(stars))) return { ok: false, error: 'bad_stars' };
+  const own = function (r) { return r.key === it.key && r.email === user.email; };
+  const before = reviewRows_().filter(own)[0] || null;
+  const buy = purchaseOf_(user, it);
+  if (!before && !buy) return { ok: false, error: 'not_bought' };
+  if (!before && !buy.ready) return { ok: false, error: 'not_shipped' };
+
+  const keep = (Array.isArray(body.keep) ? body.keep : []).map(String).filter(function (id) { return before && before.photos.indexOf(id) >= 0; });
+  const fresh = (Array.isArray(body.photos) ? body.photos : []).slice(0, Math.max(0, REVIEW_PHOTOS - keep.length)).map(function (b) { return Utilities.base64Decode(String(b)); });
+  if (fresh.some(function (b) { return !isJpeg_(b) || b.length > REVIEW_PHOTO_BYTES; })) return { ok: false, error: 'bad_photo' };
+  const added = fresh.map(function (b, i) { return savePublic_(b, 'image/jpeg', 'Review photo, ' + (text_(it.name, 80) || 'Model') + ' ' + (i + 1) + '.jpg'); });
+
+  const title = longText_(String(body.title || '').replace(/\n/g, ' '), 100), text = longText_(body.text, 2000);
+  const name = longText_(String(body.name || user.name || '').replace(/\n/g, ' '), 40) || 'Extrudo customer';
+  let saved;
+  try { saved = locked_(function () {
+    const sh = reviewsSheet_(true);
+    const now = reviewRows_().filter(own)[0] || null;
+    const photos = keep.concat(added).join(', ');
+    if (now) {
+      sh.getRange(now.row, 2).setValue(new Date());
+      sh.getRange(now.row, 5, 1, 4).setValues([[stars, title, text, name]]);
+      sh.getRange(now.row, 10).setValue(photos);
+      trash_(now.photos.filter(function (id) { return keep.indexOf(id) < 0; }));
+      return { id: now.id, row: now.row, isNew: false };
+    }
+    const row = lastRow_(sh) + 1;
+    ensureRow_(sh, row);
+    const id = 'R' + Utilities.getUuid().replace(/-/g, '').slice(0, 10).toUpperCase();
+    sh.getRange(row, 1, 1, REVIEW_HEAD.length).setValues([[id, new Date(), it.key, it.name, stars, title, text, name, buy.bought, photos, buy.order, user.email, false, '', '']]);
+    sh.getRange(row, 13).insertCheckboxes();
+    return { id: id, row: row, isNew: true };
+  }); } catch (err) { trash_(added); throw err; }
+  reviewsChanged_(it.key);
+  if (saved.isNew) notifyReview_(it, stars, title, text, name, saved.row);
+  return { ok: true, id: saved.id };
+}
+
+function reviewDelete_(user, body) {
+  const r = reviewRows_().filter(function (x) { return x.key === String(body.key || '') && x.email === user.email; })[0];
+  if (!r) return { ok: false, error: 'not_found' };
+  reviewsSheet_(false).deleteRow(r.row);
+  trash_(r.photos);
+  reviewsChanged_(r.key);
+  return { ok: true };
+}
+
+// One "Helpful" vote per customer per review. Customers can't vote for their own.
+function reviewHelpful_(user, body) {
+  const r = reviewRows_().filter(function (x) { return x.id === String(body.id || ''); })[0];
+  if (!r) return { ok: false, error: 'not_found' };
+  if (r.email === user.email) return { ok: false, error: 'own_review' };
+  const me = voterId_(user);
+  const votes = r.votes.filter(function (v) { return v !== me; });
+  if (body.on) votes.push(me);
+  reviewsSheet_(false).getRange(r.row, 15).setValue(votes.join(', '));
+  CacheService.getScriptCache().remove('rv:' + r.key);
+  return { ok: true, helpful: votes.length };
+}
+
+// Tells you about each new review. A failed email never stops the review.
+function notifyReview_(it, stars, title, text, name, row) {
+  try {
+    const to = NOTIFY_EMAIL || Session.getEffectiveUser().getEmail();
+    if (!to) return;
+    const link = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/edit#gid=' + reviewsSheet_(false).getSheetId() + '&range=A' + row;
+    const plain = [stars + ' of 5 stars for ' + it.name + ', from ' + unescape_(name), '', unescape_(title), unescape_(text), '', 'It’s on the website now. Reply to it, or hide it if it’s spam, in the Reviews tab: ' + link];
+    MailApp.sendEmail({ to: to, name: 'Extrudo reviews', subject: 'New review: ' + stars + ' of 5 stars for ' + it.name, body: plain.join('\n') });
+  } catch (err) {
+    console.error('Review email failed: ' + err);
+  }
 }
 
 /* ---------- Model files ---------- */
