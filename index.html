@@ -75,7 +75,7 @@ h1,h2,h3{text-wrap:balance}
 @media (max-width:719px){
   .top-inner{grid-template-columns:1fr auto;grid-template-areas:"brand who" "nav nav";padding-bottom:6px}
   .brand{grid-area:brand}.who{grid-area:who}
-  .tabs{grid-area:nav;overflow-x:auto;margin:0 -6px}
+  .tabs{grid-area:nav;overflow-x:auto;margin:0 -6px;gap:2px;scrollbar-width:none}
 }
 
 /* Owner bar */
@@ -474,6 +474,9 @@ body::before{background:var(--bg)}
 .brand{font-stretch:100%;font-size:1.4rem;letter-spacing:-.02em}
 .brand svg{width:32px;height:32px}
 .tabs a{border-radius:999px;padding:9px 16px}
+@media (max-width:719px){.tabs a{padding:9px 10px}}
+@media (max-width:430px){.tabs a{padding:9px 6px;font-size:.94rem}}
+@media (max-width:389px){.tabs a{padding:9px 5px;font-size:.9rem}}
 .tabs a[aria-current="page"]{background:var(--accent-soft);box-shadow:none}
 .btn{border-radius:999px;padding:11px 20px;font-weight:700}
 .btn.sm{padding:7px 16px}
@@ -787,6 +790,31 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
 .p-pinrow input{width:160px;min-height:46px;padding:10px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);font-variant-numeric:tabular-nums}
 .p-ship p{margin:10px 0 0;color:var(--muted);line-height:1.5}
 .p-ship p strong{color:var(--ink)}
+#view-photo-lamp{padding-top:22px}
+@media (max-width:859px){#view-photo-lamp{padding-top:14px}}
+.l-stage{position:relative;aspect-ratio:1/1;border-radius:28px;overflow:hidden;background:#1B120C}
+.l-stage canvas{display:block;width:100%;height:100%}
+.l-stage.drop{outline:3px solid var(--ink);outline-offset:3px}
+.l-grab{position:absolute;touch-action:none;cursor:grab}
+.l-grab:active{cursor:grabbing}
+.l-grab:focus-visible{outline:3px solid #FFFFFF;outline-offset:-3px}
+.l-tag{position:absolute;left:16px;top:16px;margin:0;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.88);color:#2B2118;font-size:.84rem;font-weight:600;pointer-events:none}
+.l-views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:12px;padding:4px;border-radius:999px;background:var(--surface-2)}
+.l-views button{min-height:44px;padding:8px 6px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-weight:700;cursor:pointer}
+.l-views button:hover{color:var(--ink)}
+.l-views button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(43,33,24,.14)}
+.l-lead{margin:12px 0 0;max-width:34rem;line-height:1.55}
+.l-photo{margin:12px 0 0}
+.l-photo .help{margin:8px 0 0;text-align:center}
+.l-adjust{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:0 6px}
+.l-adjust label{font-weight:700}
+.l-adjust input{width:100%;min-height:44px;accent-color:var(--accent)}
+.l-msg{margin:8px 0 0;color:var(--muted);line-height:1.5;text-align:center}
+.l-msg.warn{color:var(--warn);font-weight:600}
+.l-msg:empty,.l-err:empty{display:none}
+.l-err{margin:12px 0 0;color:var(--danger);font-weight:600}
+.l-own{margin:12px 0 0}
+.l-own a{color:var(--ink);font-weight:700;text-underline-offset:3px}
 .p-info{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(360px,1fr);gap:48px;margin-top:64px;align-items:start}
 .p-info h2,.rv>h2,.p-more h2{margin:0 0 14px;font-size:1.6rem;line-height:1.1;font-weight:800;letter-spacing:-.02em}
 .p-info p{margin:0 0 12px;max-width:62ch;line-height:1.6}
@@ -926,6 +954,7 @@ a.card{color:var(--ink);text-decoration:none}
     <nav class="tabs" aria-label="Main">
       <a href="#estimate" data-view="estimate">Estimate</a>
       <a href="#shop" data-view="shop">Shop</a>
+      <a href="#photo-lamp" data-view="photo-lamp">Photo Lamp</a>
       <a href="#cart" data-view="cart">Cart<span class="count" id="cartCount" hidden></span></a>
       <a href="#orders" data-view="orders">Orders</a>
     </nav>
@@ -1147,6 +1176,7 @@ a.card{color:var(--ink);text-decoration:none}
 
           <fieldset class="p-pick" id="pSizeSet"><legend><b id="pSizeLabel">Size</b></legend>
             <div class="opts" id="pSizes"></div>
+            <p class="l-own" id="pPhotoLamp" hidden>Want your own photo in it? <a href="#photo-lamp">Make a Photo Lamp</a></p>
             <figure class="p-scale" id="pScale"></figure>
           </fieldset>
           <fieldset class="p-pick"><legend>Type of plastic <span id="pTypeName"></span></legend><div class="opts two-up" id="pTypes"></div></fieldset>
@@ -1183,6 +1213,64 @@ a.card{color:var(--ink);text-decoration:none}
       </section>
 
       <section class="p-more" id="pMore" aria-labelledby="pMoreT"><h2 id="pMoreT">More from the Shop</h2><div class="grid shop-grid" id="pMoreGrid"></div></section>
+    </div>
+  </section>
+
+  <section id="view-photo-lamp" class="view" hidden>
+    <div class="pdp">
+      <div class="p-media">
+        <div class="l-stage" id="lStage">
+          <canvas id="lCanvas" width="1000" height="1000" role="img" aria-label="The lamp with an example photo"></canvas>
+          <div class="l-grab" id="lGrab" tabindex="0" role="group" aria-label="Your photo in the lamp. Drag it, or use the arrow keys to move it and plus or minus to zoom." hidden></div>
+          <p class="l-tag" id="lTag">Example photo</p>
+          <div class="p-3d" id="l3d" hidden><div class="viewport" id="lViewport"></div><p class="p-3dnote" id="l3dNote">Drag to turn</p></div>
+        </div>
+        <div class="l-views" id="lViews" role="group" aria-label="See the lamp">
+          <button type="button" data-lview="on" aria-pressed="true">Light on</button>
+          <button type="button" data-lview="off" aria-pressed="false">Light off</button>
+          <button type="button" data-lview="3d" aria-pressed="false">3D view</button>
+        </div>
+        <div class="l-photo" id="lPhoto">
+          <input type="file" id="lFile" accept="image/*" hidden>
+          <button type="button" class="btn primary lg wide" id="lAdd">Add your photo</button>
+          <p class="help" id="lHint">Close-ups with one clear face or pet work best.</p>
+          <div class="l-adjust" id="lAdjust" hidden>
+            <label for="lZoom">Zoom</label><input type="range" id="lZoom" min="100" max="400" step="1" value="100">
+            <button type="button" class="linkbtn" id="lChange">Change photo</button>
+          </div>
+          <p class="l-msg" id="lMsg" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <form class="p-buy" id="lForm" novalidate>
+        <h1 id="lName">Your photo, glowing in a lamp</h1>
+        <p class="l-lead">Add a photo and see it lit up straight away. We print it in white plastic, where the thin parts glow and the thick parts stay dark, and fit it into the lamp.</p>
+        <div class="p-price"><strong id="lPrice"></strong><span id="lPriceNote"></span></div>
+
+        <fieldset class="p-pick"><legend>Lamp</legend><div class="opts two-up" id="lShapes"></div></fieldset>
+        <fieldset class="p-pick"><legend><b id="lColLabel"></b> <span id="lColName"></span></legend><div class="swatches" id="lCols"></div></fieldset>
+
+        <div class="p-act">
+          <div class="stepper" role="group" aria-label="Quantity">
+            <button type="button" data-lqty="-1" aria-label="Fewer lamps">−</button>
+            <input id="lQty" type="number" inputmode="numeric" min="1" max="100" value="1" aria-label="Quantity">
+            <button type="button" data-lqty="1" aria-label="More lamps">+</button>
+          </div>
+          <button type="submit" class="btn ghost lg" id="lBuy">Add to cart</button>
+        </div>
+        <p class="l-err" id="lErr" aria-live="polite"></p>
+        <p class="help" id="lNote"></p>
+        <p id="lOwner" hidden><button type="button" class="linkbtn" id="lSave">Save the panel STL</button></p>
+      </form>
+    </div>
+
+    <div class="p-info">
+      <section aria-labelledby="lHowT"><h2 id="lHowT">Good to know</h2>
+        <p><strong>What you see is what we print.</strong> The preview is drawn from the same data as the print file, in the colours of our finished lamps. Your screen may still show it a little brighter or sharper than the real one.</p>
+        <p><strong>Your photo stays with you.</strong> It’s turned into a 3D panel here in your browser. When you order, we get the panel, not the photo.</p>
+        <p><strong>Use a photo you’re allowed to print:</strong> your own, or one you have permission for.</p>
+      </section>
+      <section aria-labelledby="lSpecT"><h2 id="lSpecT">Details</h2><dl class="p-spec" id="lSpec"></dl></section>
     </div>
   </section>
 
@@ -2184,7 +2272,7 @@ a.card{color:var(--ink);text-decoration:none}
   function queueUploads(orderId, items) {
     uploads.justDone = null;
     // Shop designs are already in the shop's Drive, so only other models are sent.
-    const files = items.map((it, i) => ({ index: i, name: it.name, kind: it.source === 'upload' ? 'upload' : it.source === 'shop' ? 'shop' : 'sample', key: it.id, sampleId: it.sampleId || null, done: false }))
+    const files = items.map((it, i) => ({ index: i, name: it.name, kind: it.source === 'upload' || it.source === 'shop' || it.source === 'photo' ? it.source : 'sample', key: it.id, sampleId: it.sampleId || null, done: false }))
       .filter(f => f.kind !== 'shop');
     if (!files.length) return;
     uploads.list.push({ orderId, email: state.user.email, files });
@@ -2193,6 +2281,7 @@ a.card{color:var(--ink);text-decoration:none}
   }
   async function fileBlob(f) {
     if (f.kind === 'upload') { try { return (await idb.get(f.key)) || null; } catch (e) { return null; } }
+    if (f.kind === 'photo') { try { const d = await idb.get(f.key); return d ? panelStl(d) : null; } catch (e) { return null; } }
     const smp = SAMPLES.find(x => x.id === f.sampleId);
     return smp && smp.geo ? stlBlob(smp.geo) : null;
   }
@@ -2326,7 +2415,7 @@ a.card{color:var(--ink);text-decoration:none}
           try {
             await uploadOne(job, f, blob, b => { st.bytes = b; st.pct = Math.min(99, Math.floor(b / blob.size * 100)); paintUploads(); });
             f.done = true; st.state = 'done'; st.pct = 100; st.bytes = blob.size; finished++; saveUploads();
-            if (f.kind === 'upload') idb.del(f.key).catch(() => {});
+            if (f.kind === 'upload' || f.kind === 'photo') idb.del(f.key).catch(() => {});
           } catch (e) {
             st.state = e.code === 'not_signed_in' ? 'signin' : 'failed';
             st.code = (e.code || 'unknown') + (e.status ? ' ' + e.status : ''); st.detail = e.detail || '';
@@ -2401,6 +2490,7 @@ a.card{color:var(--ink);text-decoration:none}
           let right = '<span class="up-state">Waiting</span>', bar = '';
           if (f.done || st.state === 'done') right = '<span class="up-state ok">Uploaded</span>';
           else if (st.state === 'uploading') { right = `<span class="up-state" data-pct="${esc(k)}">${st.pct || 0}%</span>`; bar = `<div class="up-bar live"><i data-bar="${esc(k)}" style="width:${st.pct || 0}%"></i></div>`; }
+          else if (st.state === 'missing' && f.kind === 'photo') right = `<span class="up-state bad">Photo not in this browser <button type="button" class="btn ghost sm" data-relamp="${esc(k)}">Add it again</button></span>`;
           else if (st.state === 'missing') right = `<span class="up-state bad">Not in this browser <button type="button" class="btn ghost sm" data-refile="${esc(k)}">Choose file</button></span>`;
           else if (st.state === 'failed') { right = `<span class="up-state bad">Didn’t upload (${esc(st.code || 'unknown')}) <button type="button" class="btn ghost sm" data-retry>Try again</button></span>`; if (st.detail) bar = `<span class="help" style="grid-column:1/-1">${esc(st.detail)}</span>`; }
           else if (st.state === 'signin') right = '<span class="up-state bad">Sign in again</span>';
@@ -3311,7 +3401,7 @@ a.card{color:var(--ink);text-decoration:none}
     api('shopAdmin')
       .then(d => { state.isOwner = true; shop.admin = d; })
       .catch(e => { if (e.code === 'not_owner') state.isOwner = false; })
-      .finally(() => { state.ownerChecking = false; if (state.view === 'shop') renderOwnerPanel(); });
+      .finally(() => { state.ownerChecking = false; if (state.view === 'shop') renderOwnerPanel(); else if (state.view === 'photo-lamp') renderLamp(); });
   }
   const itemNeeds = i => !i.error && (i.need || (i.sceneTodo && i.sceneTodo.length) || i.needVideo);
   function renderOwnerPanel() {
@@ -3529,7 +3619,7 @@ a.card{color:var(--ink);text-decoration:none}
   const pdp = { it: null, pick: null, sig: '', slug: '', mode: 'pics', geo: null, geoKey: '', loading: false, seq: 0, ask3d: false };
   let pViewer = null;
   const onProduct = () => state.view === 'product';
-  const pageTitle = () => onProduct() && pdp.it ? `${pdp.it.name} | Extrudo` : 'Extrudo';
+  const pageTitle = () => onProduct() && pdp.it ? `${pdp.it.name} | Extrudo` : state.view === 'photo-lamp' ? 'Photo Lamp | Extrudo' : 'Extrudo';
   const can3d = it => !!(it && glOk && ((it.spin && shop.spin) || extrasOf(it).model));
   const pGallery = makeGallery($('#pGallery'), {
     active: () => onProduct() && pdp.mode === 'pics',
@@ -3580,6 +3670,7 @@ a.card{color:var(--ink);text-decoration:none}
     $('#pCrumbs').innerHTML = `<a href="#shop" data-crumb="all">Shop</a><i aria-hidden="true">/</i>${cat ? `<a href="#shop" data-crumb="${esc(cat.toLowerCase())}">${esc(cat)}</a><i aria-hidden="true">/</i>` : ''}<span aria-current="page">${esc(it.name)}</span>`;
     $('#pName').textContent = it.name;
     $('#pOwn').parentNode.hidden = !!baseOf(it).fixed;
+    $('#pPhotoLamp').hidden = !extrasOf(it).glow;
     $('#pMoreGrid').innerHTML = shopEntries().filter(e => e.id !== it.key).sort((a, b) => (b.cat === cat) - (a.cat === cat) || a.order - b.order).slice(0, 4).map(shopCardHtml).join('');
     $('#pMore').hidden = shop.items.length < 2;
     watchCards($('#pMoreGrid'));
@@ -3770,6 +3861,344 @@ a.card{color:var(--ink);text-decoration:none}
     const it = pdp.it, url = location.origin + location.pathname + productHash(it, pdp.pick);
     if (navigator.share && coarse) { try { await navigator.share({ title: it.name, text: `${it.name} from Extrudo`, url }); } catch (e) {} return; }
     try { await navigator.clipboard.writeText(url); toast('Link copied.'); } catch (e) { toast('Copy the link from your browser’s address bar.'); }
+  }
+
+  /* ---------- Photo Lamp: a customer's photo as a lithophane panel ---------- */
+  // Both lamps are the frame and stand of the dog lamps in the Shop, and cost the same as them (see `key`).
+  // `pane` is the picture area in mm, `t` the thinnest and thickest white plastic in it, and `at` where the
+  // picture sits in the 1000 px pictures in media/photo-lamp: left, top, width, height.
+  const LAMPS = {
+    framed: {
+      name: 'Photo Lamp, Framed', label: 'Framed', code: 'F', key: 'a7c41f0e52b9', price: 1099, part: 'Frame colour',
+      base: { vol: 219155.9, area: 147713.2, dims: [114, 41.9, 149] }, model: 'media/dog-lamp-framed.bin',
+      pane: [102, 139], t: [0.6, 2.2], clip: 2, at: [239.8, 132.7, 520.4, 709.2], glow: { w: 102, h: 139, y: 74.5, z: 18.75 },
+      specs: [['Photo panel', '108 × 145 mm, white PLA'], ['Light', 'Warm white LED, spread by a white diffuser']]
+    },
+    round: {
+      name: 'Photo Lamp, Round', label: 'Round', code: 'R', key: 'c58a27f1d0e4', price: 849, part: 'Stand colour',
+      base: { vol: 210193.5, area: 97909.1, dims: [132, 62.5, 129] }, model: 'media/dog-lamp-round.bin',
+      pane: [108, 108], t: [0.8, 3], clip: 1.6, at: [193.2, 170.5, 613.6, 613.6], cut: 784, glow: { r: 59, y: 66, z: 20.1 },
+      specs: [['Photo disc', '120 mm across, white PLA'], ['Light', 'Warm white LED']]
+    }
+  };
+  const PANEL_STEP = 0.36;   // mm between points: about what a 0.4 mm nozzle can print
+  const RIM = 118 / 108;     // the round picture with the part of its rim that shows
+  const LAMP_EXAMPLE = 'media/dog-lamp-smiling-glow.jpg';
+  const lamp = { img: null, own: false, w: 0, h: 0, zoom: 1, x: 0, y: 0, shape: 'framed', colour: 'graphite', qty: 1, view: 'on', tone: null, soft: false, redo: null, busy: false, queued: false, pics: new Map(), geos: new Map(), tex: null, glKey: '' };
+  let lViewer = null;
+  const lampPane = document.createElement('canvas'), lampWork = document.createElement('canvas');
+  const lampOf = () => LAMPS[lamp.shape];
+  const lampBase = L => {
+    const it = (shop.items || []).find(i => i.key === L.key);
+    return Object.assign({}, L.base, { fixed: (it && baseOf(it).fixed) || L.price });
+  };
+  const lampOpts = () => Object.assign(baseOpts(), { material: P.materials.PLA ? 'PLA' : P.firstMat, colour: lamp.colour, qty: lamp.qty });
+  const lampSku = () => ['PHL', lampOf().code, matOf(lampOpts().material).key.replace(/\W/g, ''), colourById(lamp.colour).code].join('-');
+
+  // How light the photo is at each point of the panel, 0 to 255, evened out so faces keep their detail
+  // (contrast-limited histogram equalisation in 8 × 8 tiles, blended between tiles).
+  function lampTone(L) {
+    const w = Math.round(L.pane[0] / PANEL_STEP), h = Math.round(L.pane[1] / PANEL_STEP), n = w * h;
+    const k = Math.max(w / lamp.w, h / lamp.h) * lamp.zoom, mx = (lamp.w * k - w) / 2, my = (lamp.h * k - h) / 2;
+    lamp.x = clamp(lamp.x, -mx / w, mx / w); lamp.y = clamp(lamp.y, -my / h, my / h);
+    lampWork.width = w; lampWork.height = h;
+    const c = lampWork.getContext('2d', { willReadFrequently: true });
+    c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, w, h); c.imageSmoothingQuality = 'high';
+    c.drawImage(lamp.img, w / 2 - lamp.w * k / 2 + lamp.x * w, h / 2 - lamp.h * k / 2 + lamp.y * h, lamp.w * k, lamp.h * k);
+    const px = c.getImageData(0, 0, w, h).data, g = new Uint8Array(n), hist = new Uint32Array(256);
+    for (let i = 0, j = 0; i < n; i++, j += 4) { g[i] = (px[j] * 54 + px[j + 1] * 183 + px[j + 2] * 19) >> 8; hist[g[i]]++; }
+    let lo = 0, hi = 255, a = 0;
+    while (lo < 255 && (a += hist[lo]) < n * 0.005) lo++;
+    a = 0; while (hi > 0 && (a += hist[hi]) < n * 0.005) hi--;
+    const span = Math.max(48, hi - lo);
+    for (let i = 0; i < n; i++) g[i] = clamp((g[i] - lo) * 255 / span, 0, 255);
+    lamp.soft = lamp.own && k > 1.35;
+    if (!lamp.own) return { shape: lamp.shape, w, h, g };
+    const T = 8, tw = w / T, th = h / T, maps = [];
+    for (let ty = 0; ty < T; ty++) for (let tx = 0; tx < T; tx++) {
+      const x0 = Math.round(tx * tw), x1 = Math.round((tx + 1) * tw), y0 = Math.round(ty * th), y1 = Math.round((ty + 1) * th), m = (x1 - x0) * (y1 - y0);
+      const q = new Float32Array(256), top = Math.max(1, L.clip * m / 256); let over = 0;
+      for (let y = y0; y < y1; y++) for (let x = x0, i = y * w + x0; x < x1; x++, i++) q[g[i]]++;
+      for (let i = 0; i < 256; i++) if (q[i] > top) { over += q[i] - top; q[i] = top; }
+      const lut = new Float32Array(256); let run = 0;
+      for (let i = 0; i < 256; i++) { run += q[i] + over / 256; lut[i] = run * 255 / m; }
+      maps.push(lut);
+    }
+    const out = new Uint8Array(n);
+    for (let y = 0; y < h; y++) {
+      const fy = clamp(y / th - 0.5, 0, T - 1), ya = Math.floor(fy), yb = Math.min(T - 1, ya + 1), v = fy - ya;
+      for (let x = 0; x < w; x++) {
+        const fx = clamp(x / tw - 0.5, 0, T - 1), xa = Math.floor(fx), xb = Math.min(T - 1, xa + 1), u = fx - xa, i = y * w + x, q = g[i];
+        const e = (maps[ya * T + xa][q] * (1 - u) + maps[ya * T + xb][q] * u) * (1 - v) + (maps[yb * T + xa][q] * (1 - u) + maps[yb * T + xb][q] * u) * v;
+        out[i] = 255 * Math.pow(clamp(e, 0, 255) / 255, 1.15);
+      }
+    }
+    return { shape: lamp.shape, w, h, g: out };
+  }
+
+  // Colours measured in photos of the finished lamps, from the darkest plastic to the brightest.
+  const GLOW = [[40, 70, 34, 5], [71, 116, 64, 8], [107, 164, 99, 13], [127, 185, 121, 19], [159, 218, 154, 31], [178, 233, 175, 48], [196, 243, 195, 73], [220, 248, 221, 128], [240, 255, 240, 182]];
+  function glowTable(L) {   // for each tone, its thickness, the light that gets through, and so its colour
+    const tab = new Uint8Array(256 * 3);
+    for (let i = 0; i < 256; i++) {
+      const thick = L.t[0] + (1 - i / 255) * (L.t[1] - L.t[0]), l = 238 * Math.pow(Math.exp(-1.15 * (thick - L.t[0])), 0.4545);
+      let k = 1; while (k < GLOW.length - 1 && GLOW[k][0] < l) k++;
+      const a = GLOW[k - 1], b = GLOW[k], u = clamp((l - a[0]) / (b[0] - a[0]), 0, 1);
+      for (let m = 0; m < 3; m++) tab[i * 3 + m] = a[m + 1] + (b[m + 1] - a[m + 1]) * u;
+    }
+    return tab;
+  }
+  // The panel by itself, lit from behind or in daylight.
+  function paintPane(L, d, lit) {
+    const { w, h, g } = d, round = d.shape === 'round';
+    lampWork.width = w; lampWork.height = h;
+    const c = lampWork.getContext('2d', { willReadFrequently: true }), im = c.createImageData(w, h), p = im.data, tab = lit && glowTable(L);
+    for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) {
+      const j = i * 4;
+      if (lit) { const q = g[i] * 3; p[j] = tab[q]; p[j + 1] = tab[q + 1]; p[j + 2] = tab[q + 2]; }
+      else {   // the round panel shows its relief; the framed one shows its smooth side, so only a hint of the photo
+        const e = g[Math.max(0, y - 1) * w + Math.max(0, x - 1)] - g[Math.min(h - 1, y + 1) * w + Math.min(w - 1, x + 1)];
+        const v = round ? 224 + clamp(e * 0.5, -46, 26) : 231 - g[i] * 0.075 + clamp(e * 0.05, -4, 4);
+        p[j] = v; p[j + 1] = v - 4; p[j + 2] = v - 12;
+      }
+      p[j + 3] = 255;
+    }
+    c.putImageData(im, 0, 0);
+    const S = round ? 640 : 0, W = round ? S : 520, H = round ? S : 709, o = lampPane.getContext('2d');
+    lampPane.width = W; lampPane.height = H; o.imageSmoothingQuality = 'high';
+    if (!round) { o.drawImage(lampWork, 0, 0, W, H); return; }
+    o.fillStyle = lit ? '#B4690F' : '#EDE7DB'; o.fillRect(0, 0, W, H);
+    o.save(); o.beginPath(); o.arc(S / 2, S / 2, S / 2 / RIM, 0, 7); o.clip();
+    const q = S / RIM; o.drawImage(lampWork, (S - q) / 2, (S - q) / 2, q, q); o.restore();
+    o.lineWidth = 5; o.strokeStyle = lit ? 'rgba(96,50,6,.55)' : 'rgba(120,105,85,.4)';
+    o.beginPath(); o.arc(S / 2, S / 2, S / 2 / RIM + 1, 0, 7); o.stroke();
+  }
+  function lampPic(src) {
+    if (!lamp.pics.has(src)) lamp.pics.set(src, new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => { lamp.pics.delete(src); rej(new Error('pic')); }; i.src = src; }));
+    return lamp.pics.get(src);
+  }
+  // Draws at most once a frame, and never two at a time, so dragging stays smooth.
+  function drawLamp() {
+    if (lamp.busy) { lamp.queued = true; return; }
+    lamp.busy = true;
+    requestAnimationFrame(async () => {
+      try { await paintLamp(); } catch (e) { $('#lMsg').textContent = 'The preview didn’t load. Check your connection and reload the page.'; }
+      lamp.busy = false;
+      if (lamp.queued) { lamp.queued = false; drawLamp(); }
+    });
+  }
+  async function paintLamp() {
+    if (!lamp.img) { const i = await lampPic(LAMP_EXAMPLE); if (!lamp.img) { lamp.img = i; lamp.w = i.naturalWidth; lamp.h = i.naturalHeight; } }
+    const L = lampOf(), lit = lamp.view !== 'off', bg = await lampPic(`media/photo-lamp/${lamp.shape}-${lamp.colour}-${lit ? 'on' : 'off'}.jpg`);
+    if (L !== lampOf()) { lamp.queued = true; return; }
+    lamp.tone = lampTone(L); paintPane(L, lamp.tone, lit);
+    const c = $('#lCanvas').getContext('2d'), [x, y, w, h] = L.at, mid = x + w / 2, r = 335.2;
+    c.drawImage(bg, 0, 0, 1000, 1000);
+    c.save(); c.beginPath();
+    if (L.cut) { c.rect(0, 0, 1000, L.cut); c.clip(); c.beginPath(); c.arc(mid, y + h / 2, r, 0, 7); c.clip(); c.drawImage(lampPane, mid - r, y + h / 2 - r, r * 2, r * 2); }
+    else {
+      c.rect(x, y, w, h); c.clip(); c.drawImage(lampPane, x, y, w, h);
+      [[x, y, x, y + 16], [x, y, x + 12, y]].forEach(q => { const s = c.createLinearGradient(...q); s.addColorStop(0, 'rgba(25,12,2,.42)'); s.addColorStop(1, 'rgba(25,12,2,0)'); c.fillStyle = s; c.fillRect(x, y, w, h); });
+    }
+    c.restore();
+    if (lamp.view === '3d') showLamp3d();
+    const m = $('#lMsg');
+    m.classList.toggle('warn', lamp.own && lamp.soft);
+    m.textContent = !lamp.own ? '' : lamp.soft ? 'This part of the photo is small, so it will print soft. Zoom out or use a bigger photo.' : 'Drag the photo in the lamp to move it.';
+  }
+
+  async function showLamp3d() {
+    const L = lampOf(), key = lamp.shape + lamp.colour;
+    try {
+      if (!lViewer) { lViewer = makeViewer(true); if (!lViewer.init($('#lViewport'))) { lViewer = null; throw new Error('webgl'); } }
+      if (!lamp.geos.has(L.model)) {
+        const r = await fetch(L.model); if (!r.ok) throw new Error('model');
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute((await decodePreview(bytesToB64(new Uint8Array(await r.arrayBuffer())))).slice(), 3));
+        lamp.geos.set(L.model, prepare(g, true).geo);
+      }
+      if (lamp.view !== '3d' || L !== lampOf()) return;
+      if (lamp.tex) lamp.tex.dispose();
+      lamp.tex = new THREE.CanvasTexture(lampPane);
+      if (lamp.glKey !== key || !lamp.glow) {
+        lamp.glKey = key;
+        lamp.glow = new THREE.Mesh(L.glow.r ? new THREE.CircleGeometry(L.glow.r, 96) : new THREE.PlaneGeometry(L.glow.w, L.glow.h), new THREE.MeshBasicMaterial({ map: lamp.tex }));
+        lamp.glow.position.set(0, L.glow.y, L.glow.z);
+        lViewer.setModel(lamp.geos.get(L.model), false, colourById(lamp.colour), 1, lamp.glow);
+      } else { lamp.glow.material.map = lamp.tex; lamp.glow.material.needsUpdate = true; }
+      $('#l3dNote').textContent = 'Drag to turn';
+      lViewer.setVisible(state.view === 'photo-lamp');
+    } catch (e) { $('[data-lview="3d"]').hidden = true; setLampView('on'); }
+  }
+  function setLampView(v) {
+    lamp.view = v;
+    $$('[data-lview]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lview === v)));
+    $('#l3d').hidden = v !== '3d';
+    if (v === '3d') $('#l3dNote').textContent = 'Loading 3D…'; else if (lViewer) lViewer.setVisible(false);
+    drawLamp();
+  }
+
+  // The panel as a binary STL, lying flat. Framed: the smooth side is the front, so the picture is mirrored,
+  // and a 3 mm thick edge fits the frame's slot. Round: the relief is the front, inside a 5 mm thick rim.
+  function panelStl(d) {
+    const L = LAMPS[d.shape], round = d.shape === 'round';
+    const tone = (x, y) => {   // x and y in mm from the picture's top left corner
+      const u = clamp(x / L.pane[0] * d.w - 0.5, 0, d.w - 1), v = clamp(y / L.pane[1] * d.h - 0.5, 0, d.h - 1), a = Math.min(d.w - 2, Math.floor(u)), b = Math.min(d.h - 2, Math.floor(v)), i = b * d.w + a, p = u - a, q = v - b;
+      return (d.g[i] * (1 - p) + d.g[i + 1] * p) * (1 - q) + (d.g[i + d.w] * (1 - p) + d.g[i + d.w + 1] * p) * q;
+    };
+    const thick = (x, y) => L.t[0] + (1 - tone(x, y) / 255) * (L.t[1] - L.t[0]);
+    let C, R, at;
+    if (round) {
+      C = R = 335;
+      at = (i, j) => {   // a square grid pulled into a disc, so its outer rings are true circles
+        const a = 2 * j / (C - 1) - 1, b = 1 - 2 * i / (R - 1), big = Math.abs(a) > Math.abs(b);
+        const r = 60 * (big ? a : b), f = a === 0 && b === 0 ? 0 : big ? Math.PI / 4 * b / a : Math.PI / 2 - Math.PI / 4 * a / b, x = r * Math.cos(f), y = r * Math.sin(f), q = Math.abs(r);
+        const m = clamp((q - 53.2) / 1.2, 0, 1), rise = m * m * (3 - 2 * m), z = q >= 54.4 ? 5 : thick(x + 54, 54 - y) * (1 - rise) + 5 * rise;
+        return [x + 60, y + 60, q > 59.1 ? 5 - (q - 59.1) * 0.6 : z];
+      };
+    } else {
+      C = 301; R = 404;
+      at = (i, j) => {
+        const x = 108 * j / (C - 1), y = 145 * i / (R - 1), edge = x < 3 || x > 105 || y < 3 || y > 142;
+        return [108 - x, 145 - y, edge ? 3 : thick(x - 3, y - 3)];
+      };
+    }
+    const V = new Float32Array(R * C * 3);
+    for (let i = 0, k = 0; i < R; i++) for (let j = 0; j < C; j++, k += 3) { const q = at(i, j); V[k] = q[0]; V[k + 1] = q[1]; V[k + 2] = q[2]; }
+    const ring = [];
+    for (let j = 0; j < C; j++) ring.push(j);
+    for (let i = 1; i < R; i++) ring.push(i * C + C - 1);
+    for (let j = C - 2; j >= 0; j--) ring.push((R - 1) * C + j);
+    for (let i = R - 2; i > 0; i--) ring.push(i * C);
+    const n = (R - 1) * (C - 1) * 2 + ring.length * 3, buf = new ArrayBuffer(84 + n * 50), dv = new DataView(buf), head = 'Extrudo Photo Lamp panel, print in white at 100% infill';
+    for (let i = 0; i < head.length; i++) dv.setUint8(i, head.charCodeAt(i));
+    dv.setUint32(80, n, true);
+    let o = 84;
+    const tri = (ax, ay, az, bx, by, bz, cx, cy, cz) => {
+      const ux = bx - ax, uy = by - ay, uz = bz - az, wx = cx - ax, wy = cy - ay, wz = cz - az;
+      const nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx, l = Math.hypot(nx, ny, nz) || 1;
+      [nx / l, ny / l, nz / l, ax, ay, az, bx, by, bz, cx, cy, cz].forEach((v, i) => dv.setFloat32(o + i * 4, v, true));
+      o += 50;
+    };
+    const flip = !round;   // a mirrored picture runs the other way round
+    const face = (a, b, c, za, zb, zc) => { if (flip) { const t = b, z = zb; b = c; zb = zc; c = t; zc = z; } a *= 3; b *= 3; c *= 3; tri(V[a], V[a + 1], za ? 0 : V[a + 2], V[b], V[b + 1], zb ? 0 : V[b + 2], V[c], V[c + 1], zc ? 0 : V[c + 2]); };
+    for (let i = 0; i < R - 1; i++) for (let j = 0; j < C - 1; j++) { const a = i * C + j, b = a + 1, c = a + C, e = c + 1; if (Math.abs(V[a * 3 + 2] - V[e * 3 + 2]) <= Math.abs(V[b * 3 + 2] - V[c * 3 + 2])) { face(a, c, e); face(a, e, b); } else { face(a, c, b); face(b, c, e); } }
+    const mx = round ? 60 : 54, my = round ? 60 : 72.5;
+    ring.forEach((a, i) => {
+      const b = ring[(i + 1) % ring.length], A = a * 3, B = b * 3;
+      face(a, b, a, 0, 0, 1); face(b, b, a, 0, 1, 1);
+      if (flip) tri(mx, my, 0, V[B], V[B + 1], 0, V[A], V[A + 1], 0); else tri(mx, my, 0, V[A], V[A + 1], 0, V[B], V[B + 1], 0);
+    });
+    return new Blob([buf], { type: 'application/octet-stream' });
+  }
+
+  async function lampFile(file) {
+    if (!file) return;
+    $('#lErr').textContent = '';
+    try {
+      let b;
+      try { b = await createImageBitmap(file); }
+      catch (e) { const u = URL.createObjectURL(file); try { b = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = u; }); } finally { setTimeout(() => URL.revokeObjectURL(u), 5000); } }
+      const k = Math.min(1, 2200 / Math.max(b.width, b.height)), c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(b.width * k)); c.height = Math.max(1, Math.round(b.height * k));
+      const x = c.getContext('2d'); x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(b, 0, 0, c.width, c.height);
+      Object.assign(lamp, { img: c, w: c.width, h: c.height, own: true, zoom: 1, x: 0, y: 0 });
+      if (lamp.view === 'off') setLampView('on');
+      renderLamp();
+    } catch (e) { $('#lErr').textContent = 'This picture didn’t open. Save it as a JPG, or take a screenshot of it, then try again.'; }
+  }
+
+  function renderLamp() {
+    const L = lampOf(), e = priceItem(lampBase(L), lampOpts()), col = colourById(lamp.colour);
+    $('#lPrice').textContent = inr(e.total / e.qty);
+    $('#lPriceNote').textContent = e.qty > 1 ? `each, ${inr(e.total)} for ${e.qty}` : 'per lamp';
+    const a = document.activeElement, keep = a && a.closest && a.closest('#lForm') && a.type === 'radio' ? [a.name, a.value] : null;
+    $('#lShapes').innerHTML = Object.keys(LAMPS).map(k => { const x = LAMPS[k]; return `<label class="opt"><input type="radio" name="lshape" value="${k}"${k === lamp.shape ? ' checked' : ''}><span><b>${x.label}</b><small>${x.base.dims.map(Math.round).join(' × ')} mm</small><em>${inr(priceItem(lampBase(x), Object.assign(lampOpts(), { qty: 1 })).total)}</em></span></label>`; }).join('');
+    $('#lCols').innerHTML = COLOURS.filter(c => !c.petgOnly).map(c => `<label class="swatch" title="${esc(c.name)}"><input type="radio" name="lcolour" value="${c.id}" aria-label="${esc(c.name)}"${c.id === lamp.colour ? ' checked' : ''}><span style="--c:${c.hex}"></span></label>`).join('');
+    if (keep) { const r = $(`#lForm input[name="${keep[0]}"][value="${keep[1]}"]`); if (r) r.focus({ preventScroll: true }); }
+    $('#lColLabel').textContent = L.part; $('#lColName').textContent = col.name;
+    if (document.activeElement !== $('#lQty')) $('#lQty').value = lamp.qty;
+    $('#lAdd').hidden = lamp.own; $('#lHint').hidden = lamp.own; $('#lAdjust').hidden = !lamp.own; $('#lTag').hidden = lamp.own; $('#lGrab').hidden = !lamp.own;
+    $('#lZoom').value = Math.round(lamp.zoom * 100);
+    const g = $('#lGrab').style, [x, y, w, h] = L.at; g.left = x / 10 + '%'; g.top = y / 10 + '%'; g.width = w / 10 + '%'; g.height = (L.cut ? L.cut - y : h) / 10 + '%';
+    $('#lCanvas').setAttribute('aria-label', `The ${L.label.toLowerCase()} lamp in ${col.name} with ${lamp.own ? 'your photo' : 'an example photo'}`);
+    const buy = $('#lBuy'), redo = lamp.redo && lamp.redo.slice(0, lamp.redo.lastIndexOf(':'));
+    buy.textContent = redo ? 'Send this photo' : 'Add to cart';
+    buy.classList.toggle('primary', lamp.own); buy.classList.toggle('ghost', !lamp.own);
+    $('#lNote').textContent = redo ? `For your order ${redo}. Pick the same lamp you ordered.`
+      : `Made in about ${Math.ceil(e.hours * e.qty / P.hoursPerDay) + 1} days, then ${P.transit.ncr} days to Delhi NCR or ${P.transit.india} to the rest of India. The ${inr(P.setup)} setup fee and shipping are added once in your cart.`;
+    $('#lSpec').innerHTML = [['SKU', lampSku()], ['Size', `${fmtDims(L.base.dims)} (width × depth × height)`], ['Weight', `About ${Math.round(e.grams)} g`]].concat(L.specs, [[L.part, col.name], ['Made in', 'Gurgaon, India']]).map(r => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('');
+    $('#lOwner').hidden = !state.isOwner;   // the shop's owner can save the print file without ordering
+    if (state.user && state.isOwner === undefined) checkOwner();
+    drawLamp();
+  }
+
+  async function buyLamp() {
+    const err = $('#lErr');
+    if (!lamp.own) { err.textContent = 'Add your photo first.'; $('#lAdd').focus({ preventScroll: true }); $('#lPhoto').scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' }); return; }
+    err.textContent = '';
+    const L = lampOf(), id = uid('I'), d = lampTone(L), redo = lamp.redo;
+    if (LIVE) {
+      try { await idb.put(redo ? 'refile-' + redo : id, d); }
+      catch (e) { err.textContent = 'This browser can’t keep your photo, which happens in private windows. Open Extrudo in a normal window and try again.'; return; }
+    }
+    if (redo) {
+      const job = uploads.list.find(j => redo.indexOf(j.orderId + ':') === 0), f = job && job.files.find(x => upKey(job.orderId, x.index) === redo);
+      lamp.redo = null;
+      if (f) { f.key = 'refile-' + redo; f.started = false; delete f.url; saveUploads(); delete uploads.status[redo]; }
+      location.hash = '#orders'; runUploads(); return;
+    }
+    const t = document.createElement('canvas'), [x, y, w, h] = L.at, side = 840; t.width = t.height = 200;
+    if (lamp.view !== 'on') setLampView('on');
+    while (lamp.busy || lamp.queued) await new Promise(r => setTimeout(r, 20));
+    t.getContext('2d').drawImage($('#lCanvas'), x + w / 2 - side / 2, y + h / 2 - side / 2, side, side, 0, 0, 200, 200);
+    const cart = getCart();
+    cart.push({ id, name: L.name, source: 'photo', photo: lamp.shape, sampleId: null, shopKey: null, sku: lampSku(), base: Object.assign(lampBase(L), { leaky: false }), opts: lampOpts(), thumb: t.toDataURL('image/jpeg', 0.82), added: Date.now() });
+    setCart(cart);
+    toast(`Added ${L.name} to your cart.`, 'View cart', () => { location.hash = '#cart'; });
+  }
+
+  function bindLamp() {
+    const stage = $('#lStage'), grab = $('#lGrab'), pts = new Map(); let from = null;
+    const pick = () => $('#lFile').click(), zoomTo = z => { const n = clamp(z, 1, 4); lamp.x *= n / lamp.zoom; lamp.y *= n / lamp.zoom; lamp.zoom = n; $('#lZoom').value = Math.round(n * 100); drawLamp(); };
+    $('#lAdd').onclick = pick; $('#lChange').onclick = pick;
+    $('#lFile').onchange = e => { const f = e.target.files[0]; lampFile(f); e.target.value = ''; };
+    $('#lZoom').oninput = e => zoomTo(e.target.value / 100);
+    $('#lViews').onclick = e => { const b = e.target.closest('[data-lview]'); if (b) setLampView(b.dataset.lview); };
+    $('#lForm').onsubmit = e => { e.preventDefault(); buyLamp(); };
+    $('#lForm').addEventListener('change', e => {
+      if (e.target.name === 'lshape') lamp.shape = e.target.value;
+      else if (e.target.name === 'lcolour') lamp.colour = e.target.value;
+      else if (e.target.id === 'lQty') lamp.qty = clamp(Math.round(+e.target.value) || 1, 1, 100);
+      else return;
+      e.target.blur && e.target.id === 'lQty' && e.target.blur(); renderLamp();
+    });
+    $('#lForm').addEventListener('click', e => { const q = e.target.closest('[data-lqty]'); if (q) { lamp.qty = clamp(lamp.qty + +q.dataset.lqty, 1, 100); renderLamp(); } });
+    $('#lSave').onclick = () => { const a = document.createElement('a'), u = URL.createObjectURL(panelStl(lampTone(lampOf()))); a.href = u; a.download = `Photo panel ${lampOf().label.toLowerCase()}.stl`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 10000); };
+    // Drag to move, two fingers to zoom
+    const mid = () => { const a = Array.from(pts.values()); return { x: sum(a, p => p.x) / a.length, y: sum(a, p => p.y) / a.length, d: a.length > 1 ? Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1 : 0 }; };
+    const mark = () => { from = pts.size ? Object.assign(mid(), { lx: lamp.x, ly: lamp.y, z: lamp.zoom }) : null; };
+    grab.addEventListener('pointerdown', e => { pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { grab.setPointerCapture(e.pointerId); } catch (_) {} mark(); });
+    grab.addEventListener('pointermove', e => {
+      if (!pts.has(e.pointerId) || !from) return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const m = mid(), box = stage.clientWidth / 1000, L = lampOf(), pw = L.at[2] * box, ph = L.at[3] * box;
+      const z = from.d && m.d ? clamp(from.z * m.d / from.d, 1, 4) : lamp.zoom, s = z / from.z;
+      lamp.zoom = z; lamp.x = from.lx * s + (m.x - from.x) / pw; lamp.y = from.ly * s + (m.y - from.y) / ph;
+      $('#lZoom').value = Math.round(z * 100); drawLamp();
+    });
+    const end = e => { pts.delete(e.pointerId); mark(); };
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => grab.addEventListener(n, end));
+    grab.addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); zoomTo(lamp.zoom * Math.exp(-e.deltaY * 0.01)); }, { passive: false });
+    grab.addEventListener('keydown', e => {
+      const m = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      if (m) { lamp.x += m[0] * 0.02; lamp.y += m[1] * 0.02; drawLamp(); }
+      else if (e.key === '+' || e.key === '=') zoomTo(lamp.zoom * 1.08); else if (e.key === '-') zoomTo(lamp.zoom / 1.08); else return;
+      e.preventDefault();
+    });
+    // Drop a photo on the lamp
+    ['dragover', 'dragenter'].forEach(n => stage.addEventListener(n, e => { e.preventDefault(); stage.classList.add('drop'); }));
+    ['dragleave', 'drop'].forEach(n => stage.addEventListener(n, () => stage.classList.remove('drop')));
+    stage.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); lampFile(e.dataTransfer.files[0]); });
   }
 
   /* Videos on Shop cards: on hover with a mouse; on a phone, the card nearest the middle of the screen plays */
@@ -4029,6 +4458,7 @@ a.card{color:var(--ink);text-decoration:none}
   /* ---------- Cart ---------- */
   // The line that describes a cart item, also used in the order: Shop items name their size and SKU.
   function specOf(it, dims) {
+    if (it.photo) return `${it.photo === 'round' ? 'Stand' : 'Frame'} in ${colourById(it.opts.colour).name} ${matOf(it.opts.material).label}, photo panel in white ${matOf(it.opts.material).label} at 100% infill. ${fmtDims(dims)}. SKU ${it.sku}`;
     if (!it.sku) return specLine(it.opts, dims);
     const o = it.opts, size = it.sizeName ? `${it.sizeName} size${o.scale !== 100 ? ` (${o.scale}%)` : ''}, ` : '';
     return size + specLine(Object.assign({}, o, { scale: it.sizeName ? 100 : o.scale }), dims) + `. SKU ${it.sku}`;
@@ -4063,6 +4493,7 @@ a.card{color:var(--ink);text-decoration:none}
   }
 
   function cartLink(it) {
+    if (it.photo) return `<a href="#photo-lamp">${esc(it.name)}</a>`;
     const x = it.shopKey && (shop.items || []).find(i => i.key === it.shopKey);
     if (!x) return esc(it.name);
     const size = sizesOf(x).find(z => z.name === it.sizeName) || defaultPick(x).size;
@@ -4543,10 +4974,11 @@ a.card{color:var(--ink);text-decoration:none}
   }
 
   /* ---------- Routing ---------- */
-  const VIEWS = ['estimate', 'shop', 'product', 'cart', 'checkout', 'orders'];
+  const VIEWS = ['estimate', 'shop', 'product', 'photo-lamp', 'cart', 'checkout', 'orders'];
   function rerenderView() {
     if (state.view === 'shop') renderModels();
     else if (state.view === 'product') renderProduct();
+    else if (state.view === 'photo-lamp') renderLamp();
     else if (state.view === 'cart') renderCart();
     else if (state.view === 'checkout') renderCheckout();
     else if (state.view === 'orders') renderOrders();
@@ -4567,6 +4999,7 @@ a.card{color:var(--ink);text-decoration:none}
     document.body.classList.toggle('on-estimate', v === 'estimate');
     document.body.classList.toggle('on-product', v === 'product');
     if (v !== 'product') { document.title = pageTitle(); pGallery.pause(); if (pViewer) pViewer.setVisible(false); $$('.scard.playing').forEach(c => playCard(c, false)); }
+    if (lViewer) lViewer.setVisible(v === 'photo-lamp' && lamp.view === '3d');
     setStage(stageView.mode);
     rerenderView();
     paintUploads();
@@ -4584,6 +5017,7 @@ a.card{color:var(--ink);text-decoration:none}
   function bind() {
     window.addEventListener('hashchange', route);
     bindProduct();
+    bindLamp();
 
     document.addEventListener('click', e => {
       const t = e.target;
@@ -4596,6 +5030,8 @@ a.card{color:var(--ink);text-decoration:none}
       if (t.closest('[data-retry]')) runUploads();
       const rf = t.closest('[data-refile]');
       if (rf) { uploads.refile = rf.dataset.refile; $('#reFile').click(); }
+      const rl = t.closest('[data-relamp]');
+      if (rl) { lamp.redo = rl.dataset.relamp; location.hash = '#photo-lamp'; }
       if (t.closest('#syncBtn')) checkSheet();
       if (t.closest('#publishPrices')) publishPrices();
       if (t.closest('#cancelPrices')) { pendingRows = null; ownerMsg(''); }

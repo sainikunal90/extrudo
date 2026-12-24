@@ -53,6 +53,20 @@ The three lamps (Round, Smiling, With Collar) are complete products: picture, fr
 
 Their rows link to a plain 3D copy of the lamp, used only for size and weight. The files to print (frame body, back cap, diffuser sheet, round stand) are beside it in Drive. The picture panels are separate files.
 
+## Photo Lamp
+
+The Photo Lamp tab (`extrudoindia.com/#photo-lamp`) lets a customer put their own photo in the framed or the round lamp. They add a photo, drag and zoom it in a live preview, switch the light on and off or turn the lamp in 3D, pick a colour and add it to the cart.
+
+- **Print file:** the browser turns the photo into a panel that fits the lamp's existing parts, and sends it with the order as an STL, like any uploaded model (`EX….stl` in the STL files folder). The photo itself never leaves the customer's browser. Print the panel in white PLA at 100% infill with 0.12 mm layers, standing on its edge with a brim.
+  - Framed: 108 × 145 mm, 0.6 to 2.2 mm thick in the picture, with a 3 mm edge for the frame's slot. The smooth side faces out, so the picture is mirrored in the file.
+  - Round: a 120 mm disc, 0.8 to 3 mm thick in the picture, with a 5 mm rim. The relief side faces out.
+- **The other parts** (frame body, cap, diffuser, round stand) are the dog lamps' print files in Drive.
+- **Price:** the same as the dog lamps. Framed follows the "Smiling" row and round follows the "Round" row of the Shop tab, or `LAMPS` in `index.html` when those rows have no Set price.
+- **Preview:** drawn from the same data as the print file, in colours measured from photos of finished lamps (`GLOW` in `index.html`), on the pictures in `media/photo-lamp/`.
+- **For the owner:** signed in with the owner's Google account, the page also shows "Save the panel STL", for test prints.
+
+It works with the order script as it is, old or new.
+
 ## Customer reviews
 
 Customers who bought a design can review it on its page: stars, a headline, text and up to 4 photos. The order must be Paid, and its Order status Shipped or Delivered. The Orders page then shows a Review button for it. Each customer has one review per design, which they can edit or delete. Every review shown is from a verified buyer.
