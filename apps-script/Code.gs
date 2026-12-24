@@ -713,11 +713,12 @@ function submitUtr_(user, body) {
 // Status, Size (mm), Pictures, Website data. Then more you can fill in, all optional:
 // Print timelapse (Drive link), Photo scenes (separated by ;), and what the product
 // page offers: Sizes ("Small 75%, Regular 100%, Large 125%", or "One size"), Types
-// ("PLA, PETG"), Colours ("Fern green, Graphite") and Videos (Drive or YouTube links).
+// ("PLA, PETG"), Colours ("Fern green, Graphite") and Videos (Drive or YouTube links),
+// then Set price, for designs sold at a price of their own (a lamp with its light, say).
 const SHOP_TAB = 'Shop';
 const SETTINGS_TAB = 'Settings';
 const PRICES_TAB = 'Prices';
-const SHOP_COLS = 17;
+const SHOP_COLS = 18;
 
 // AI photos. Gemini places each Shop design in real-looking scenes, starting
 // from a clean picture the website renders of the real 3D model. Add your
@@ -773,7 +774,8 @@ function shopRowOf_(v, row) {
     link: text_(v[5], 500), fileId: driveIdOf_(v[5]), colour: text_(v[6], 40),
     status: text_(v[7], 200), data: data,
     lapseId: driveIdOf_(v[11]), lapseLink: text_(v[11], 500), sceneIdeas: text_(v[12], 1000),
-    sizes: text_(v[13], 300), types: text_(v[14], 200), colours: text_(v[15], 300), videos: text_(v[16], 1000)
+    sizes: text_(v[13], 300), types: text_(v[14], 200), colours: text_(v[15], 300), videos: text_(v[16], 1000),
+    price: Math.max(0, Math.round(Number(String(v[17]).replace(/[^0-9.]/g, '')) || 0))
   };
 }
 function shopValues_(sh, row, count) {
@@ -878,7 +880,7 @@ function shopData_() {
         scenes: (r.data.scenes || []).filter(String), video: r.data.video || '', vtype: r.data.vtype || '',
         preview: r.data.preview || '', file: r.fileId, rank: rank, order: i,
         added: r.data.added || r.data.at || '',
-        sizes: r.sizes, types: r.types, colours: r.colours, videos: r.videos,
+        sizes: r.sizes, types: r.types, colours: r.colours, videos: r.videos, price: r.price,
         rating: ratings[r.data.key] || null
       };
     });
@@ -903,7 +905,7 @@ function shopPublic_() {
         key: it.key, name: it.name, cat: it.cat, desc: it.desc, colour: it.colour, dims: it.dims, vol: it.vol, area: it.area,
         pics: it.pics, scenes: it.scenes || [], video: it.video || '', vtype: it.vtype || '',
         spin: d.spin && !!it.preview, added: it.added || '',
-        sizes: it.sizes || '', types: it.types || '', colours: it.colours || '', videos: it.videos || '',
+        sizes: it.sizes || '', types: it.types || '', colours: it.colours || '', videos: it.videos || '', price: it.price || 0,
         rating: it.rating || null
       };
     })

@@ -22,7 +22,7 @@ The "Update prices from sheet" button only appears when the site is opened insid
 
 The Shop tab on the website lists the shop's own designs from the **Shop** tab of the "Extrudo Pricing Controls" Google Sheet:
 
-- Each row is one design: Rank (lower shows first; rows without a rank follow in sheet order), Hide from website, Name, Category, Description, the Drive link of its STL file, and the colour to show it in. Columns H to K (Status, Size, Pictures, Website data) are filled in by the website. The optional columns after those are **Print timelapse (Drive link)**, **Photo scenes**, **Sizes**, **Types**, **Colours** and **Videos** (see Product pages).
+- Each row is one design: Rank (lower shows first; rows without a rank follow in sheet order), Hide from website, Name, Category, Description, the Drive link of its STL file, and the colour to show it in. Columns H to K (Status, Size, Pictures, Website data) are filled in by the website. The optional columns after those are **Print timelapse (Drive link)**, **Photo scenes**, **Sizes**, **Types**, **Colours**, **Videos** and **Set price (₹)** (see Product pages).
 - To add or change a design, edit its row, then open the website's Shop page signed in with the owner's Google account and tap **Update shop**. The owner's browser reads each new or changed STL through the order script, renders three pictures in the chosen colour, makes a lighter 3D copy, works out the size, volume and surface area used for pricing, and saves them to Drive (Extrudo > Shop pictures, which anyone with the link can view, and Extrudo > Shop previews, which stays private). It then makes the AI photos and the video (below).
 - Each design's page shows its main picture, then its video, then the rest (AI photos before the rendered pictures). Customers swipe through them on a phone, or use the arrows and thumbnails on a computer. AI photos carry a small "AI-styled scene" label. Shop cards lead with the first AI photo, and play the video when the pointer is over them; on a phone, the card nearest the middle of the screen plays. Nothing plays for visitors who asked their device for less motion or less data.
 - The **Settings** tab has a "3D spin on Shop items" tick box. Ticked, customers can turn Shop designs around in 3D: the script sends their browser the lighter copy. Unticked, they see pictures only and the script refuses to send any 3D data. The STL files themselves never leave Drive.
@@ -41,10 +41,17 @@ These columns of the Shop tab decide what a page offers. All are optional:
 - **Types:** the plastics it can be printed in, such as `PLA, PETG`. Empty means every Material row of the Prices tab.
 - **Colours:** such as `Fern green, Graphite`. Empty means all of them. The colour list itself is `COLOURS` in `index.html`.
 - **Videos:** your own videos of the design, as YouTube links or Drive links shared with "Anyone with the link", separated by commas. They come after the design's made video.
+- **Set price (₹):** a fixed price for one piece at 100% size, for complete products with more in the box than the print. Empty means the price is worked out from the Prices tab as usual. Discounts for more pieces still apply, and the page leaves out "Set your own size, quality or infill". This column needs the updated order script; until then the price in `SHOP_EXTRAS` is used.
 
 Designs named alike before a comma, like "Gridfinity Bin, Small" and "Gridfinity Bin, Long", are shown as sizes of one product: each page links to the others.
 
 `SHOP_EXTRAS` in `index.html` holds the videos and sizes of the first eight designs, so their pages are complete even before the order script is updated. The sheet's columns win once the script sends them, and a video made by Update shop replaces the one in `media/`.
+
+### Dog lithophane lamps
+
+The three lamps (Round, Smiling, With Collar) are complete products: picture, frame or stand, and light. Their real photos, videos and light 3D copies are in `media/dog-lamp-*`, and their price, box contents and details are in `SHOP_EXTRAS`. A price in the sheet's Set price column wins over the one in `SHOP_EXTRAS`. The 3D view shows the glowing picture on the frame, which changes with the colour the customer picks.
+
+Their rows link to a plain 3D copy of the lamp, used only for size and weight. The files to print (frame body, back cap, diffuser sheet, round stand) are beside it in Drive. The picture panels are separate files.
 
 ## Customer reviews
 
