@@ -6,6 +6,7 @@ The site is one file, `index.html`, plus the product videos in `media/`. It need
 
 ## What it does
 
+- **Introduction:** the first tab and home page (`extrudoindia.com/#intro`): what Extrudo does, how ordering works and About us. One thread of filament draws a picture in each part as the page scrolls, and visitors can pick its colour. The text is in `index.html` under `view-intro`, and the drawings are in `SHAPES` in the script. The delivery days come from the Prices tab. With Reduce Motion on, everything shows finished. New visitors see the welcome box when they leave this page, not on it.
 - **Estimates:** a 3D preview on a build plate, with filament weight in grams, print time, layer height and a ready-to-ship date. Customers pick what the print is for (which sets the material) and a colour, and can open Fine-tune for material, quality, infill, size and supports. The price column shows the price per piece, quantity discounts from the Discount rows of the Prices tab, the total, and when the order would arrive.
 - **Guest mode:** anyone can browse, get estimates and fill a cart without an account. Logging in is needed only at checkout.
 - **Cart:** several models, each with its own settings and quantity. The setup fee and shipping are charged once per order.
