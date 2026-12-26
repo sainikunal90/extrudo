@@ -59,7 +59,12 @@ const SITE_ORIGIN = 'https://extrudoindia.com';
 // Where new-order emails go. Leave empty to use the account this script runs
 // as. Gmail doesn't notify you about mail you send to yourself, so put a
 // different address here if you want a phone notification.
-const NOTIFY_EMAIL = '';
+const NOTIFY_EMAIL = 'sainikunal90@gmail.com';
+
+// Customer and order emails go out from this address. It must be an alias of
+// the account this script runs as, added in Gmail under Settings > Accounts >
+// Send mail as. If it isn't, emails go out from the account itself.
+const FROM_EMAIL = 'orders@extrudoindia.com';
 
 const SITE_URL = SITE_ORIGIN + '/';
 
@@ -319,6 +324,19 @@ function mailFromRow_(sh, row) {
   };
 }
 
+// Sends one email from FROM_EMAIL when Gmail allows it, otherwise from the
+// account this script runs as. Takes the same fields as MailApp.sendEmail.
+function sendMail_(m) {
+  const opts = {};
+  ['name', 'htmlBody', 'replyTo'].forEach(function (k) { if (m[k]) opts[k] = m[k]; });
+  try {
+    if (FROM_EMAIL && GmailApp.getAliases().indexOf(FROM_EMAIL) >= 0) opts.from = FROM_EMAIL;
+  } catch (err) {
+    console.error('Could not read Gmail aliases: ' + err);
+  }
+  GmailApp.sendEmail(m.to, m.subject, m.body || '', opts);
+}
+
 /* ---------- Email to the shop owner ---------- */
 
 // Emails the owner of this script about a new order. A failed email never
@@ -374,7 +392,7 @@ function notifyOwner_(o) {
       + '<p style="color:#5A6472">The model files are uploading from the customer\'s browser and appear in the Model files column when they finish.</p>'
       + '</div>';
 
-    MailApp.sendEmail({
+    sendMail_({
       to: to,
       replyTo: o.email,
       name: 'Extrudo orders',
@@ -449,7 +467,7 @@ function sendCustomerEmail_(to, subject, heading, intro, rows) {
     + '<p style="margin:0 0 18px"><a href="' + ordersLink + '" style="display:inline-block;background:#2448D8;color:#FFFFFF;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:bold">See your orders</a></p>'
     + '<p style="margin:0;color:#5A6472">Questions? Reply to this email.<br>Extrudo, 3D printing in Gurgaon</p>'
     + '</div>';
-  MailApp.sendEmail({ to: to, name: 'Extrudo', subject: subject, body: text, htmlBody: html });
+  sendMail_({ to: to, name: 'Extrudo', subject: subject, body: text, htmlBody: html });
 }
 
 // Confirms a new order to the customer. A failed email never stops the order.
@@ -1460,7 +1478,7 @@ function notifyReview_(it, stars, title, text, name, row) {
     if (!to) return;
     const link = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/edit#gid=' + reviewsSheet_(false).getSheetId() + '&range=A' + row;
     const plain = [stars + ' of 5 stars for ' + it.name + ', from ' + unescape_(name), '', unescape_(title), unescape_(text), '', 'It’s on the website now. Reply to it, or hide it if it’s spam, in the Reviews tab: ' + link];
-    MailApp.sendEmail({ to: to, name: 'Extrudo reviews', subject: 'New review: ' + stars + ' of 5 stars for ' + it.name, body: plain.join('\n') });
+    sendMail_({ to: to, name: 'Extrudo reviews', subject: 'New review: ' + stars + ' of 5 stars for ' + it.name, body: plain.join('\n') });
   } catch (err) {
     console.error('Review email failed: ' + err);
   }
