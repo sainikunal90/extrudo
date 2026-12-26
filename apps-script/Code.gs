@@ -1062,7 +1062,7 @@ function shopRead_(user, body) {
   const id = String(body.fileId || '');
   if (!id || !shopRows_().some(function (r) { return r.fileId === id || r.lapseId === id; })) return { ok: false, error: 'not_found' };
   const offset = Math.max(0, Math.floor(Number(body.offset) || 0));
-  const res = UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(id) + '?alt=media', {
+  const res = UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(id) + '?alt=media&supportsAllDrives=true', {
     headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), Range: 'bytes=' + offset + '-' + (offset + SHOP_READ_BYTES - 1) },
     muteHttpExceptions: true
   });
@@ -1538,7 +1538,7 @@ function startDriveUpload_(meta, size, origin) {
     'X-Upload-Content-Length': String(size)
   };
   if (origin) headers.Origin = origin;
-  return UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name', {
+  return UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true&fields=id,name', {
     method: 'post',
     contentType: 'application/json; charset=UTF-8',
     headers: headers,
