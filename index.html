@@ -1394,8 +1394,8 @@ body.on-intro .foot{margin-top:0}
         <p><strong>What you see is what we print.</strong> The preview is drawn from the same data as the print file, in the colours of our finished lamps. Your screen may still show it a little brighter or sharper than the real one.</p>
         <p><strong>Your photo stays with you.</strong> It’s turned into a 3D panel here in your browser. When you order, we get the panel, not the photo.</p>
         <p><strong>Use a photo you’re allowed to print:</strong> your own, or one you have permission for.</p>
-        <p><strong>Power:</strong> the light has a USB-A plug. Plug it into a USB power adaptor.</p>
-        <p><strong>Returns:</strong> you can return a lamp within 7 days of delivery. To start, reply to your order email.</p>
+        <p><strong>Power:</strong> the light has a USB-A plug. Plug it into a USB power adaptor, which isn’t included.</p>
+        <p><strong>Returns:</strong> you can return a lamp within 7 days of delivery, and we pay the return shipping. To start, reply to your order email.</p>
       </section>
       <section aria-labelledby="lSpecT"><h2 id="lSpecT">Details</h2><dl class="p-spec" id="lSpec"></dl></section>
     </div>
@@ -1487,7 +1487,7 @@ body.on-intro .foot{margin-top:0}
 <footer class="foot">
   <div class="wrap">
     <p id="footText">Extrudo prints parts to order in Gurgaon, India.</p>
-    <p>You can return anything we print within 7 days of delivery. To start, reply to your order email.</p>
+    <p>You can return anything we print within 7 days of delivery, and we pay the return shipping. To start, reply to your order email.</p>
     <p class="demo-only">This is a sample site. Accounts, carts and orders are stored only in this browser, and UPI payments are checked by hand.</p>
     <p class="live-only">Sign in with Google to check out. Your cart stays in this browser until you order, and UPI payments are confirmed before printing.</p>
   </div>
@@ -3613,11 +3613,11 @@ body.on-intro .foot{margin-top:0}
   // copy kept with the site, and "glow" is a lit picture laid on it: where it sits, in mm from the
   // middle of the base (r for a round one). "price" is the price per piece until the sheet's Set price column says otherwise.
   // The return rule for everything Extrudo sells. The footer, the cart and the Photo Lamp page say it in their own words.
-  const RETURNS = ['Returns', 'Within 7 days of delivery. Reply to your order email.'];
-  const LAMP_POWER = ['Power', 'USB-A plug, for a USB power adaptor'];
+  const RETURNS = ['Returns', 'Within 7 days of delivery, and we pay the return shipping. Reply to your order email.'];
+  const LAMP_POWER = ['Power', 'USB-A plug. Power adaptor not included'];
   const FRAME_LAMP = {
     sizes: 'One size', types: 'PLA, PETG', price: 1099, model: 'media/dog-lamp-framed.bin', colourLabel: 'Frame colour', family: 'Design',
-    box: ['Picture panel, 108 × 145 mm, printed in white PLA', 'Frame and cap in the colour you pick', 'White diffuser sheet, so the light spreads evenly', 'Warm white LED light with a USB-A plug'],
+    box: ['Picture panel, 108 × 145 mm, printed in white PLA', 'Frame and cap in the colour you pick', 'White diffuser sheet, so the light spreads evenly', 'Warm white LED light with a USB-A plug (power adaptor not included)'],
     specs: [['Picture panel', '108 × 145 mm, white PLA'], ['Light', 'Warm white LED'], LAMP_POWER]
   };
   const SHOP_EXTRAS = {
@@ -3625,7 +3625,7 @@ body.on-intro .foot{margin-top:0}
       sizes: 'One size', types: 'PLA, PETG', price: 849, model: 'media/dog-lamp-round.bin', colourLabel: 'Stand colour', family: 'Design',
       video: 'media/dog-lamp-round.mp4', photos: ['media/dog-lamp-round-1.jpg', 'media/dog-lamp-round-2.jpg', 'media/dog-lamp-round-3.jpg'],
       glow: { img: 'media/dog-lamp-round-glow.jpg', r: 59, y: 66, z: 20.1 },
-      box: ['Picture disc, 120 mm across, printed in white PLA', 'Stand in the colour you pick', 'Warm white LED light with a USB-A plug'],
+      box: ['Picture disc, 120 mm across, printed in white PLA', 'Stand in the colour you pick', 'Warm white LED light with a USB-A plug (power adaptor not included)'],
       specs: [['Picture disc', '120 mm across, 5 mm thick, white PLA'], ['Light', 'Warm white LED'], LAMP_POWER]
     },
     a7c41f0e52b9: Object.assign({}, FRAME_LAMP, {
@@ -4688,7 +4688,7 @@ body.on-intro .foot{margin-top:0}
         <div class="grand"><span>Estimated total</span><strong>${inr(t.total)}</strong></div>
         <p class="eta"><strong>Ready to ship in about ${t.readyDays} days</strong>${ship && ship.oversize ? 'One part is longer than our largest box, so we’ll confirm shipping before printing.' : 'Delivery date and any remote-area charge are worked out from your pincode at checkout.'}</p>
         <button class="btn primary wide" type="button" id="checkoutBtn">Check out</button>
-        <p class="help">Prepaid orders only, paid by UPI. Returns within 7 days of delivery.</p>
+        <p class="help">Prepaid orders only, paid by UPI. Returns within 7 days of delivery, and we pay the return shipping.</p>
       </aside></div>`;
   }
 

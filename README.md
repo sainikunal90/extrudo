@@ -15,7 +15,7 @@ The site is one file, `index.html`, plus the product videos in `media/`. It need
 
 ## Returns
 
-Everything can be returned within 7 days of delivery, by replying to the order email. In `index.html` this is said in `RETURNS` (product and Photo Lamp details), the footer, the cart summary and "Good to know" on the Photo Lamp page. Change them together.
+Everything can be returned within 7 days of delivery, by replying to the order email. Extrudo pays the return shipping. In `index.html` this is said in `RETURNS` (product and Photo Lamp details), the footer, the cart summary and "Good to know" on the Photo Lamp page. Change them together.
 
 ## Prices
 
@@ -72,7 +72,7 @@ The Photo Lamp tab (`extrudoindia.com/#photo-lamp`) lets a customer put their ow
 
 - **Ready-made lamps:** the dog lamps are listed on this page, not in the Shop. To add another, give its row in the Shop tab the Category `Photo lamp`. Its own page and link work as before.
 - **Recent lamp orders:** the last 10 orders that are Paid and have a lamp in them, with the lamp, its colour, the day and the Order status. Customers' names, places and photos are never sent to the website. The part stays hidden until there's an order to show, except for the owner. It needs the order script from 26 December 2026 or later.
-- **Power:** the light has a USB-A plug, for a USB power adaptor (`LAMP_POWER` in `index.html`, and "Good to know" on the page).
+- **Power:** the light has a USB-A plug. The power adaptor isn't included (`LAMP_POWER` in `index.html`, and "Good to know" on the page).
 
 The rest works with the order script as it is, old or new.
 
