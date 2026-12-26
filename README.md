@@ -15,7 +15,7 @@ The site is one file, `index.html`, plus the product videos in `media/`. It need
 
 ## Returns
 
-Everything can be returned within 7 days of delivery, by replying to the order email. Extrudo pays the return shipping. In `index.html` this is said in `RETURNS` (product and Photo Lamp details), the footer, the cart summary and "Good to know" on the Photo Lamp page. Change them together.
+Everything can be returned within 7 days of delivery, by replying to the order email. The customer gets a full refund, and Extrudo pays the return shipping. In `index.html` this is said in `RETURNS` (product and Photo Lamp details), the footer, the cart summary and "Good to know" on the Photo Lamp page. Change them together.
 
 ## Prices
 
