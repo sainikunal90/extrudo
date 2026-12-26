@@ -3609,7 +3609,7 @@ body.on-intro .foot{margin-top:0}
 
   /* ---------- Product pages: one for every Shop design, each choice with its own SKU and link ---------- */
 
-  // Videos and sizes for the first designs, so their pages are complete before the order script
+  // Videos (and, for the first ones, sizes) of the designs, so their pages are complete before the order script
   // sends the Sizes, Types and Videos columns. The sheet wins once it does. A bundled video is
   // used only while the design is still the one that was filmed (same volume and picture colour).
   // Some designs are more than one print. "photos" replaces the plain pictures, "model" is a light 3D
@@ -3646,7 +3646,23 @@ body.on-intro .foot{margin-top:0}
     '7be24d9400e0': { video: 'media/gridfinity-baseplate-3x3.mp4', vol: 11561.5, colour: 'Snow white', sizes: 'One size', types: 'PLA, PETG, ABS' },
     c7e07a33546d: { video: 'media/gridfinity-bin-small.mp4', vol: 12996.3, colour: 'Cobalt blue', sizes: 'One size' },
     '1ed6513c8b00': { video: 'media/gridfinity-bin-long.mp4', vol: 24204.9, colour: 'Signal red', sizes: 'One size' },
-    '751d9eabc34d': { video: 'media/gridfinity-bin-large-tall.mp4', vol: 52640.3, colour: 'Sunflower', sizes: 'One size' }
+    '751d9eabc34d': { video: 'media/gridfinity-bin-large-tall.mp4', vol: 52640.3, colour: 'Sunflower', sizes: 'One size' },
+    '9bb86691ae03': { video: 'media/spiral-cone-fidget.mp4', vol: 71231.3, colour: 'Cobalt blue' },
+    d3e5fa3dc678: { video: 'media/cat-vase.mp4', vol: 120592.1, colour: 'Snow white' },
+    '06380eddd46a': { video: 'media/pop-star-fidget.mp4', vol: 99333.5, colour: 'Signal red' },
+    f3a0601388cb: { video: 'media/headphone-stand.mp4', vol: 319418.4, colour: 'Snow white' },
+    '1e7a2d75d76a': { video: 'media/elephant-pen-holder.mp4', vol: 389612.4, colour: 'Graphite' },
+    '81e7170f9f44': { video: 'media/flexi-axolotl.mp4', vol: 14542.1, colour: 'Sunflower' },
+    '632113901c39': { video: 'media/ribbed-planter.mp4', vol: 137615.4, colour: 'Snow white' },
+    '88ea1011728b': { video: 'media/sleepy-cat-cup.mp4', vol: 142275.7, colour: 'Sunflower' },
+    '9b70df2b0ae1': { video: 'media/flexi-snake.mp4', vol: 5138.9, colour: 'Fern green' },
+    ed24e2e5a6fb: { video: 'media/honeycomb-organiser.mp4', vol: 121861.0, colour: 'Sunflower' },
+    cda1b59ce4fb: { video: 'media/twist-vase.mp4', vol: 101860.9, colour: 'Cobalt blue' },
+    '262a93cbfa99': { video: 'media/wavy-tray.mp4', vol: 71181.5, colour: 'Snow white' },
+    '8a0a4d8928e5': { video: 'media/hexagon-pop-keychain.mp4', vol: 10939.4, colour: 'Sunflower' },
+    '3467ccec9df0': { video: 'media/wave-letter-holder.mp4', vol: 223439.5, colour: 'Snow white' },
+    '5c8e2ac26849': { video: 'media/ribbed-bathroom-organiser.mp4', vol: 201323.9, colour: 'Snow white' },
+    '6bb3037b5e28': { video: 'media/drawer-trays-set-of-6.mp4', vol: 118617.2, colour: 'Sunflower' }
   };
   const baseOf = it => { const b = { vol: it.vol, area: it.area, dims: it.dims }, set = +(it.price || extrasOf(it).price) || 0; if (set > 0) b.fixed = set; return b; };
   const DEFAULT_SIZES = 'Small 75%, Regular 100%, Large 125%';

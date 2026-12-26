@@ -51,7 +51,7 @@ These columns of the Shop tab decide what a page offers. All are optional:
 
 Designs named alike before a comma, like "Gridfinity Bin, Small" and "Gridfinity Bin, Long", are shown as sizes of one product: each page links to the others.
 
-`SHOP_EXTRAS` in `index.html` holds the videos and sizes of the first eight designs, so their pages are complete even before the order script is updated. The sheet's columns win once the script sends them, and a video made by Update shop replaces the one in `media/`.
+`SHOP_EXTRAS` in `index.html` holds the videos of the designs (and the sizes of the first eight), so their pages are complete even before the order script is updated. The sheet's columns win once the script sends them, and a video made by Update shop replaces the one in `media/`.
 
 ### Dog lithophane lamps
 
