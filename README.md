@@ -66,7 +66,11 @@ The Photo Lamp tab (`extrudoindia.com/#photo-lamp`) lets a customer put their ow
 - **Preview:** drawn from the same data as the print file, in colours measured from photos of finished lamps (`GLOW` in `index.html`), on the pictures in `media/photo-lamp/`.
 - **For the owner:** signed in with the owner's Google account, the page also shows "Save the panel STL", for test prints.
 
-It works with the order script as it is, old or new.
+- **Ready-made lamps:** the dog lamps are listed on this page, not in the Shop. To add another, give its row in the Shop tab the Category `Photo lamp`. Its own page and link work as before.
+- **Recent lamp orders:** the last 10 orders that are Paid and have a lamp in them, with the lamp, its colour, the day and the Order status. Customers' names, places and photos are never sent to the website. The part stays hidden until there's an order to show, except for the owner. It needs the order script from 26 December 2026 or later.
+- **Returns:** within 7 days of delivery (`LAMP_RETURNS` in `index.html`, and "Good to know" on the page).
+
+The rest works with the order script as it is, old or new.
 
 ## Customer reviews
 

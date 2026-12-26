@@ -21,6 +21,9 @@
  * is Shipped or Delivered. Reviews are kept in a Reviews tab this script adds
  * to the orders sheet (see the "Reviews" section below).
  *
+ * The Photo Lamp page shows the last 10 paid orders with a lamp in them (see
+ * lampOrdersPublic_). It never gets a customer's name, place or photo.
+ *
  * Orders placed without a UPI reference wait as "Awaiting payment" until the
  * Extrudo Pay app on the owner's phone reports the payment (see the
  * "Extrudo Pay" section below). Run setUpPaymentApp once to get its key.
@@ -86,6 +89,7 @@ function doGet(e) {
     if (action === 'shop') return json_(shopPublic_());
     if (action === 'preview') return json_(shopPreview_(String(e.parameter.key || '')));
     if (action === 'video') return json_(shopVideoBytes_(String(e.parameter.key || '')));
+    if (action === 'lampOrders') return json_(lampOrdersPublic_());
     if (action === 'reviews') return json_(reviewsPublic_(String(e.parameter.key || '')));
   } catch (err) {
     console.error(err);
@@ -899,7 +903,7 @@ function shopData_() {
 function shopPublic_() {
   const d = shopData_();
   return {
-    ok: true, spin: d.spin, prices: d.prices, at: d.at, reviews: true,
+    ok: true, spin: d.spin, prices: d.prices, at: d.at, reviews: true, lampOrders: true,
     items: d.items.map(function (it) {
       return {
         key: it.key, name: it.name, cat: it.cat, desc: it.desc, colour: it.colour, dims: it.dims, vol: it.vol, area: it.area,
@@ -910,6 +914,44 @@ function shopPublic_() {
       };
     })
   };
+}
+
+// The last 10 paid orders with a lamp in them, for the Photo Lamp page. Anyone can
+// ask for this, so it holds only the lamp, its colour, the day and the order's
+// status. Item names come from the customer's browser: they are matched against
+// the lists here and never passed on as they are.
+const LAMP_COLOURS = ['Cobalt blue', 'Snow white', 'Graphite', 'Signal red', 'Fern green', 'Sunflower'];
+const LAMP_STATUSES = ['New', 'Printing', 'Printed', 'Packed', 'Shipped', 'Delivered'];
+const LAMP_ORDERS_SHOWN = 10;
+
+function lampOrdersPublic_() {
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get('lamp:orders');
+  if (hit) return JSON.parse(hit);
+  const ready = shopRows_().filter(function (r) { return !r.hide && r.data && r.data.key && /\blamp\b/i.test(r.name); });
+  const lampOf = function (line) {
+    const m = /^(.+) × (\d{1,3}): (.*)$/.exec(line);
+    if (!m) return null;
+    const own = /^Photo Lamp, (Framed|Round)$/.exec(m[1]);
+    const row = own ? null : ready.filter(function (r) { return m[1] === 'Shop: ' + r.name; })[0];
+    if (!own && !row) return null;
+    const colour = LAMP_COLOURS.filter(function (c) { return m[3].indexOf(c) >= 0; })[0] || '';
+    return own ? { shape: own[1].toLowerCase(), colour: colour, qty: Number(m[2]) } : { key: row.data.key, colour: colour, qty: Number(m[2]) };
+  };
+  const sh = sheet_(ORDERS);
+  const last = lastRow_(sh);
+  const rows = last < 2 ? [] : sh.getRange(2, 1, last - 1, 18).getValues();
+  const orders = [];
+  for (let i = rows.length - 1; i >= 0 && orders.length < LAMP_ORDERS_SHOWN; i--) {
+    const r = rows[i], status = String(r[17]).trim();
+    if (String(r[PAYMENT_COLUMN - 1]) !== 'Paid' || LAMP_STATUSES.indexOf(status) < 0) continue;
+    const lamps = String(r[7]).split('\n').map(lampOf).filter(Boolean).slice(0, 5);
+    if (!lamps.length) continue;
+    orders.push({ day: r[1] instanceof Date ? Utilities.formatDate(r[1], 'Asia/Kolkata', 'yyyy-MM-dd') : '', status: status, lamps: lamps });
+  }
+  const out = { ok: true, orders: orders };
+  cache.put('lamp:orders', JSON.stringify(out), 120);
+  return out;
 }
 
 // The lighter 3D copy of a Shop model, only while 3D spin is ticked in Settings.

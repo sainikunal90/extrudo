@@ -814,6 +814,12 @@ legend.qcard-title{float:left;width:100%;margin-bottom:4px}
 .l-msg:empty,.l-err:empty{display:none}
 .l-err{margin:12px 0 0;color:var(--danger);font-weight:600}
 .l-own{margin:12px 0 0}
+.l-sub{margin:-6px 0 18px;color:var(--muted)}
+.l-orders{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px 16px}
+.l-orders img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:18px;background:#23150B}
+.l-orders b{display:block;margin-top:10px;line-height:1.25}
+.l-orders span{display:block;color:var(--muted);font-size:.92rem;line-height:1.4}
+@media (max-width:859px){.l-orders{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .l-own a{color:var(--ink);font-weight:700;text-underline-offset:3px}
 .p-info{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(360px,1fr);gap:48px;margin-top:64px;align-items:start}
 .p-info h2,.rv>h2,.p-more h2{margin:0 0 14px;font-size:1.6rem;line-height:1.1;font-weight:800;letter-spacing:-.02em}
@@ -1069,6 +1075,7 @@ body.on-intro .foot{margin-top:0}
       <div class="i-say">
         <h2>About us</h2>
         <p>We’re a small 3D printing workshop in Gurgaon. We have no warehouse and no shelf of old stock. Your order is what starts the printer.</p>
+        <p>We started Extrudo to help people be creative, and to make fun products that anyone can pick from our catalogue.</p>
       </div>
     </div>
     <div class="i-band" data-seg="logo" data-dir="1" style="background:#FF9E6E;min-height:620px">
@@ -1370,11 +1377,24 @@ body.on-intro .foot{margin-top:0}
       </form>
     </div>
 
+    <section class="p-more" id="lReady" aria-labelledby="lReadyT" hidden>
+      <h2 id="lReadyT">Ready-made lamps</h2>
+      <p class="l-sub">No photo to add. Pick a frame colour and order.</p>
+      <div class="grid shop-grid" id="lReadyGrid"></div>
+    </section>
+
+    <section class="p-more" id="lRecent" aria-labelledby="lRecentT" hidden>
+      <h2 id="lRecentT">Recent lamp orders</h2>
+      <p class="l-sub" id="lRecentSub"></p>
+      <ul class="l-orders" id="lRecentList"></ul>
+    </section>
+
     <div class="p-info">
       <section aria-labelledby="lHowT"><h2 id="lHowT">Good to know</h2>
         <p><strong>What you see is what we print.</strong> The preview is drawn from the same data as the print file, in the colours of our finished lamps. Your screen may still show it a little brighter or sharper than the real one.</p>
         <p><strong>Your photo stays with you.</strong> It’s turned into a 3D panel here in your browser. When you order, we get the panel, not the photo.</p>
         <p><strong>Use a photo you’re allowed to print:</strong> your own, or one you have permission for.</p>
+        <p><strong>Returns:</strong> you can return a lamp within 7 days of delivery. To start, reply to your order email.</p>
       </section>
       <section aria-labelledby="lSpecT"><h2 id="lSpecT">Details</h2><dl class="p-spec" id="lSpec"></dl></section>
     </div>
@@ -2689,7 +2709,7 @@ body.on-intro .foot{margin-top:0}
   function applyShop(d) {
     shop.items = Array.isArray(d.items) ? d.items : [];
     shop.items.forEach(it => { const x = extrasOf(it); if (x.photos) { it.pics = x.photos; it.scenes = []; } });
-    shop.spin = !!d.spin; shop.reviews = !!d.reviews; shop.error = false;
+    shop.spin = !!d.spin; shop.reviews = !!d.reviews; shop.lampOrders = !!d.lampOrders; shop.error = false;
     applyLivePrices(d.prices);
   }
   function loadShop() {
@@ -2700,7 +2720,7 @@ body.on-intro .foot{margin-top:0}
       .then(r => r.json())
       .then(d => { if (!d || !d.ok) throw new Error('shop'); store.set(K_SHOP, d); applyShop(d); })
       .catch(() => { if (!shop.items) shop.error = true; })
-      .finally(() => { shop.loading = false; if (state.view === 'shop') renderModels(); else if (state.view === 'product') renderProduct(); });
+      .finally(() => { shop.loading = false; if (state.view === 'shop') renderModels(); else if (state.view === 'product') renderProduct(); else if (state.view === 'photo-lamp') renderLampLists(); });
   }
 
   /* Shop list: category, price, size and "new" filters, sort and search over the Shop designs
@@ -2732,11 +2752,15 @@ body.on-intro .foot{margin-top:0}
   const SHOP_COLOURS = COLOURS.filter(c => !c.petgOnly);
   const closeX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
 
+  // Lamps are listed on the Photo Lamp page only: the dog lamps, and any design whose Category in the sheet is "Photo lamp".
+  const isLamp = it => !!(it && (extrasOf(it).glow || /^photo ?lamps?$/i.test(String(it.cat || '').trim())));
+  const lampEntries = () => liveEntries().filter(e => e.lamp).map(e => Object.assign(e, { cat: '' }));
+  const liveEntries = () => (shop.items || []).map((it, i) => ({
+    kind: 'shop', lamp: isLamp(it), id: it.key, name: it.name, cat: String(it.cat || '').trim(), dims: it.dims, price: fromPrice(it), onePrice: Math.max(...allPrices(it)) === fromPrice(it), sizes: sizesOf(it).length, colours: coloursOf(it, P.firstMat), rating: it.rating || null, href: productHash(it),
+    ...cardPics(it), video: (v => v ? v.url || videoUrl(v.id) : '')(shopVideo(it)), added: Date.parse(it.added || '') || 0, order: i
+  }));
   function shopEntries() {
-    if (LIVE) return (shop.items || []).map((it, i) => ({
-      kind: 'shop', id: it.key, name: it.name, cat: String(it.cat || '').trim(), dims: it.dims, price: fromPrice(it), onePrice: Math.max(...allPrices(it)) === fromPrice(it), sizes: sizesOf(it).length, colours: coloursOf(it, P.firstMat), rating: it.rating || null, href: productHash(it),
-      ...cardPics(it), video: (v => v ? v.url || videoUrl(v.id) : '')(shopVideo(it)), added: Date.parse(it.added || '') || 0, order: i
-    }));
+    if (LIVE) return liveEntries().filter(e => !e.lamp);
     return SAMPLES.filter(s => s.vol).map((s, i) => ({
       kind: 'sample', id: s.id, name: s.name, cat: s.cat, dims: s.dims, price: s.from, pic: s.thumb || '', added: 0, order: i
     }));
@@ -3507,7 +3531,7 @@ body.on-intro .foot{margin-top:0}
     api('shopAdmin')
       .then(d => { state.isOwner = true; shop.admin = d; })
       .catch(e => { if (e.code === 'not_owner') state.isOwner = false; })
-      .finally(() => { state.ownerChecking = false; if (state.view === 'shop') renderOwnerPanel(); else if (state.view === 'photo-lamp') renderLamp(); });
+      .finally(() => { state.ownerChecking = false; if (state.view === 'shop') renderOwnerPanel(); else if (state.view === 'photo-lamp') { renderLamp(); renderLampLists(); } });
   }
   const itemNeeds = i => !i.error && (i.need || (i.sceneTodo && i.sceneTodo.length) || i.needVideo);
   function renderOwnerPanel() {
@@ -3586,10 +3610,11 @@ body.on-intro .foot{margin-top:0}
   // Some designs are more than one print. "photos" replaces the plain pictures, "model" is a light 3D
   // copy kept with the site, and "glow" is a lit picture laid on it: where it sits, in mm from the
   // middle of the base (r for a round one). "price" is the price per piece until the sheet's Set price column says otherwise.
+  const LAMP_RETURNS = ['Returns', 'Within 7 days of delivery. Reply to your order email.'];
   const FRAME_LAMP = {
     sizes: 'One size', types: 'PLA, PETG', price: 1099, model: 'media/dog-lamp-framed.bin', colourLabel: 'Frame colour', family: 'Design',
     box: ['Picture panel, 108 × 145 mm, printed in white PLA', 'Frame and cap in the colour you pick', 'White diffuser sheet, so the light spreads evenly', 'Warm white LED light'],
-    specs: [['Picture panel', '108 × 145 mm, white PLA'], ['Light', 'Warm white LED']]
+    specs: [['Picture panel', '108 × 145 mm, white PLA'], ['Light', 'Warm white LED'], LAMP_RETURNS]
   };
   const SHOP_EXTRAS = {
     c58a27f1d0e4: {
@@ -3597,7 +3622,7 @@ body.on-intro .foot{margin-top:0}
       video: 'media/dog-lamp-round.mp4', photos: ['media/dog-lamp-round-1.jpg', 'media/dog-lamp-round-2.jpg', 'media/dog-lamp-round-3.jpg'],
       glow: { img: 'media/dog-lamp-round-glow.jpg', r: 59, y: 66, z: 20.1 },
       box: ['Picture disc, 120 mm across, printed in white PLA', 'Stand in the colour you pick', 'Warm white LED light'],
-      specs: [['Picture disc', '120 mm across, 5 mm thick, white PLA'], ['Light', 'Warm white LED']]
+      specs: [['Picture disc', '120 mm across, 5 mm thick, white PLA'], ['Light', 'Warm white LED'], LAMP_RETURNS]
     },
     a7c41f0e52b9: Object.assign({}, FRAME_LAMP, {
       video: 'media/dog-lamp-smiling.mp4', photos: ['media/dog-lamp-smiling-1.jpg', 'media/dog-lamp-smiling-2.jpg', 'media/dog-lamp-smiling-3.jpg', 'media/dog-lamp-smiling-4.jpg'],
@@ -3750,6 +3775,7 @@ body.on-intro .foot{margin-top:0}
       return;
     }
     none.hidden = true; page.hidden = false;
+    markTab(isLamp(it) ? 'photo-lamp' : 'shop');
     const fresh = !pdp.it || pdp.it.key !== it.key, sig = JSON.stringify([it, shop.spin, livePriceSig, shop.items.length, shop.reviews]);
     const newLink = pdp.slug !== location.hash;
     if (!fresh && sig === pdp.sig && !newLink) { pGallery.at(pGallery.state.idx, null); return; }
@@ -3773,12 +3799,15 @@ body.on-intro .foot{margin-top:0}
 
   function renderProductStatic(it) {
     const cat = String(it.cat || '').trim();
-    $('#pCrumbs').innerHTML = `<a href="#shop" data-crumb="all">Shop</a><i aria-hidden="true">/</i>${cat ? `<a href="#shop" data-crumb="${esc(cat.toLowerCase())}">${esc(cat)}</a><i aria-hidden="true">/</i>` : ''}<span aria-current="page">${esc(it.name)}</span>`;
+    const isL = isLamp(it);
+    $('#pCrumbs').innerHTML = isL ? `<a href="#photo-lamp">Photo Lamp</a><i aria-hidden="true">/</i><span aria-current="page">${esc(it.name)}</span>` : `<a href="#shop" data-crumb="all">Shop</a><i aria-hidden="true">/</i>${cat ? `<a href="#shop" data-crumb="${esc(cat.toLowerCase())}">${esc(cat)}</a><i aria-hidden="true">/</i>` : ''}<span aria-current="page">${esc(it.name)}</span>`;
     $('#pName').textContent = it.name;
     $('#pOwn').parentNode.hidden = !!baseOf(it).fixed;
     $('#pPhotoLamp').hidden = !extrasOf(it).glow;
-    $('#pMoreGrid').innerHTML = shopEntries().filter(e => e.id !== it.key).sort((a, b) => (b.cat === cat) - (a.cat === cat) || a.order - b.order).slice(0, 4).map(shopCardHtml).join('');
-    $('#pMore').hidden = shop.items.length < 2;
+    const more = (isL ? lampEntries() : shopEntries()).filter(e => e.id !== it.key).sort((a, b) => (b.cat === cat) - (a.cat === cat) || a.order - b.order).slice(0, 4);
+    $('#pMoreT').textContent = isL ? 'More ready-made lamps' : 'More from the Shop';
+    $('#pMoreGrid').innerHTML = more.map(shopCardHtml).join('');
+    $('#pMore').hidden = !more.length;
     watchCards($('#pMoreGrid'));
     const pin = $('#pPin');
     if (!pin.value) { const a = getAddrs()[0]; pin.value = store.get('extrudo.pin', '') || (a ? a.pin : ''); }
@@ -4213,6 +4242,37 @@ body.on-intro .foot{margin-top:0}
     } catch (e) { $('#lErr').textContent = 'This picture didn’t open. Save it as a JPG, or take a screenshot of it, then try again.'; }
   }
 
+  // The ready-made lamps, and the last 10 paid orders with a lamp in them. The order script sends only the lamp, its
+  // colour, the day and the order's status: never a customer's name, place or photo.
+  const recent = { list: null, loading: false, at: 0 }, readyLamps = { sig: '' };
+  const LAMP_STATUS = { New: 'In the queue', Printing: 'Being printed', Printed: 'Printed', Packed: 'Packed', Shipped: 'On its way', Delivered: 'Delivered' };
+  function renderLampLists() {
+    const all = lampEntries(), sig = JSON.stringify(all);
+    if (sig !== readyLamps.sig) { readyLamps.sig = sig; $('#lReadyGrid').innerHTML = all.map(shopCardHtml).join(''); watchCards($('#lReadyGrid')); }
+    $('#lReady').hidden = !all.length;
+    if (LIVE && shop.lampOrders && !recent.loading && Date.now() - recent.at > 12e4) {
+      recent.loading = true;
+      fetch(LIVE_CONFIG.apiUrl + '?action=lampOrders').then(x => x.json()).then(d => { if (d && d.ok && Array.isArray(d.orders)) recent.list = d.orders; }).catch(() => {})
+        .finally(() => { recent.loading = false; recent.at = Date.now(); paintRecent(); });
+    }
+    paintRecent();
+  }
+  function paintRecent() {
+    const tiles = (recent.list || []).slice(0, 10).map(o => {
+      const lamps = (o.lamps || []).map(l => {
+        const it = l.key && (shop.items || []).find(i => i.key === l.key), c = COLOURS.find(x => x.name === l.colour) || colourById('graphite');
+        if (!it && !LAMPS[l.shape]) return null;
+        return { name: it ? it.name : `Photo Lamp, ${LAMPS[l.shape].label}`, colour: c.name, qty: +l.qty || 1, pic: it ? picUrl((it.pics || [])[0] || LAMP_EXAMPLE, 400) : `media/photo-lamp/${l.shape}-${c.id}-on.jpg` };
+      }).filter(Boolean);
+      if (!lamps.length) return '';
+      const l = lamps[0], n = lamps.reduce((a, x) => a + x.qty, 0) - l.qty, day = /^\d{4}-\d\d-\d\d$/.test(o.day) ? new Date(o.day + 'T12:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '';
+      return `<li><img src="${esc(l.pic)}" alt="" loading="lazy"><b>${esc(l.name)}${l.qty > 1 ? ` ×&nbsp;${l.qty}` : ''}</b><span>${esc(l.colour)}${n ? `, and ${n} more` : ''}</span><span>${[day && `Ordered ${day}`, LAMP_STATUS[o.status]].filter(Boolean).join('. ')}</span></li>`;
+    }).filter(Boolean);
+    $('#lRecent').hidden = !tiles.length && !state.isOwner;
+    $('#lRecentList').innerHTML = tiles.join('');
+    $('#lRecentSub').textContent = tiles.length ? 'Names and photos stay private, so these lamps are shown without the picture.'
+      : `Only you can see this. The last 10 paid lamp orders will show here ${shop.lampOrders ? 'as they come in' : 'once the order script is updated'}.`;
+  }
   function renderLamp() {
     const L = lampOf(), e = priceItem(lampBase(L), lampOpts()), col = colourById(lamp.colour);
     $('#lPrice').textContent = inr(e.total / e.qty);
@@ -4232,7 +4292,7 @@ body.on-intro .foot{margin-top:0}
     buy.classList.toggle('primary', lamp.own); buy.classList.toggle('ghost', !lamp.own);
     $('#lNote').textContent = redo ? `For your order ${redo}. Pick the same lamp you ordered.`
       : `Made in about ${Math.ceil(e.hours * e.qty / P.hoursPerDay) + 1} days, then ${P.transit.ncr} days to Delhi NCR or ${P.transit.india} to the rest of India. The ${inr(P.setup)} setup fee and shipping are added once in your cart.`;
-    $('#lSpec').innerHTML = [['SKU', lampSku()], ['Size', `${fmtDims(L.base.dims)} (width × depth × height)`], ['Weight', `About ${Math.round(e.grams)} g`]].concat(L.specs, [[L.part, col.name], ['Made in', 'Gurgaon, India']]).map(r => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('');
+    $('#lSpec').innerHTML = [['SKU', lampSku()], ['Size', `${fmtDims(L.base.dims)} (width × depth × height)`], ['Weight', `About ${Math.round(e.grams)} g`]].concat(L.specs, [[L.part, col.name], LAMP_RETURNS, ['Made in', 'Gurgaon, India']]).map(r => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('');
     $('#lOwner').hidden = !state.isOwner;   // the shop's owner can save the print file without ordering
     if (state.user && state.isOwner === undefined) checkOwner();
     drawLamp();
@@ -5164,7 +5224,7 @@ body.on-intro .foot{margin-top:0}
     if (state.view === 'intro') intro.show();
     else if (state.view === 'shop') renderModels();
     else if (state.view === 'product') renderProduct();
-    else if (state.view === 'photo-lamp') renderLamp();
+    else if (state.view === 'photo-lamp') { renderLamp(); renderLampLists(); }
     else if (state.view === 'cart') renderCart();
     else if (state.view === 'checkout') renderCheckout();
     else if (state.view === 'orders') renderOrders();
@@ -5172,6 +5232,7 @@ body.on-intro .foot{margin-top:0}
   // The welcome box waits until a new visitor leaves the Introduction, so it doesn't cover it.
   let greeted = false;
   function greet() { if (greeted) return; greeted = true; if (!state.user && !sess.get(K_GUEST) && !sess.get('extrudo.synced')) openModal('welcome'); }
+  function markTab(tab) { $$('.tabs a').forEach(a => { if (a.dataset.view === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); }
   function route() {
     const h = location.hash.replace('#', '');
     if (h === 'models' || h === 'product') { location.replace('#shop'); return; }
@@ -5184,7 +5245,7 @@ body.on-intro .foot{margin-top:0}
     state.view = v;
     $$('.view').forEach(s => { s.hidden = s.id !== 'view-' + v; });
     const tab = v === 'checkout' ? 'cart' : v === 'product' ? 'shop' : v;
-    $$('.tabs a').forEach(a => { if (a.dataset.view === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    markTab(tab);
     document.body.classList.toggle('on-intro', v === 'intro');
     document.body.classList.toggle('on-estimate', v === 'estimate');
     document.body.classList.toggle('on-product', v === 'product');
