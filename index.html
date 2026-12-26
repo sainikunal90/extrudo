@@ -2938,7 +2938,10 @@ body.on-intro .foot{margin-top:0}
       }
       root.querySelectorAll('.gallery-thumbs [data-pic]').forEach(b => b.setAttribute('aria-current', String(+b.dataset.pic === i)));
       root.querySelectorAll('.g-dots i').forEach((d, n) => d.setAttribute('aria-current', String(n === i)));
-      root.querySelector('.g-tag').hidden = media[i].k !== 'ai';
+      // Pictures in media/shop/ are staged 3D renders, so they say so, like the AI photos do.
+      const staged = /^media\/shop\//.test(media[i].id || ''), tag = root.querySelector('.g-tag');
+      tag.textContent = staged ? '3D preview' : 'AI-styled scene';
+      tag.hidden = !staged && media[i].k !== 'ai';
       root.querySelectorAll('.g-slide.embed iframe').forEach(f => { if (+f.parentNode.dataset.i !== i) f.remove(); });
       root.querySelectorAll('.g-slide.video').forEach(sl => {
         const v = sl.querySelector('video'), on = +sl.dataset.i === i && !root.hidden && (!o.active || o.active());
