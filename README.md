@@ -13,6 +13,10 @@ The site is one file, `index.html`, plus the product videos in `media/`. It need
 - **Shipping:** the smallest box that fits the whole cart, a remote-area charge for J&K, Ladakh, the North East, Sikkim and the islands, and an "Arrives by" date from the pincode.
 - **Checkout:** a delivery address that can be saved to the account, then prepaid UPI payment through a QR code with the amount filled in. The customer enters the 12-digit UPI reference number (UTR) so the payment can be matched to the order.
 
+## Returns
+
+Everything can be returned within 7 days of delivery, by replying to the order email. In `index.html` this is said in `RETURNS` (product and Photo Lamp details), the footer, the cart summary and "Good to know" on the Photo Lamp page. Change them together.
+
 ## Prices
 
 Prices come from the **Prices** tab of the "Extrudo Pricing Controls" Google Sheet, as rows of Section, Item, Value, Unit and Notes. On GitHub Pages the order script sends the current rows with the Shop list, so a price changed in the sheet reaches the website within a minute. The `price-data` block near the end of `index.html` is a copy the site uses until the sheet answers, or if it can't be reached.
@@ -68,7 +72,7 @@ The Photo Lamp tab (`extrudoindia.com/#photo-lamp`) lets a customer put their ow
 
 - **Ready-made lamps:** the dog lamps are listed on this page, not in the Shop. To add another, give its row in the Shop tab the Category `Photo lamp`. Its own page and link work as before.
 - **Recent lamp orders:** the last 10 orders that are Paid and have a lamp in them, with the lamp, its colour, the day and the Order status. Customers' names, places and photos are never sent to the website. The part stays hidden until there's an order to show, except for the owner. It needs the order script from 26 December 2026 or later.
-- **Returns:** within 7 days of delivery (`LAMP_RETURNS` in `index.html`, and "Good to know" on the page).
+- **Power:** the light has a USB-A plug, for a USB power adaptor (`LAMP_POWER` in `index.html`, and "Good to know" on the page).
 
 The rest works with the order script as it is, old or new.
 

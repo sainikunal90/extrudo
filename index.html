@@ -1394,6 +1394,7 @@ body.on-intro .foot{margin-top:0}
         <p><strong>What you see is what we print.</strong> The preview is drawn from the same data as the print file, in the colours of our finished lamps. Your screen may still show it a little brighter or sharper than the real one.</p>
         <p><strong>Your photo stays with you.</strong> It’s turned into a 3D panel here in your browser. When you order, we get the panel, not the photo.</p>
         <p><strong>Use a photo you’re allowed to print:</strong> your own, or one you have permission for.</p>
+        <p><strong>Power:</strong> the light has a USB-A plug. Plug it into a USB power adaptor.</p>
         <p><strong>Returns:</strong> you can return a lamp within 7 days of delivery. To start, reply to your order email.</p>
       </section>
       <section aria-labelledby="lSpecT"><h2 id="lSpecT">Details</h2><dl class="p-spec" id="lSpec"></dl></section>
@@ -1486,6 +1487,7 @@ body.on-intro .foot{margin-top:0}
 <footer class="foot">
   <div class="wrap">
     <p id="footText">Extrudo prints parts to order in Gurgaon, India.</p>
+    <p>You can return anything we print within 7 days of delivery. To start, reply to your order email.</p>
     <p class="demo-only">This is a sample site. Accounts, carts and orders are stored only in this browser, and UPI payments are checked by hand.</p>
     <p class="live-only">Sign in with Google to check out. Your cart stays in this browser until you order, and UPI payments are confirmed before printing.</p>
   </div>
@@ -3610,19 +3612,21 @@ body.on-intro .foot{margin-top:0}
   // Some designs are more than one print. "photos" replaces the plain pictures, "model" is a light 3D
   // copy kept with the site, and "glow" is a lit picture laid on it: where it sits, in mm from the
   // middle of the base (r for a round one). "price" is the price per piece until the sheet's Set price column says otherwise.
-  const LAMP_RETURNS = ['Returns', 'Within 7 days of delivery. Reply to your order email.'];
+  // The return rule for everything Extrudo sells. The footer, the cart and the Photo Lamp page say it in their own words.
+  const RETURNS = ['Returns', 'Within 7 days of delivery. Reply to your order email.'];
+  const LAMP_POWER = ['Power', 'USB-A plug, for a USB power adaptor'];
   const FRAME_LAMP = {
     sizes: 'One size', types: 'PLA, PETG', price: 1099, model: 'media/dog-lamp-framed.bin', colourLabel: 'Frame colour', family: 'Design',
-    box: ['Picture panel, 108 × 145 mm, printed in white PLA', 'Frame and cap in the colour you pick', 'White diffuser sheet, so the light spreads evenly', 'Warm white LED light'],
-    specs: [['Picture panel', '108 × 145 mm, white PLA'], ['Light', 'Warm white LED'], LAMP_RETURNS]
+    box: ['Picture panel, 108 × 145 mm, printed in white PLA', 'Frame and cap in the colour you pick', 'White diffuser sheet, so the light spreads evenly', 'Warm white LED light with a USB-A plug'],
+    specs: [['Picture panel', '108 × 145 mm, white PLA'], ['Light', 'Warm white LED'], LAMP_POWER]
   };
   const SHOP_EXTRAS = {
     c58a27f1d0e4: {
       sizes: 'One size', types: 'PLA, PETG', price: 849, model: 'media/dog-lamp-round.bin', colourLabel: 'Stand colour', family: 'Design',
       video: 'media/dog-lamp-round.mp4', photos: ['media/dog-lamp-round-1.jpg', 'media/dog-lamp-round-2.jpg', 'media/dog-lamp-round-3.jpg'],
       glow: { img: 'media/dog-lamp-round-glow.jpg', r: 59, y: 66, z: 20.1 },
-      box: ['Picture disc, 120 mm across, printed in white PLA', 'Stand in the colour you pick', 'Warm white LED light'],
-      specs: [['Picture disc', '120 mm across, 5 mm thick, white PLA'], ['Light', 'Warm white LED'], LAMP_RETURNS]
+      box: ['Picture disc, 120 mm across, printed in white PLA', 'Stand in the colour you pick', 'Warm white LED light with a USB-A plug'],
+      specs: [['Picture disc', '120 mm across, 5 mm thick, white PLA'], ['Light', 'Warm white LED'], LAMP_POWER]
     },
     a7c41f0e52b9: Object.assign({}, FRAME_LAMP, {
       video: 'media/dog-lamp-smiling.mp4', photos: ['media/dog-lamp-smiling-1.jpg', 'media/dog-lamp-smiling-2.jpg', 'media/dog-lamp-smiling-3.jpg', 'media/dog-lamp-smiling-4.jpg'],
@@ -3853,7 +3857,7 @@ body.on-intro .foot{margin-top:0}
     $('#pAbout').innerHTML = (it.desc ? `<p>${esc(it.desc)}</p>` : '')
       + (x.box ? `<p><strong>In the box</strong></p><ul class="p-box">${x.box.map(b => `<li>${esc(b)}</li>`).join('')}</ul>` : '')
       + `<p>Each one is printed for you in Gurgaon after you order, so you’ll see fine layer lines on the surface. That’s how 3D printing looks.</p>${care ? `<p><strong>Care for ${esc(P.materials[p.mat].label)}:</strong> ${esc(care)}</p>` : ''}`;
-    const rows = [['SKU', skuOf(it, p)], ['Size', `${sizes.length > 1 ? p.size.name + ', ' : ''}${dims.map(d => fmtMm(d)).join(' × ')} mm (width × depth × height)`], ['Weight', `About ${fmtG(e.grams)}`], ['Type of plastic', P.materials[p.mat].label], [x.colourLabel || 'Colour', plainColour(col)]].concat(x.specs || [['Layers', `${q.layer.toFixed(2)} mm`], ['Infill', `${fmtNum(base.infill)}%`], ['Print time', `About ${fmtTime(e.hours)} each`]], [['Made in', 'Gurgaon, India']]);
+    const rows = [['SKU', skuOf(it, p)], ['Size', `${sizes.length > 1 ? p.size.name + ', ' : ''}${dims.map(d => fmtMm(d)).join(' × ')} mm (width × depth × height)`], ['Weight', `About ${fmtG(e.grams)}`], ['Type of plastic', P.materials[p.mat].label], [x.colourLabel || 'Colour', plainColour(col)]].concat(x.specs || [['Layers', `${q.layer.toFixed(2)} mm`], ['Infill', `${fmtNum(base.infill)}%`], ['Print time', `About ${fmtTime(e.hours)} each`]], [RETURNS, ['Made in', 'Gurgaon, India']]);
     $('#pSpec').innerHTML = rows.map(x => `<dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd>`).join('');
 
     $('#pbTotal').textContent = inr(e.total);
@@ -4007,13 +4011,13 @@ body.on-intro .foot{margin-top:0}
       name: 'Photo Lamp, Framed', label: 'Framed', code: 'F', key: 'a7c41f0e52b9', price: 1099, part: 'Frame colour',
       base: { vol: 219155.9, area: 147713.2, dims: [114, 41.9, 149] }, model: 'media/dog-lamp-framed.bin',
       pane: [102, 139], t: [0.6, 2.2], clip: 2, at: [239.8, 132.7, 520.4, 709.2], glow: { w: 102, h: 139, y: 74.5, z: 18.75 },
-      specs: [['Photo panel', '108 × 145 mm, white PLA'], ['Light', 'Warm white LED, spread by a white diffuser']]
+      specs: [['Photo panel', '108 × 145 mm, white PLA'], ['Light', 'Warm white LED, spread by a white diffuser'], LAMP_POWER]
     },
     round: {
       name: 'Photo Lamp, Round', label: 'Round', code: 'R', key: 'c58a27f1d0e4', price: 849, part: 'Stand colour',
       base: { vol: 210193.5, area: 97909.1, dims: [132, 62.5, 129] }, model: 'media/dog-lamp-round.bin',
       pane: [108, 108], t: [0.8, 3], clip: 1.6, at: [193.2, 170.5, 613.6, 613.6], cut: 784, glow: { r: 59, y: 66, z: 20.1 },
-      specs: [['Photo disc', '120 mm across, white PLA'], ['Light', 'Warm white LED']]
+      specs: [['Photo disc', '120 mm across, white PLA'], ['Light', 'Warm white LED'], LAMP_POWER]
     }
   };
   const PANEL_STEP = 0.36;   // mm between points: about what a 0.4 mm nozzle can print
@@ -4292,7 +4296,7 @@ body.on-intro .foot{margin-top:0}
     buy.classList.toggle('primary', lamp.own); buy.classList.toggle('ghost', !lamp.own);
     $('#lNote').textContent = redo ? `For your order ${redo}. Pick the same lamp you ordered.`
       : `Made in about ${Math.ceil(e.hours * e.qty / P.hoursPerDay) + 1} days, then ${P.transit.ncr} days to Delhi NCR or ${P.transit.india} to the rest of India. The ${inr(P.setup)} setup fee and shipping are added once in your cart.`;
-    $('#lSpec').innerHTML = [['SKU', lampSku()], ['Size', `${fmtDims(L.base.dims)} (width × depth × height)`], ['Weight', `About ${Math.round(e.grams)} g`]].concat(L.specs, [[L.part, col.name], LAMP_RETURNS, ['Made in', 'Gurgaon, India']]).map(r => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('');
+    $('#lSpec').innerHTML = [['SKU', lampSku()], ['Size', `${fmtDims(L.base.dims)} (width × depth × height)`], ['Weight', `About ${Math.round(e.grams)} g`]].concat(L.specs, [[L.part, col.name], RETURNS, ['Made in', 'Gurgaon, India']]).map(r => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('');
     $('#lOwner').hidden = !state.isOwner;   // the shop's owner can save the print file without ordering
     if (state.user && state.isOwner === undefined) checkOwner();
     drawLamp();
@@ -4684,7 +4688,7 @@ body.on-intro .foot{margin-top:0}
         <div class="grand"><span>Estimated total</span><strong>${inr(t.total)}</strong></div>
         <p class="eta"><strong>Ready to ship in about ${t.readyDays} days</strong>${ship && ship.oversize ? 'One part is longer than our largest box, so we’ll confirm shipping before printing.' : 'Delivery date and any remote-area charge are worked out from your pincode at checkout.'}</p>
         <button class="btn primary wide" type="button" id="checkoutBtn">Check out</button>
-        <p class="help">Prepaid orders only, paid by UPI.</p>
+        <p class="help">Prepaid orders only, paid by UPI. Returns within 7 days of delivery.</p>
       </aside></div>`;
   }
 
