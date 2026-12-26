@@ -2898,6 +2898,8 @@ body.on-intro .foot{margin-top:0}
     const sc = (it.scenes || []).filter(Boolean), pics = it.pics || [], still = sc.length ? sc.map(id => ({ k: 'ai', id })) : pics.slice(0, 1).map(id => ({ k: 'pic', id }));
     const v = shopVideo(it), m = still.slice(0, 1);
     if (v) m.push({ k: 'video', id: v.id, url: v.url, poster: sc[0] || pics[0] || '' });
+    const spin = playVideo(it) ? spinVideo(it) : null;
+    if (spin) m.push({ k: 'video', id: spin.id, url: spin.url, poster: pics[1] || pics[0] || '' });
     ownVideos(it).forEach(x => m.push(x));
     return m.concat(still.slice(1), pics.slice(sc.length ? 0 : 1).map(id => ({ k: 'pic', id })));
   }
@@ -2938,8 +2940,8 @@ body.on-intro .foot{margin-top:0}
       }
       root.querySelectorAll('.gallery-thumbs [data-pic]').forEach(b => b.setAttribute('aria-current', String(+b.dataset.pic === i)));
       root.querySelectorAll('.g-dots i').forEach((d, n) => d.setAttribute('aria-current', String(n === i)));
-      // Pictures in media/shop/ are staged 3D renders, so they say so, like the AI photos do.
-      const staged = /^media\/shop\//.test(media[i].id || ''), tag = root.querySelector('.g-tag');
+      // Pictures and videos in media/shop/ are staged 3D renders, so they say so, like the AI photos do.
+      const staged = /^media\/shop\//.test(media[i].id || media[i].url || ''), tag = root.querySelector('.g-tag');
       tag.textContent = staged ? '3D preview' : 'AI-styled scene';
       tag.hidden = !staged && media[i].k !== 'ai';
       root.querySelectorAll('.g-slide.embed iframe').forEach(f => { if (+f.parentNode.dataset.i !== i) f.remove(); });
@@ -3647,19 +3649,19 @@ body.on-intro .foot{margin-top:0}
     c7e07a33546d: { video: 'media/gridfinity-bin-small.mp4', vol: 12996.3, colour: 'Cobalt blue', sizes: 'One size' },
     '1ed6513c8b00': { video: 'media/gridfinity-bin-long.mp4', vol: 24204.9, colour: 'Signal red', sizes: 'One size' },
     '751d9eabc34d': { video: 'media/gridfinity-bin-large-tall.mp4', vol: 52640.3, colour: 'Sunflower', sizes: 'One size' },
-    '9bb86691ae03': { video: 'media/spiral-cone-fidget.mp4', vol: 71231.3, colour: 'Cobalt blue' },
+    '9bb86691ae03': { video: 'media/spiral-cone-fidget.mp4', play: 'media/shop/spiral-cone-fidget-play.mp4', vol: 71231.3, colour: 'Cobalt blue' },
     d3e5fa3dc678: { video: 'media/cat-vase.mp4', vol: 120592.1, colour: 'Snow white' },
-    '06380eddd46a': { video: 'media/pop-star-fidget.mp4', vol: 99333.5, colour: 'Signal red' },
+    '06380eddd46a': { video: 'media/pop-star-fidget.mp4', play: 'media/shop/pop-star-fidget-play.mp4', vol: 99333.5, colour: 'Signal red' },
     f3a0601388cb: { video: 'media/headphone-stand.mp4', vol: 319418.4, colour: 'Snow white' },
     '1e7a2d75d76a': { video: 'media/elephant-pen-holder.mp4', vol: 389612.4, colour: 'Graphite' },
-    '81e7170f9f44': { video: 'media/flexi-axolotl.mp4', vol: 14542.1, colour: 'Sunflower' },
+    '81e7170f9f44': { video: 'media/flexi-axolotl.mp4', play: 'media/shop/flexi-axolotl-play.mp4', vol: 14542.1, colour: 'Sunflower' },
     '632113901c39': { video: 'media/ribbed-planter.mp4', vol: 137615.4, colour: 'Snow white' },
     '88ea1011728b': { video: 'media/sleepy-cat-cup.mp4', vol: 142275.7, colour: 'Sunflower' },
-    '9b70df2b0ae1': { video: 'media/flexi-snake.mp4', vol: 5138.9, colour: 'Fern green' },
+    '9b70df2b0ae1': { video: 'media/flexi-snake.mp4', play: 'media/shop/flexi-snake-play.mp4', vol: 5138.9, colour: 'Fern green' },
     ed24e2e5a6fb: { video: 'media/honeycomb-organiser.mp4', vol: 121861.0, colour: 'Sunflower' },
     cda1b59ce4fb: { video: 'media/twist-vase.mp4', vol: 101860.9, colour: 'Cobalt blue' },
     '262a93cbfa99': { video: 'media/wavy-tray.mp4', vol: 71181.5, colour: 'Snow white' },
-    '8a0a4d8928e5': { video: 'media/hexagon-pop-keychain.mp4', vol: 10939.4, colour: 'Sunflower' },
+    '8a0a4d8928e5': { video: 'media/hexagon-pop-keychain.mp4', play: 'media/shop/hexagon-pop-keychain-play.mp4', vol: 10939.4, colour: 'Sunflower' },
     '3467ccec9df0': { video: 'media/wave-letter-holder.mp4', vol: 223439.5, colour: 'Snow white' },
     '5c8e2ac26849': { video: 'media/ribbed-bathroom-organiser.mp4', vol: 201323.9, colour: 'Snow white' },
     '6bb3037b5e28': { video: 'media/drawer-trays-set-of-6.mp4', vol: 118617.2, colour: 'Sunflower' }
@@ -3682,9 +3684,13 @@ body.on-intro .foot{margin-top:0}
   function shopVideo(it) {
     const x = extrasOf(it);
     if (x.photos && x.video) return { url: x.video };
-    if (it.video) return { id: it.video };
-    return x.video && Math.abs(x.vol - it.vol) < 1 && x.colour.toLowerCase() === String(it.colour || '').trim().toLowerCase() ? { url: x.video } : null;
+    if (playVideo(it)) return { url: x.play };
+    return spinVideo(it);
   }
+  const filmed = it => { const x = extrasOf(it); return !!x.video && Math.abs(x.vol - it.vol) < 1 && x.colour.toLowerCase() === String(it.colour || '').trim().toLowerCase(); };
+  const spinVideo = it => it.video ? { id: it.video } : filmed(it) ? { url: extrasOf(it).video } : null;
+  // "play" is a video of hands using the design. It leads, and the usual spin video follows it.
+  const playVideo = it => !!extrasOf(it).play && filmed(it);
   // Drive and YouTube links from the Videos column.
   function ownVideos(it) {
     return listOf(it.videos).map(link => {
